@@ -1,0 +1,24 @@
+{
+  "dependencies": {
+    "aws-sdk": "^2.709.0",
+    "axios": "^0.19.2",
+    "body-parser": "^1.19.0",
+    "config": "^3.3.1",
+    "cors": "^2.8.5",
+    "express": "^4.17.1",
+    "lodash": "^4.17.15",
+    "uuid": "^8.2.0"
+  },
+  "name": "foodyApp",
+  "description": "foody app backend service",
+  "version": "1.0.1",
+  "main": "index.js",
+  "devDependencies": {},
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "create-db": "cd src/db && node create-table.js && cd ..",
+    "delete-db": "cd src/db && node delete-table.js && cd .."
+  },
+  "author": "NAME",
+  "license": "ISC"
+}

@@ -1,0 +1,32 @@
+{
+  "development": {
+    "config_id": "development",
+    "app_name": "FoodApp",
+    "app_desc": "my app desc",
+    "node_port": 8080,
+    "corsOptions":"*",
+    "dynamoDBConfig" : {
+      "region": "us-west-2",
+      "endpoint": "http://localhost:8000"
+    }
+  },
+  "testing": {
+    "config_id": "testing",
+    "database": "my-app-db-test"
+  },
+  "staging": {
+    "config_id": "staging",
+    "node_port": 8080,
+    "database": "my-app-db-stag"
+  },
+  "production": {
+    "config_id": "production",
+    "app_name": "FoodApp",
+    "app_desc": "my app desc",
+    "node_port": 8080,
+    "corsOptions":"*",
+    "dynamoDBConfig" : {
+      "region": "us-west-2"
+    }
+  }
+}
