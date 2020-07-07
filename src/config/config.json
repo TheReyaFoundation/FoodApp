@@ -6,8 +6,7 @@
     "node_port": 8080,
     "corsOptions":"*",
     "dynamoDBConfig" : {
-      "region": "us-west-2",
-      "endpoint": "http://localhost:8000"
+      "region": "us-west-2"
     }
   },
   "testing": {
