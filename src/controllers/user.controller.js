@@ -45,7 +45,7 @@ exports.getUser = async (req, res) => {
             "#phone": "phone_number"
         },
         ExpressionAttributeValues: {
-            ":number": req.body.number
+            ":number": req.body.number?req.body.number:req.params.phone
         }
     };
     console.log("queryParams", queryParams)
@@ -147,7 +147,7 @@ exports.updateUser = async(req, res) =>{
             console.log("update succeeded:", req.body.number);
             res.status(200).send({
                 message: "update successful",
-                data: data
+                data: data.Attributes
             });
         }
     });
