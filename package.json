@@ -18,8 +18,10 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "nodemon index.js",
-    "create-db": "cd src/db && node create-table.js && cd ..",
-    "delete-db": "cd src/db && node delete-table.js && cd .."
+    "create-user-db": "cd src/db && node create-table.js && cd ..",
+    "delete-user-db": "cd src/db && node delete-table.js && cd ..",
+    "create-productoffering-db": "cd src/db && node create-productoffering-table.js && cd ..",
+    "create-otp-db": "cd src/db && node create-otp-table.js && cd .."
   },
   "author": "NAME",
   "license": "ISC"
