@@ -20,12 +20,12 @@ exports.addOffering = async (req, res) => {
         Item:{
             productOfferingId:uuid.v4(),
             userId:req.body.userId,
-            name:req.body.name,
+            productName:req.body.productName,
             price:req.body.price
         }
     }
     Object.keys(req.body).map((key, index, array) =>{
-        if(key!=='userId' && key!=='name' && key!=='price' && key!=='number') {
+        if(key!=='userId' && key!=='productName' && key!=='price' && key!=='number') {
             params.Item[key] = req.body[key]
         }
     })

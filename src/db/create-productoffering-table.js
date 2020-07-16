@@ -25,7 +25,7 @@ let params = {
                     KeyType: "HASH"
                 },
                 {
-                    AttributeName: "name",
+                    AttributeName: "productName",
                     KeyType: "RANGE"
                 }
             ],
@@ -51,7 +51,7 @@ let params = {
                 }
             ],
             Projection: {
-                NonKeyAttributes: [ "name"],
+                NonKeyAttributes: [ "productName"],
                 ProjectionType: "INCLUDE"
             },
             ProvisionedThroughput: {
@@ -63,7 +63,7 @@ let params = {
     AttributeDefinitions: [
         { AttributeName: "productOfferingId", AttributeType: "S" },
         { AttributeName: "userId", AttributeType: "S" },
-        { AttributeName: "name", AttributeType: "S" },
+        { AttributeName: "productName", AttributeType: "S" },
         { AttributeName: "price", AttributeType: "S" }
     ],
     ProvisionedThroughput: {
