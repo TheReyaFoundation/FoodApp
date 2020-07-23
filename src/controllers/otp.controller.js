@@ -34,12 +34,12 @@ exports.registerProvider = async (req, res) =>{
         });
         return;
     }
-    if (!req.body.otp) {
+    /*if (!req.body.otp) {
         res.status(400).send({
             message: "Otp can not be empty!"
         });
         return;
-    }
+    }*/
     const verifyOtp ={
         phone:req.body.number,
         otpValue:req.body.otp,
@@ -47,8 +47,8 @@ exports.registerProvider = async (req, res) =>{
     }
     console.log("req sent", verifyOtp)
     try {
-        let response = await axios.post("https://wasavivax8.execute-api.us-east-1.amazonaws.com/dev/auth/identity", verifyOtp)
-        console.log(response.data)
+        //let response = await axios.post("https://wasavivax8.execute-api.us-east-1.amazonaws.com/dev/auth/identity", verifyOtp)
+        //console.log(response.data)
         let userRes = await userController.registerUser(req, res, "provider")
     }catch (e) {
         res.status(500).send({

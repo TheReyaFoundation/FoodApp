@@ -84,7 +84,7 @@ exports.getUser = async (req, res) => {
 createUser = async (req, res, type) => {
     console.log("inside createUser");
 
-    if (req.body.userProfilePhoto) {
+    /*if (req.body.userProfilePhoto) {
         uploadFile(req.body.number, req.body.userProfilePhoto, "userProfile");
         userProfilePhoto = getNameofPhoto(req.body.number, req.body.userProfilePhoto, "user_profile");
         console.log("userProfile Photo", userProfilePhoto);
@@ -99,7 +99,7 @@ createUser = async (req, res, type) => {
         uploadFile(req.body.number, req.body.kitchenVideo, "kitchen_video");
         kitchenVideo = getNameofPhoto(req.body.number, req.body.kitchenVideo, "kitchen_video");
         console.log("Kitche Video is ", documentPhoto);
-    }
+    }*/
  
     let params = {
         TableName: "User",
@@ -108,7 +108,7 @@ createUser = async (req, res, type) => {
             "phone_number": req.body.number,
             "type": req.body.type,
             "appId": req.body.appId,
-            "email": (req.body.email) ? req.body.email.toLowerCase().trim() : null,
+            /*"email": (req.body.email) ? req.body.email.toLowerCase().trim() : null,
             "address": req.body.address,
             "country": req.body.country,
             "state": req.body.state,
@@ -116,7 +116,7 @@ createUser = async (req, res, type) => {
             "profilePhoto": userProfilePhoto,
             "documentType": req.body.documentType,
             "userDocumentPhoto": documentPhoto,
-            "kitchenVideo" : kitchenVideo
+            "kitchenVideo" : kitchenVideo*/
         }
     };
     Object.keys(req.body).map((key, index, array) => {
