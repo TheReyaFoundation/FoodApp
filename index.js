@@ -30,7 +30,8 @@ app.get("/", (req, res) => {
 var router = require("./src/routes/router");
 app.use('/api/v1', router);
 // set port, listen for requests
-const PORT = global.gConfig.node_port;
-app.listen(PORT, () => {
+
+module.exports = app
+/*app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}.`);
-});
+});*/
