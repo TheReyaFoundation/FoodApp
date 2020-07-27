@@ -1,0 +1,109 @@
+service: foodapp
+
+custom:
+  settings:
+    USERS_TABLE: Users
+
+plugins:
+      - serverless-offline    
+
+provider:
+  name: aws
+  runtime: nodejs12.x
+  region: ap-south-1
+  environment: ${self:custom.settings}
+  iamRoleStatements:
+   - Effect: "Allow"
+     Action:
+        - dynamodb:DescribeTable
+        - dynamodb:Scan
+        - dynamodb:GetItem
+        - dynamodb:PutItem
+        - dynamodb:UpdateItem
+        - dynamodb:DeleteItem
+     Resource:
+      - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.USERS_TABLE}"
+
+functions:
+  createProvider:
+    handler: handler.createProvider
+    events:
+    - http:
+        path: /registerProvider
+        method: post
+  getAllUser:
+    handler: handler.getAllUsers
+    events:
+    - http:
+        path: /users
+        method: get
+  getPosts:
+    handler: handler.getUser
+    events:
+    - http:
+        path: /users/{phoneNumber}
+        method: get
+  getPost:
+    handler: handler.getUser
+    events:
+    - http:
+        path: /user/{id}
+        method: get
+  updatePost:
+    handler: handler.updateUser
+    events:
+    - http:
+        path: /user/{userId}
+        method: put
+  sendOTP:
+    handler: otp/otpOperation.sendOTP
+    events:
+    - http:
+        path: /send_otp
+        method: post
+  createConsumer:
+    handler: handler.createConsumer
+    events:
+    - http:
+        path: /registerConsumer
+        method: post
+  loginUser:
+    handler: handler.loginUser
+    events:
+    - http:
+        path: /login
+        method: post
+  addOffering:
+    handler: offering.addOffering
+    events:
+    - http:
+        path: /addOffering
+        method: post
+  updateOffering:
+    handler: offering.updateOffering
+    events:
+    - http:
+        path: /updateOffering/{productOfferingId}
+        method: post
+  getOfferingByUserId:
+    handler: offering.getOfferingByUserId
+    events:
+    - http:
+        path: /getUserOfferings/{userId}
+        method: get               
+
+resources:
+  Resources:
+    UsersTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        AttributeDefinitions:
+        - AttributeName: "id"
+          AttributeType: "S"
+        KeySchema:
+        - AttributeName: "id"
+          KeyType: "HASH"
+        ProvisionedThroughput:
+          ReadCapacityUnits: 1
+          WriteCapacityUnits: 1
+        TableName: ${self:custom.settings.USERS_TABLE}

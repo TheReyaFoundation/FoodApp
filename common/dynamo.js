@@ -1,0 +1,95 @@
+const AWS = require('aws-sdk');
+const dynamodb = new AWS.DynamoDB.DocumentClient({ apiVersion: '2012-08-10' });
+const usersTable = "Users";
+const productOfferingsTable = "ProductOfferings";
+
+
+const saveUser = profile => {
+    const params = {
+        TableName: usersTable,
+        Item: profile
+    };
+    return dynamodb.put(params).promise();
+};
+
+
+
+const findUserByPhoneNumber = phoneNumber => {
+    console.log("gkjdshfkdjshfkdjsfhkdh" , phoneNumber);
+    let params = {
+        TableName: usersTable,
+        IndexName: 'phoneNumber-index',
+        KeyConditionExpression: "phoneNumber = :phoneNumber",
+        ExpressionAttributeValues: {
+            ":phoneNumber": phoneNumber
+        }
+    };
+    return dynamodb.query(params).promise();
+}
+
+
+const findUserById = id => {
+    var params = {
+        TableName: usersTable,
+        KeyConditionExpression: 'id = :id',
+        ExpressionAttributeValues: {
+            ':id': id
+        }
+    };
+    return dynamodb.query(params).promise();
+};
+
+
+const saveProductOfferings = productOffering => {
+    const params = {
+        TableName: productOfferingsTable,
+        Item: productOffering
+    };
+    return dynamodb.put(params).promise();
+};
+
+
+
+
+
+const findProductsOfferingByUserId = userId => {
+    var params = {
+        TableName: productOfferingsTable,
+        IndexName: 'userId-productName-index',
+        KeyConditionExpression: 'userId = :userId',
+        ExpressionAttributeValues: {
+            ':userId': userId
+        }
+    };
+    return dynamodb.query(params).promise();
+};
+
+
+
+
+const findProductsOfferingById = productOfferingId => {
+    var params = {
+        TableName: productOfferingsTable,
+        KeyConditionExpression: 'productOfferingId = :productOfferingId',
+        ExpressionAttributeValues: {
+            ':productOfferingId': productOfferingId
+        }
+    };
+    return dynamodb.query(params).promise();
+};
+
+
+
+
+
+module.exports = {
+    saveUser,
+    findUserByPhoneNumber,
+    findUserById,
+    saveProductOfferings,
+    findProductsOfferingById,
+    findProductsOfferingByUserId
+}
+
+
+
