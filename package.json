@@ -1,28 +1,23 @@
 {
+  "name": "Food-App-Signup-Api",
+  "version": "1.0.0",
+  "description": "",
+  "main": "handler.js",
   "dependencies": {
-    "aws-sdk": "^2.709.0",
-    "axios": "^0.19.2",
-    "body-parser": "^1.19.0",
-    "config": "^3.3.1",
-    "cors": "^2.8.5",
-    "express": "^4.17.1",
-    "lodash": "^4.17.15",
-    "nodemon": "^2.0.4",
+    "awesome-phonenumber": "^2.36.0",
+    "joi": "^14.3.1",
+    "serverless": "^1.74.1",
     "uuid": "^8.2.0"
   },
-  "name": "foodyApp",
-  "description": "foody app backend service",
-  "version": "1.0.1",
-  "main": "index.js",
-  "devDependencies": {},
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "nodemon index.js",
-    "create-user-db": "cd src/db && node create-table.js && cd ..",
-    "delete-user-db": "cd src/db && node delete-table.js && cd ..",
-    "create-productoffering-db": "cd src/db && node create-productoffering-table.js && cd ..",
-    "create-otp-db": "cd src/db && node create-otp-table.js && cd .."
+  "devDependencies": {
+    "serverless-offline": "^6.4.0"
   },
-  "author": "NAME",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
   "license": "ISC"
 }
+
+
