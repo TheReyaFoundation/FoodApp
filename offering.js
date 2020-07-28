@@ -31,7 +31,7 @@ module.exports.addOffering = async (event, context) => {
             productOffering[key] = reqBody[key]
         });
 
-        await dynamoOperations.saveOfferings(productOffering);
+        await dynamoOperations.saveProductOfferings(productOffering);
         return createResponse(400, { "message": "Product offering successfully added" });
 
     } else {
@@ -58,6 +58,7 @@ module.exports.updateOffering = async (event, context) => {
 
 
     let productOfferingItem = await dynamoOperations.findProductsOfferingById(productOfferingId);
+    
     console.log("userhjskdh", productOfferingItem , productOfferingItem.Items[0].userId);
     if (userId === productOfferingItem.Items[0].userId && productOfferingItem.Count > 0) {
         let productOffering = {

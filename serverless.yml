@@ -3,6 +3,7 @@ service: foodapp
 custom:
   settings:
     USERS_TABLE: Users
+    PRODUCT_OFFERING_TABLE : "ProductOfferings"
 
 plugins:
       - serverless-offline    
@@ -16,6 +17,7 @@ provider:
    - Effect: "Allow"
      Action:
         - dynamodb:DescribeTable
+        - dynamodb:Query
         - dynamodb:Scan
         - dynamodb:GetItem
         - dynamodb:PutItem
@@ -23,6 +25,7 @@ provider:
         - dynamodb:DeleteItem
      Resource:
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.USERS_TABLE}"
+      - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.PRODUCT_OFFERING_TABLE}"
 
 functions:
   createProvider:
@@ -31,23 +34,11 @@ functions:
     - http:
         path: /registerProvider
         method: post
-  getAllUser:
-    handler: handler.getAllUsers
-    events:
-    - http:
-        path: /users
-        method: get
-  getPosts:
-    handler: handler.getUser
+  getUserByPhoneNumer:
+    handler: handler.getUserByPhoneNumber
     events:
     - http:
         path: /users/{phoneNumber}
-        method: get
-  getPost:
-    handler: handler.getUser
-    events:
-    - http:
-        path: /user/{id}
         method: get
   updatePost:
     handler: handler.updateUser
@@ -90,7 +81,7 @@ functions:
     events:
     - http:
         path: /getUserOfferings/{userId}
-        method: get               
+        method: get
 
 resources:
   Resources:
@@ -98,12 +89,59 @@ resources:
       Type: AWS::DynamoDB::Table
       Properties:
         AttributeDefinitions:
-        - AttributeName: "id"
-          AttributeType: "S"
+        - AttributeName: userId
+          AttributeType: S
+        - AttributeName: phoneNumber
+          AttributeType: S
         KeySchema:
-        - AttributeName: "id"
-          KeyType: "HASH"
+        - AttributeName: userId
+          KeyType: HASH
         ProvisionedThroughput:
           ReadCapacityUnits: 1
           WriteCapacityUnits: 1
+        GlobalSecondaryIndexes: 
+          - 
+            IndexName: "phoneNumber-Index"
+            KeySchema: 
+              - 
+                AttributeName: "phoneNumber"
+                KeyType: "HASH"
+            Projection:
+              ProjectionType: "ALL"
+            ProvisionedThroughput: 
+             ReadCapacityUnits: 1
+             WriteCapacityUnits: 1  
         TableName: ${self:custom.settings.USERS_TABLE}
+      
+    ProductOfferingsTable:
+      Type: "AWS::DynamoDB::Table"
+      Properties:
+        AttributeDefinitions:
+          - AttributeName: "productOfferingId"
+            AttributeType: "S"
+          - AttributeName: "userId"
+            AttributeType: "S"
+          - AttributeName: "productName"
+            AttributeType: "S"    
+        KeySchema:
+          - AttributeName: "productOfferingId"
+            KeyType: "HASH"
+        ProvisionedThroughput:
+          ReadCapacityUnits: 1
+          WriteCapacityUnits: 1
+        GlobalSecondaryIndexes: 
+          - 
+            IndexName: "userId-productName-index"
+            KeySchema: 
+              - 
+                AttributeName: "userId"
+                KeyType: "HASH"
+              - 
+                AttributeName: "productName"
+                KeyType: "RANGE"
+            Projection:
+              ProjectionType: "ALL" 
+            ProvisionedThroughput: 
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1   
+        TableName:  ${self:custom.settings.PRODUCT_OFFERING_TABLE}

@@ -43,9 +43,9 @@ module.exports.createProvider = async (event, context) => {
     user[key] = reqBody[key];
   });
 
-  user["id"] = uuidv4();
+  user["userId"] = uuidv4();
   user["createdAt"] = new Date().toISOString();
-
+  console.log("user us "  , user);
 
 
   let updatedRecord = await dynamoOperations.saveUser(user);
@@ -59,7 +59,7 @@ module.exports.createProvider = async (event, context) => {
 
 
 //Get user by PhoneNumber 
-module.exports.getUser = async (event, context) => {
+module.exports.getUserByPhoneNumber = async (event, context) => {
   let { phoneNumber } = event.pathParameters;
   console.log("event is ", phoneNumber);
   let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber);
@@ -93,6 +93,7 @@ module.exports.updateUser = async (event, context) => {
     console.log("user is", user);
     let updatedRecord = await dynamoOperations.saveUser(user);
     console.log("Updated user userId:", user, updatedRecord);
+    return createResponse(200, { "message": "user updated Successfully" });
   }
   else {
     return createResponse(200, { "message": "user Does not exists" });
@@ -105,10 +106,10 @@ module.exports.updateUser = async (event, context) => {
 
 
 // this is used to RegisterConsumer
-module.exports.registerConsumer = async (event, context) => {
+module.exports.createConsumer = async (event, context) => {
   let reqBody = JSON.parse(event.body);
   console.log("event is ", reqBody);
-  const { phoneNumber, otpValue, appId } = reqBody
+  const { phoneNumber, otpValue, appId  , requestType} = reqBody
   if (!phoneNumber || !otpValue || !appId || !requestType) {
     return createResponse(400, { "message": "phoneNumber otpValue , RequestType  or AppId  Missing" });
   }
@@ -120,8 +121,9 @@ module.exports.registerConsumer = async (event, context) => {
 
   let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber);
 
-  userItem = userItem.Items[0];
-  if (userItem.count > 0) {
+  
+  console.log("gfhgfhgfh", userItem);
+  if (userItem.Count > 0) {
     return createResponse(200, { "message": "User Already Regstered" });
   }
 
@@ -137,14 +139,14 @@ module.exports.registerConsumer = async (event, context) => {
   //return createResponse(500, { "message": "Cant Verify OTP" });
 
 
-
+  let user = {};
   Object.keys(reqBody).map((key, index, array) => {
     console.log("key is ", key, reqBody[key]);
     user[key] = reqBody[key];
   });
 
-  user[id] = uuidv4();
-  user[createdAt] = new Date().toISOString();
+  user["userId"] = uuidv4();
+  user["createdAt"] = new Date().toISOString();
 
 
 
@@ -187,8 +189,7 @@ module.exports.loginUser = async (event, context) => {
     //console.log(response.data)
     let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber);
 
-    userItem = userItem.Items[0];
-    if (userItem && userItem.count > 0) {
+    if (userItem && userItem.Count > 0) {
       return createResponse(200, { "message": "Login Successfull" });
     }
     else {
