@@ -40,7 +40,7 @@ functions:
     - http:
         path: /users/{phoneNumber}
         method: get
-  updatePost:
+  updateUser:
     handler: handler.updateUser
     events:
     - http:
