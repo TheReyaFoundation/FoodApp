@@ -18,7 +18,7 @@ const findUserByPhoneNumber = phoneNumber => {
     console.log("gkjdshfkdjshfkdjsfhkdh" , phoneNumber);
     let params = {
         TableName: usersTable,
-        IndexName: 'phoneNumber-index',
+        IndexName: 'phoneNumber-Index',
         KeyConditionExpression: "phoneNumber = :phoneNumber",
         ExpressionAttributeValues: {
             ":phoneNumber": phoneNumber
@@ -28,12 +28,12 @@ const findUserByPhoneNumber = phoneNumber => {
 }
 
 
-const findUserById = id => {
+const findUserById = userId => {
     var params = {
         TableName: usersTable,
-        KeyConditionExpression: 'id = :id',
+        KeyConditionExpression: 'userId = :userId',
         ExpressionAttributeValues: {
-            ':id': id
+            ':userId': userId
         }
     };
     return dynamodb.query(params).promise();
