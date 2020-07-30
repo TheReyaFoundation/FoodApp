@@ -9,7 +9,7 @@ module.exports.createProvider = async (event, context) => {
   let reqBody = JSON.parse(event.body);
   console.log("event is ", reqBody);
   const { phoneNumber, otpValue, type, appId, requestType } = reqBody
-  if (!phoneNumber || !otpValue || !type || !appId || !requestType) {
+  if (!phoneNumber || !otpValue || !appId) {
     return createResponse(400, { "message": "phoneNumber otpValue Type , RequestType  or AppId  Missing" });
   }
 
@@ -37,12 +37,12 @@ module.exports.createProvider = async (event, context) => {
   //return createResponse(500, { "message": "Cant Verify OTP" });
 
   let user = {};
-
   Object.keys(reqBody).map((key, index, array) => {
     console.log("key is ", key, reqBody[key]);
     user[key] = reqBody[key];
   });
 
+  user["type"] = 'provider'
   user["userId"] = uuidv4();
   user["createdAt"] = new Date().toISOString();
   console.log("user us "  , user);
@@ -110,7 +110,7 @@ module.exports.createConsumer = async (event, context) => {
   let reqBody = JSON.parse(event.body);
   console.log("event is ", reqBody);
   const { phoneNumber, otpValue, appId  , requestType} = reqBody
-  if (!phoneNumber || !otpValue || !appId || !requestType) {
+  if (!phoneNumber || !otpValue || !appId) {
     return createResponse(400, { "message": "phoneNumber otpValue , RequestType  or AppId  Missing" });
   }
 
@@ -145,6 +145,7 @@ module.exports.createConsumer = async (event, context) => {
     user[key] = reqBody[key];
   });
 
+  user["type"] = 'consumer'
   user["userId"] = uuidv4();
   user["createdAt"] = new Date().toISOString();
 
@@ -169,7 +170,7 @@ module.exports.loginUser = async (event, context) => {
   const { phoneNumber, otpValue, requestType } = reqBody;
 
 
-  if (!phoneNumber || !otpValue || !requestType) {
+  if (!phoneNumber || !otpValue) {
     return createResponse(400, { "message": "phoneNumber otpValue or  RequestType  Missing" });
   }
 
