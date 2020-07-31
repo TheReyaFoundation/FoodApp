@@ -2,7 +2,7 @@ const AWS = require('aws-sdk');
 const dynamodb = new AWS.DynamoDB.DocumentClient({ apiVersion: '2012-08-10' });
 const usersTable = "Users";
 const productOfferingsTable = "ProductOfferings";
-
+const OTPTable =   "OTP";
 
 const saveUser = profile => {
     const params = {
@@ -79,6 +79,28 @@ const findProductsOfferingById = productOfferingId => {
 };
 
 
+function saveToken(phoneNumber, token, providerName, msgStatus) {
+    var params = {
+        TableName: OTPTable,
+        Item:{
+            phoneNumber,
+            token,
+            providerName,
+            msgStatus
+        }
+    };
+    return dynamodb.put(params).promise();   
+}
+
+function getToken(phoneNumber) {
+    var params = {
+        TableName:OTPTable,
+        Key : {
+            phoneNumber : phoneNumber
+        }
+    };
+    return dynamodb.get(params).promise();
+}
 
 
 
@@ -88,7 +110,9 @@ module.exports = {
     findUserById,
     saveProductOfferings,
     findProductsOfferingById,
-    findProductsOfferingByUserId
+    findProductsOfferingByUserId,
+    saveToken,
+    getToken
 }
 
 
