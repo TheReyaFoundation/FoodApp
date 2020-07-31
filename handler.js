@@ -191,7 +191,7 @@ module.exports.loginUser = async (event, context) => {
     let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber);
 
     if (userItem && userItem.Count > 0) {
-      return createResponse(200, { "message": "Login Successfull" });
+      return createResponse(200, { "message": "Login Successfull", User:userItem.Items[0] });
     }
     else {
       return createResponse(400, { "message": "User does not exists" });

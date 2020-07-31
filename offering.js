@@ -32,7 +32,7 @@ module.exports.addOffering = async (event, context) => {
         });
 
         await dynamoOperations.saveProductOfferings(productOffering);
-        return createResponse(400, { "message": "Product offering successfully added" });
+        return createResponse(200, { "message": "Product offering successfully added" });
 
     } else {
         return createResponse(400, { "message": "User Does not exists" });
@@ -73,7 +73,7 @@ module.exports.updateOffering = async (event, context) => {
         });
 
         await dynamoOperations.saveProductOfferings(productOffering);
-        return createResponse(400, { "message": "Product offering successfully Updated" });
+        return createResponse(200, { "message": "Product offering successfully Updated" });
 
     } else {
         return createResponse(400, { "message": "Product Offering does  not exists" });
@@ -99,7 +99,7 @@ module.exports.getOfferingByUserId = async (event, context) => {
     }
     else {
         let productOfferingItem = await dynamoOperations.findProductsOfferingByUserId(userId);
-        return createResponse(200, productOfferingItem);
+        return createResponse(200, productOfferingItem.Items);
 
     }
 }
