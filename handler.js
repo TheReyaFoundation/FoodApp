@@ -20,7 +20,7 @@ module.exports.createProvider = async (event, context) => {
   }
   let verifyOtpResponse = await verifyOTP(phoneNumber, otpValue);
   console.log("verify", verifyOtpResponse);
-  if (verifyOtpResponse) {
+  if (verifyOtpResponse.statusCode == 200) {
     let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber, otpValue);
     console.log("userItm eus ", userItem);
 
@@ -93,7 +93,7 @@ module.exports.updateUser = async (event, context) => {
     return createResponse(200, { "message": "user updated Successfully" });
   }
   else {
-    return createResponse(200, { "message": "user Does not exists" });
+    return createResponse(200, { "message": "OTP Not verified" });
   }
 }
 
@@ -116,8 +116,8 @@ module.exports.createConsumer = async (event, context) => {
     return createResponse(400, { "message": "phoneNumber not valid!" });
   }
   let verifyOtpResponse = await verifyOTP(phoneNumber, otpValue);
-  console.log("verify", verifyOtpResponse);
-  if (verifyOtpResponse) {
+  console.log("verify", verifyOtpResponse.statusCode == 400);
+  if (verifyOtpResponse.statusCode == 200) {
     let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber);
 
 

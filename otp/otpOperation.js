@@ -60,7 +60,7 @@ module.exports.verifyOTP = async (phoneNumber, otpValue) => {
             return createResponse(200, { "message": "OTP Verified" });
         }
     } catch (e) {
-        return createResponse(200, { "message": "Cannot verify OTP" });
+        return createResponse(400, { "message": "Cannot verify OTP" });
     }
 };
 
