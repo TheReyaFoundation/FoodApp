@@ -1,6 +1,7 @@
 const { v4: uuidv4 } = require('uuid');
 const dynamoOperations = require('./common/dynamo');
 const { createResponse, isPhoneNumberValid } = require('./common/helper');
+const { verifyOTP } = require('./otp/otpOperation');
 //let userToValidate;
 
 
@@ -8,50 +9,46 @@ const { createResponse, isPhoneNumberValid } = require('./common/helper');
 module.exports.createProvider = async (event, context) => {
   let reqBody = JSON.parse(event.body);
   console.log("event is ", reqBody);
-  const { phoneNumber, otpValue, type, appId, requestType } = reqBody
+  const { phoneNumber, otpValue, appId } = reqBody
   if (!phoneNumber || !otpValue || !appId) {
-    return createResponse(400, { "message": "phoneNumber otpValue Type , RequestType  or AppId  Missing" });
+    return createResponse(400, { "message": "phoneNumber otpValue Type  or AppId  Missing" });
   }
 
   let checkPhoneNumber = isPhoneNumberValid(phoneNumber);
   if (checkPhoneNumber && checkPhoneNumber.code == "PHONE_NOT_VALID") {
     return createResponse(400, { "message": "phoneNumber not valid!" });
   }
+  let verifyOtpResponse = await verifyOTP(phoneNumber, otpValue);
+  console.log("verify", verifyOtpResponse);
+  if (verifyOtpResponse) {
+    let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber, otpValue);
+    console.log("userItm eus ", userItem);
 
-  let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber);
-  console.log("userItm eus ", userItem);
 
-  if (userItem.Count > 0) {
-    return createResponse(200, { "message": "User Already Regstered" });
+    if (userItem.Count > 0) {
+      return createResponse(200, { "message": "User Already Regstered" });
+    }
+
+
+    let user = {};
+    Object.keys(reqBody).map((key, index, array) => {
+      console.log("key is ", key, reqBody[key]);
+      user[key] = reqBody[key];
+    });
+
+    user["type"] = 'provider'
+    user["userId"] = uuidv4();
+    user["createdAt"] = new Date().toISOString();
+    console.log("user us ", user);
+
+
+    let updatedRecord = await dynamoOperations.saveUser(user);
+    console.log("Updated user userId:", user, updatedRecord);
+
+    return createResponse(200, { "message": "user successfully registered" });
+  } else {
+    return createResponse(200, { "message": "OTP Not verified" });
   }
-
-  const verifyOtp = {
-    phoneNumber,
-    otpValue,
-    requestType
-  }
-  console.log("req sent", verifyOtp);
-
-  //let response = await axios.post("https://wasavivax8.execute-api.us-east-1.amazonaws.com/dev/auth/identity", verifyOtp)
-  //console.log(response.data);
-  //return createResponse(500, { "message": "Cant Verify OTP" });
-
-  let user = {};
-  Object.keys(reqBody).map((key, index, array) => {
-    console.log("key is ", key, reqBody[key]);
-    user[key] = reqBody[key];
-  });
-
-  user["type"] = 'provider'
-  user["userId"] = uuidv4();
-  user["createdAt"] = new Date().toISOString();
-  console.log("user us "  , user);
-
-
-  let updatedRecord = await dynamoOperations.saveUser(user);
-  console.log("Updated user userId:", user, updatedRecord);
-
-  return createResponse(200, { "message": "user successfully registered" });
 
 }
 
@@ -109,52 +106,45 @@ module.exports.updateUser = async (event, context) => {
 module.exports.createConsumer = async (event, context) => {
   let reqBody = JSON.parse(event.body);
   console.log("event is ", reqBody);
-  const { phoneNumber, otpValue, appId  , requestType} = reqBody
+  const { phoneNumber, otpValue, appId, requestType } = reqBody
   if (!phoneNumber || !otpValue || !appId) {
-    return createResponse(400, { "message": "phoneNumber otpValue , RequestType  or AppId  Missing" });
+    return createResponse(400, { "message": "phoneNumber otpValue   or AppId  Missing" });
   }
 
   let checkPhoneNumber = isPhoneNumberValid(phoneNumber);
   if (checkPhoneNumber && checkPhoneNumber.code == "PHONE_NOT_VALID") {
     return createResponse(400, { "message": "phoneNumber not valid!" });
   }
+  let verifyOtpResponse = await verifyOTP(phoneNumber, otpValue);
+  console.log("verify", verifyOtpResponse);
+  if (verifyOtpResponse) {
+    let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber);
 
-  let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber);
 
-  
-  console.log("gfhgfhgfh", userItem);
-  if (userItem.Count > 0) {
-    return createResponse(200, { "message": "User Already Regstered" });
+    console.log("gfhgfhgfh", userItem);
+    if (userItem.Count > 0) {
+      return createResponse(200, { "message": "User Already Regstered" });
+    }
+
+    let user = {};
+    Object.keys(reqBody).map((key, index, array) => {
+      console.log("key is ", key, reqBody[key]);
+      user[key] = reqBody[key];
+    });
+
+    user["type"] = 'consumer'
+    user["userId"] = uuidv4();
+    user["createdAt"] = new Date().toISOString();
+
+
+
+    let updatedRecord = await dynamoOperations.saveUser(user);
+    console.log("Updated user userId:", user, updatedRecord);
+
+    return createResponse(200, { "message": "user successfully registered" });
+  } else {
+    return createResponse(200, { "message": "user Does not exists" });
   }
-
-  const verifyOtp = {
-    phoneNumber,
-    otpValue,
-    requestType
-  }
-  console.log("req sent", verifyOtp);
-
-  //let response = await axios.post("https://wasavivax8.execute-api.us-east-1.amazonaws.com/dev/auth/identity", verifyOtp)
-  //console.log(response.data);
-  //return createResponse(500, { "message": "Cant Verify OTP" });
-
-
-  let user = {};
-  Object.keys(reqBody).map((key, index, array) => {
-    console.log("key is ", key, reqBody[key]);
-    user[key] = reqBody[key];
-  });
-
-  user["type"] = 'consumer'
-  user["userId"] = uuidv4();
-  user["createdAt"] = new Date().toISOString();
-
-
-
-  let updatedRecord = await dynamoOperations.saveUser(user);
-  console.log("Updated user userId:", user, updatedRecord);
-
-  return createResponse(200, { "message": "user successfully registered" });
 
 }
 
@@ -191,7 +181,7 @@ module.exports.loginUser = async (event, context) => {
     let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber);
 
     if (userItem && userItem.Count > 0) {
-      return createResponse(200, { "message": "Login Successfull", User:userItem.Items[0] });
+      return createResponse(200, { "message": "Login Successfull", User: userItem.Items[0] });
     }
     else {
       return createResponse(400, { "message": "User does not exists" });

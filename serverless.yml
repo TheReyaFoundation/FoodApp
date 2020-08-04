@@ -4,6 +4,7 @@ custom:
   settings:
     USERS_TABLE: Users
     PRODUCT_OFFERING_TABLE : "ProductOfferings"
+    OTP_TABLE : "OTP"
 
 plugins:
       - serverless-offline    
@@ -26,6 +27,10 @@ provider:
      Resource:
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.USERS_TABLE}"
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.PRODUCT_OFFERING_TABLE}"
+      - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.OTP_TABLE}"
+      - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.USERS_TABLE}/index/*"
+      - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.PRODUCT_OFFERING_TABLE}/index/*"
+      - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.OTP_TABLE}/index/*"
 
 functions:
   createProvider:
@@ -145,3 +150,17 @@ resources:
               ReadCapacityUnits: 1
               WriteCapacityUnits: 1   
         TableName:  ${self:custom.settings.PRODUCT_OFFERING_TABLE}
+
+    OTPTable:
+      Type: "AWS::DynamoDB::Table"
+      Properties:
+        AttributeDefinitions:
+          - AttributeName: "phoneNumber"
+            AttributeType: "S"
+        KeySchema:
+          - AttributeName: "phoneNumber"
+            KeyType: "HASH"
+        ProvisionedThroughput:
+          ReadCapacityUnits: 1
+          WriteCapacityUnits: 1
+        TableName:  ${self:custom.settings.OTP_TABLE}    
