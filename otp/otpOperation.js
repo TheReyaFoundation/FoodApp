@@ -25,12 +25,13 @@ module.exports.sendOTP = async (event, context) => {
 
     try {
         let otpToSend = otpGenerator.generate(4, { digits: true, upperCase: false, specialChars: false, alphabets: false });
-        let token = jwt.sign({ otp: otpToSend }, tokenSecret, { expiresIn: 300 });
+        let token = jwt.sign({ otp: otpToSend }, tokenSecret, { expiresIn: 3000 });
+        console.log("token is " , token);
         msg91.send(phoneNumber, otpToSend, function (err, response) {
-            console.log("response isssss" , response);
+            console.log("response is" , response);
         });
         
-        await dynamoOperations.saveToken(phoneNumber.substr(1), token, "msg91", "sent");
+        await dynamoOperations.saveToken(phoneNumber, token, "msg91", "sent");
         return createResponse(200, { "message": "OTP Sent" });
     } catch (e) {
         return createResponse(500, { "message": "OTP Not Sent" });
@@ -48,9 +49,9 @@ module.exports.verifyOTP = async (phoneNumber, otpValue) => {
         return createResponse(400, { "message": "phoneNumber not valid!" });
     }
     let data = await dynamoOperations.getToken(phoneNumber);
-    console.log("dats ts ", data);
+    console.log("data is ", data);
     let token = data.Item && data.Item.token;
-    console.log("toke nis ", token);
+    console.log("token is ", token , tokenSecret);
     let decoded;
     try {
         decoded = jwt.verify(token, tokenSecret);
@@ -58,13 +59,11 @@ module.exports.verifyOTP = async (phoneNumber, otpValue) => {
         console.log("decoded is " , decoded , otpValue);
         if (isMatch) {
             return createResponse(200, { "message": "OTP Verified" });
+        }else {
+            return createResponse(400, { "message": "Cannot verify OTP" });
         }
     } catch (e) {
-        return createResponse(400, { "message": "Cannot verify OTP" });
+        throw e;
+       
     }
 };
-
-
-
-
-
