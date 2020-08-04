@@ -1,7 +1,7 @@
 
 const axios = require("axios");
 const { createResponse, isPhoneNumberValid } = require('../common/helper');
-const API_KEY = "336719AH0LHqoWGG5f1a59daP1";
+const API_KEY = "";
 const SENDER_ID = "Food-App";
 const tokenSecret = "token-123";
 const msg91 = require("msg91")(API_KEY, SENDER_ID, "4");
