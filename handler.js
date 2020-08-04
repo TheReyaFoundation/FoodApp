@@ -143,7 +143,7 @@ module.exports.createConsumer = async (event, context) => {
 
     return createResponse(200, { "message": "user successfully registered" });
   } else {
-    return createResponse(200, { "message": "user Does not exists" });
+    return createResponse(200, { "message": "OTP Not verified" });
   }
 
 }
@@ -169,15 +169,11 @@ module.exports.loginUser = async (event, context) => {
     return createResponse(400, { "message": "phoneNumber not valid!" });
   }
 
-  const verifyOtp = {
-    phoneNumber,
-    otpValue,
-    requestType
-  }
-  console.log("req sent", verifyOtp);
+  
   try {
-    //let response = await axios.post("https://wasavivax8.execute-api.us-east-1.amazonaws.com/dev/auth/identity", verifyOtp)
-    //console.log(response.data)
+    let verifyOtpResponse = await verifyOTP(phoneNumber, otpValue);
+    console.log("verify", verifyOtpResponse.statusCode == 400);
+    if (verifyOtpResponse.statusCode == 200) {
     let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber);
 
     if (userItem && userItem.Count > 0) {
@@ -187,7 +183,10 @@ module.exports.loginUser = async (event, context) => {
       return createResponse(400, { "message": "User does not exists" });
     }
 
-  } catch (err) {
+  }else{
+    return createResponse(200, { "message": "OTP Not verified" });
+  }
+} catch (err) {
     throw err;
   }
 }
