@@ -1,9 +1,11 @@
 
-const axios = require("axios");
+require('dotenv').config()
+
+
 const { createResponse, isPhoneNumberValid } = require('../common/helper');
-const API_KEY = "336719AH0LHqoWGG5f1a59daP1";
-const SENDER_ID = "Food-App";
-const tokenSecret = "token-123";
+const API_KEY = process.env.MSG91_API_KEY;
+const SENDER_ID = process.env.MSG91_SENDER_ID;
+const tokenSecret = process.env.MSG91_tokenSecret;
 const msg91 = require("msg91")(API_KEY, SENDER_ID, "4");
 const otpGenerator = require("otp-generator");
 const jwt = require('jsonwebtoken');
@@ -22,15 +24,13 @@ module.exports.sendOTP = async (event, context) => {
     }
 
     try {
-        var otpToSend = otpGenerator.generate(4, { digits: true, upperCase: false, specialChars: false, alphabets: false });
-        console.log("OTP to send", otpToSend);
-        var token = jwt.sign({ otp: otpToSend }, tokenSecret, { expiresIn: 300 });
-        console.log("token is ", token);
+        let otpToSend = otpGenerator.generate(4, { digits: true, upperCase: false, specialChars: false, alphabets: false });
+        let token = jwt.sign({ otp: otpToSend }, tokenSecret, { expiresIn: 300 });
         msg91.send(phoneNumber, otpToSend, function (err, response) {
-            console.log(response);
+            console.log("response isssss" , response);
         });
-
-        await dynamoOperations.saveToken(phoneNumber, token, "msg91", "sent");
+        
+        await dynamoOperations.saveToken(phoneNumber.substr(1), token, "msg91", "sent");
         return createResponse(200, { "message": "OTP Sent" });
     } catch (e) {
         return createResponse(500, { "message": "OTP Not Sent" });
