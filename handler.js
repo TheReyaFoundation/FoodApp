@@ -1,6 +1,6 @@
 const { v4: uuidv4 } = require('uuid');
 const dynamoOperations = require('./common/dynamo');
-const { createResponse, isPhoneNumberValid } = require('./common/helper');
+const { createResponse, isPhoneNumberValid, randomString } = require('./common/helper');
 const { verifyOTP } = require('./otp/otpOperation');
 //let userToValidate;
 
@@ -15,10 +15,16 @@ module.exports.createProvider = async (event, context) => {
   }
 
   let checkPhoneNumber = isPhoneNumberValid(phoneNumber);
+
   if (checkPhoneNumber && checkPhoneNumber.code == "PHONE_NOT_VALID") {
     return createResponse(400, { "message": "phoneNumber not valid!" });
   }
   let verifyOtpResponse = await verifyOTP(phoneNumber, otpValue);
+
+  let uniqueCode = randomString(6, '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ')
+  let last4 = phoneNumber.substring(phoneNumber.length-4, phoneNumber.length);
+  uniqueCode += last4.split("").reverse().join("")
+  console.log("uniqueCode",uniqueCode)
   console.log("verify", verifyOtpResponse);
   if (verifyOtpResponse.statusCode == 200) {
     let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber, otpValue);
@@ -36,6 +42,8 @@ module.exports.createProvider = async (event, context) => {
       user[key] = reqBody[key];
     });
 
+    user["referralCode"] = uniqueCode
+    user["status"] = "InActive"
     user["type"] = 'provider'
     user["userId"] = uuidv4();
     user["createdAt"] = new Date().toISOString();

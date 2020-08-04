@@ -30,6 +30,7 @@ module.exports.addOffering = async (event, context) => {
         Object.keys(reqBody).map((key, index, array) => {
             productOffering[key] = reqBody[key]
         });
+        productOffering["status"] = "New"
 
         await dynamoOperations.saveProductOfferings(productOffering);
         return createResponse(200, { "message": "Product offering successfully added" });

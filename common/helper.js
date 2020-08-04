@@ -9,14 +9,21 @@ function createResponse(statusCode, message) {
 
 
 function isPhoneNumberValid(phoneNumber) {
-    var isPhoneValid = new phoneVerification(phoneNumber);
+    let isPhoneValid = new phoneVerification(phoneNumber);
     if (!isPhoneValid.isValid()) {
         return { 'code': 'PHONE_NOT_VALID', 'error': 'Please Enter a Valid Phone Number' };
     }
 }
 
+function randomString(length, chars) {
+    let result = '';
+    for (let i = length; i > 0; --i) result += chars[Math.round(Math.random() * (chars.length - 1))];
+    return result;
+}
+
 
 module.exports = {
     createResponse,
-    isPhoneNumberValid
+    isPhoneNumberValid,
+    randomString
 }
