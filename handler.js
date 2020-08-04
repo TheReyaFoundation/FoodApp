@@ -116,7 +116,7 @@ module.exports.createConsumer = async (event, context) => {
     return createResponse(400, { "message": "phoneNumber not valid!" });
   }
   let verifyOtpResponse = await verifyOTP(phoneNumber, otpValue);
-  console.log("verify", verifyOtpResponse.statusCode == 400);
+  console.log("verify", verifyOtpResponse.statusCode);
   if (verifyOtpResponse.statusCode == 200) {
     let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber);
 
@@ -172,7 +172,7 @@ module.exports.loginUser = async (event, context) => {
   
   try {
     let verifyOtpResponse = await verifyOTP(phoneNumber, otpValue);
-    console.log("verify", verifyOtpResponse.statusCode == 400);
+    console.log("verify", verifyOtpResponse.statusCode);
     if (verifyOtpResponse.statusCode == 200) {
     let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber);
 
