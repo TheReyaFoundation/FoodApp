@@ -25,7 +25,7 @@ module.exports.createProvider = async (event, context) => {
   let last4 = phoneNumber.substring(phoneNumber.length-4, phoneNumber.length);
   uniqueCode += last4.split("").reverse().join("")
   console.log("uniqueCode",uniqueCode)
-  console.log("verify", verifyOtpResponse.errorCode);
+  console.log("verify", verifyOtpResponse);
   if(verifyOtpResponse.errorCode === "TokenExpiredError"){
     return createResponse(200, { "message": "OTP Expired"});
   }
