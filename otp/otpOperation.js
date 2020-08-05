@@ -62,8 +62,12 @@ module.exports.verifyOTP = async (phoneNumber, otpValue) => {
         }else {
             return createResponse(400, { "message": "Cannot verify OTP" });
         }
-    } catch (e) {
-        throw e;
+    } catch (error) {
+        if (error.name === 'TokenExpiredError') {
+            return { statusCode: 400, errorCode: "TokenExpiredError", message: "Incorrect Request Body" };
+        } else {
+            return { statusCode: 400, errorCode: e, message: err.message };
+        }
        
     }
 };

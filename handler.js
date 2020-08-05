@@ -25,14 +25,17 @@ module.exports.createProvider = async (event, context) => {
   let last4 = phoneNumber.substring(phoneNumber.length-4, phoneNumber.length);
   uniqueCode += last4.split("").reverse().join("")
   console.log("uniqueCode",uniqueCode)
-  console.log("verify", verifyOtpResponse);
+  console.log("verify", verifyOtpResponse.errorCode);
+  if(verifyOtpResponse.errorCode === "TokenExpiredError"){
+    return createResponse(200, { "message": "OTP Expired"});
+  }
   if (verifyOtpResponse.statusCode == 200) {
     let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber, otpValue);
     console.log("userItm eus ", userItem);
 
 
     if (userItem.Count > 0) {
-      return createResponse(200, { "message": "User Already Regstered" });
+      return createResponse(200, { "message": "User Already Registered" });
     }
 
 
@@ -125,13 +128,16 @@ module.exports.createConsumer = async (event, context) => {
   }
   let verifyOtpResponse = await verifyOTP(phoneNumber, otpValue);
   console.log("verify", verifyOtpResponse.statusCode);
+  if(verifyOtpResponse.errorCode === "TokenExpiredError"){
+    return createResponse(200, { "message": "OTP Expired"});
+  }
   if (verifyOtpResponse.statusCode == 200) {
     let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber);
 
 
     console.log("gfhgfhgfh", userItem);
     if (userItem.Count > 0) {
-      return createResponse(200, { "message": "User Already Regstered" });
+      return createResponse(200, { "message": "User Already Registered" });
     }
 
     let user = {};
@@ -180,7 +186,10 @@ module.exports.loginUser = async (event, context) => {
   
   try {
     let verifyOtpResponse = await verifyOTP(phoneNumber, otpValue);
-    console.log("verify", verifyOtpResponse.statusCode);
+    console.log("verify", verifyOtpResponse.statusCode , verifyOtpResponse.body.name);
+    if(verifyOtpResponse.errorCode === "TokenExpiredError"){
+      return createResponse(200, { "message": "OTP Expired"});
+    }
     if (verifyOtpResponse.statusCode == 200) {
     let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber);
 
