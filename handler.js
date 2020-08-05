@@ -127,7 +127,7 @@ module.exports.createConsumer = async (event, context) => {
     return createResponse(400, { "message": "phoneNumber not valid!" });
   }
   let verifyOtpResponse = await verifyOTP(phoneNumber, otpValue);
-  console.log("verify", verifyOtpResponse.statusCode);
+  console.log("verify", verifyOtpResponse);
   if(verifyOtpResponse.errorCode === "TokenExpiredError"){
     return createResponse(200, { "message": "OTP Expired"});
   }
@@ -186,7 +186,7 @@ module.exports.loginUser = async (event, context) => {
   
   try {
     let verifyOtpResponse = await verifyOTP(phoneNumber, otpValue);
-    console.log("verify", verifyOtpResponse.statusCode , verifyOtpResponse.body.name);
+    console.log("verify", verifyOtpResponse);
     if(verifyOtpResponse.errorCode === "TokenExpiredError"){
       return createResponse(200, { "message": "OTP Expired"});
     }
