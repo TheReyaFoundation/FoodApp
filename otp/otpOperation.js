@@ -12,8 +12,9 @@ const jwt = require('jsonwebtoken');
 const dynamoOperations = require('../common/dynamo');
 // Send OTP
 module.exports.sendOTP = async (event, context) => {
+    let providerName = "msg91";
     let reqBody = JSON.parse(event.body);
-    let { phoneNumber, requestType } = reqBody;
+    let { phoneNumber } = reqBody;
     console.log("event is ", reqBody);
     let checkPhoneNumber = isPhoneNumberValid(phoneNumber);
     if (checkPhoneNumber && checkPhoneNumber.code == "PHONE_NOT_VALID") {
@@ -23,19 +24,23 @@ module.exports.sendOTP = async (event, context) => {
         return createResponse(400, { "message": "phoneNumber cannot be empty!" });
     }
 
-    try {
+    
         let otpToSend = otpGenerator.generate(4, { digits: true, upperCase: false, specialChars: false, alphabets: false });
+        let appName = "FoodApp"
+        let messageToSend = `<#> Your ${appName} Verification Code is ${otpToSend}.`;
         let token = jwt.sign({ otp: otpToSend }, tokenSecret, { expiresIn: 3000 });
-        console.log("token is " , token);
-        msg91.send(phoneNumber, otpToSend, function (err, response) {
-            console.log("response is" , response);
-        });
-        
-        await dynamoOperations.saveToken(phoneNumber, token, "msg91", "sent");
+        console.log("token is ", token);
+        try {
+            await msg91.send(phoneNumber, messageToSend, function (err, response) {
+                console.log("response is", response);
+            });
+        } catch (error) {
+            return createResponse(500, { "message": "OTP Not Sent" });
+        }
+        finally{
+        await dynamoOperations.saveToken(phoneNumber, token, providerName, "sent");
         return createResponse(200, { "message": "OTP Sent" });
-    } catch (e) {
-        return createResponse(500, { "message": "OTP Not Sent" });
-    }
+    } 
 };
 
 
@@ -51,23 +56,23 @@ module.exports.verifyOTP = async (phoneNumber, otpValue) => {
     let data = await dynamoOperations.getToken(phoneNumber);
     console.log("data is ", data);
     let token = data.Item && data.Item.token;
-    console.log("token is ", token , tokenSecret);
+    console.log("token is ", token, tokenSecret);
     let decoded;
     try {
         decoded = jwt.verify(token, tokenSecret);
         let isMatch = decoded && decoded.otp && decoded.otp == otpValue;
-        console.log("decoded is " , decoded , otpValue);
+        console.log("decoded is ", decoded, otpValue);
         if (isMatch) {
             return createResponse(200, { "message": "OTP Verified" });
-        }else {
+        } else {
             return createResponse(400, { "message": "Cannot verify OTP" });
         }
     } catch (error) {
         if (error.name === 'TokenExpiredError') {
-            return { statusCode: 400, errorCode: "TokenExpiredError"};
+            return { statusCode: 400, errorCode: "TokenExpiredError" };
         } else {
             return { statusCode: 400, errorCode: e, message: err.message };
         }
-       
+
     }
 };
