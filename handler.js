@@ -26,10 +26,10 @@ module.exports.createProvider = async (event, context) => {
   uniqueCode += last4.split("").reverse().join("")
   console.log("uniqueCode",uniqueCode)
   console.log("verify", verifyOtpResponse);
-  if(verifyOtpResponse.errorCode === "TokenExpiredError"){
-    return createResponse(200, { "message": "OTP Expired"});
-  }
-  if (verifyOtpResponse.statusCode == 200) {
+  // if(verifyOtpResponse.errorCode === "TokenExpiredError"){
+  //   return createResponse(200, { "message": "OTP Expired"});
+  // }
+  // if (verifyOtpResponse.statusCode == 200) {
     let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber, otpValue);
     console.log("userItm eus ", userItem);
 
@@ -57,9 +57,9 @@ module.exports.createProvider = async (event, context) => {
     console.log("Updated user userId:", user, updatedRecord);
 
     return createResponse(200, { "message": "user successfully registered" });
-  } else {
-    return createResponse(200, { "message": "OTP Not verified" });
-  }
+  // } else {
+  //   return createResponse(200, { "message": "OTP Not verified" });
+  // }
 
 }
 
@@ -128,10 +128,10 @@ module.exports.createConsumer = async (event, context) => {
   }
   let verifyOtpResponse = await verifyOTP(phoneNumber, otpValue);
   console.log("verify", verifyOtpResponse);
-  if(verifyOtpResponse.errorCode === "TokenExpiredError"){
-    return createResponse(200, { "message": "OTP Expired"});
-  }
-  if (verifyOtpResponse.statusCode == 200) {
+  // if(verifyOtpResponse.errorCode === "TokenExpiredError"){
+  //   return createResponse(200, { "message": "OTP Expired"});
+  // }
+  // if (verifyOtpResponse.statusCode == 200) {
     let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber);
 
 
@@ -156,9 +156,9 @@ module.exports.createConsumer = async (event, context) => {
     console.log("Updated user userId:", user, updatedRecord);
 
     return createResponse(200, { "message": "user successfully registered" });
-  } else {
-    return createResponse(200, { "message": "OTP Not verified" });
-  }
+  // } else {
+  //   return createResponse(200, { "message": "OTP Not verified" });
+  // }
 
 }
 
@@ -187,10 +187,10 @@ module.exports.loginUser = async (event, context) => {
   try {
     let verifyOtpResponse = await verifyOTP(phoneNumber, otpValue);
     console.log("verify", verifyOtpResponse);
-    if(verifyOtpResponse.errorCode === "TokenExpiredError"){
-      return createResponse(200, { "message": "OTP Expired"});
-    }
-    if (verifyOtpResponse.statusCode == 200) {
+    // if(verifyOtpResponse.errorCode === "TokenExpiredError"){
+    //   return createResponse(200, { "message": "OTP Expired"});
+    // }
+    // if (verifyOtpResponse.statusCode == 200) {
     let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber);
 
     if (userItem && userItem.Count > 0) {
@@ -200,9 +200,9 @@ module.exports.loginUser = async (event, context) => {
       return createResponse(400, { "message": "User does not exists" });
     }
 
-  }else{
-    return createResponse(200, { "message": "OTP Not verified" });
-  }
+  // }else{
+  //   return createResponse(200, { "message": "OTP Not verified" });
+  // }
 } catch (err) {
     throw err;
   }
