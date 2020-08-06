@@ -34,7 +34,7 @@ module.exports.sendOTP = async (event, context) => {
         try {
             await msg91.send(phoneNumber, messageToSend, function (err, response) {
                 console.log("response is", response);
-                await dynamoOperations.saveToken(phoneNumber, token, providerName, "sent");
+                dynamoOperations.saveToken(phoneNumber, token, providerName, "sent");
                 return createResponse(200, { "message": "OTP Sent" });
             });
         } catch (error) {
