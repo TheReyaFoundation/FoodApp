@@ -30,7 +30,7 @@ module.exports.addOffering = async (event, context) => {
         Object.keys(reqBody).map((key, index, array) => {
             productOffering[key] = reqBody[key]
         });
-        productOffering["status"] = "New"
+        productOffering["productStatus"] = "new"
 
         await dynamoOperations.saveProductOfferings(productOffering);
         return createResponse(200, { "message": "Product offering successfully added" });
@@ -81,6 +81,26 @@ module.exports.updateOffering = async (event, context) => {
     }
 }
 
+module.exports.getOffering = async (event, context) => {
+
+    let { productOfferingId } = event.pathParameters
+
+    if (!productOfferingId) {
+        return createResponse(400, { "message": "productOfferingId  Missing" });
+    }
+
+
+    let productOfferingItem = await dynamoOperations.findProductsOfferingById(productOfferingId);
+
+    console.log("userhjskdh", productOfferingItem , productOfferingItem.Items);
+    if (productOfferingItem && productOfferingItem.Count > 0) {
+        return createResponse(200, { "offering": productOfferingItem.Items[0] });
+
+    } else {
+        return createResponse(400, { "message": "Product Offering does  not exists" });
+    }
+}
+
 
 
 
@@ -97,6 +117,10 @@ module.exports.getOfferingByUserId = async (event, context) => {
     console.log("event is ", userId);
     if (!userId) {
         return createResponse(400, { "message": "userId Missing" });
+    }
+    let user = await dynamoOperations.findUserById(userId)
+    if(!user || user.Count===0){
+        return createResponse(400, { "message": "User does not exist" });
     }
     else {
         let productOfferingItem = await dynamoOperations.findProductsOfferingByUserId(userId);

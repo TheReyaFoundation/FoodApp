@@ -208,5 +208,17 @@ module.exports.loginUser = async (event, context) => {
   }
 }
 
-
+module.exports.getAllProviders = async(event, context) => {
+  let reqBody = JSON.parse(event.body);
+  let headers = event.headers;
+  console.log("headers",headers["user-id"])
+  //const { userId } = reqBody;
+  let res = await dynamoOperations.findUsersByType("provider")
+  //console.log(res)
+  if(res && res.Count){
+    return createResponse(200, {providers: res.Items})
+  }else{
+    return createResponse(200, {message: "No provider exists"})
+  }
+}
 

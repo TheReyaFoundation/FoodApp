@@ -39,6 +39,22 @@ const findUserById = userId => {
     return dynamodb.query(params).promise();
 };
 
+const findUsersByType = type => {
+    console.log("type" , type);
+    let queryParams = {
+        TableName : usersTable,
+        FilterExpression: "#type = :type",
+        ExpressionAttributeNames:{
+            "#type": "type"
+        },
+        ExpressionAttributeValues: {
+            ":type": type
+        }
+    };
+    console.log("queryParams", queryParams)
+    return dynamodb.scan(queryParams).promise();
+}
+
 
 const saveProductOfferings = productOffering => {
     const params = {
@@ -57,8 +73,10 @@ const findProductsOfferingByUserId = userId => {
         TableName: productOfferingsTable,
         IndexName: 'userId-productName-index',
         KeyConditionExpression: 'userId = :userId',
+        FilterExpression : 'productStatus <> :productStatus',
         ExpressionAttributeValues: {
-            ':userId': userId
+            ':userId': userId,
+            ':productStatus': 'disabled'
         }
     };
     return dynamodb.query(params).promise();
@@ -112,7 +130,8 @@ module.exports = {
     findProductsOfferingById,
     findProductsOfferingByUserId,
     saveToken,
-    getToken
+    getToken,
+    findUsersByType
 }
 
 

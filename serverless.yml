@@ -39,54 +39,88 @@ functions:
     - http:
         path: /registerProvider
         method: post
+        response:
+          template: $input.path('$')
   getUserByPhoneNumer:
     handler: handler.getUserByPhoneNumber
     events:
     - http:
         path: /users/{phoneNumber}
         method: get
+        response:
+          template: $input.path('$')
   updatePost:
     handler: handler.updateUser
     events:
     - http:
         path: /user/{userId}
         method: put
+        response:
+          template: $input.path('$')
   sendOTP:
     handler: otp/otpOperation.sendOTP
     events:
     - http:
         path: /send_otp
         method: post
+        response:
+          template: $input.path('$')
   createConsumer:
     handler: handler.createConsumer
     events:
     - http:
         path: /registerConsumer
         method: post
+        response:
+          template: $input.path('$')
   loginUser:
     handler: handler.loginUser
     events:
     - http:
         path: /login
         method: post
+        response:
+          template: $input.path('$')
+  getAllProviders:
+    handler: handler.getAllProviders
+    events:
+    - http:
+        path: /getAllProviders
+        method: get
+        response:
+          template: $input.path('$')
   addOffering:
     handler: offering.addOffering
     events:
     - http:
         path: /addOffering
         method: post
+        response:
+          template: $input.path('$')
   updateOffering:
     handler: offering.updateOffering
     events:
     - http:
         path: /updateOffering/{productOfferingId}
         method: post
+        response:
+          template: $input.path('$')
+  getOffering:
+    handler: offering.getOffering
+    events:
+      - http:
+          path: /getOffering/{productOfferingId}
+          method: get
+          response:
+            template: $input.path('$')
   getOfferingByUserId:
     handler: offering.getOfferingByUserId
     events:
     - http:
         path: /getUserOfferings/{userId}
         method: get
+        response:
+          template: $input.path('$')
 
 resources:
   Resources:

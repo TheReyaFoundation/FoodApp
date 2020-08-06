@@ -32,9 +32,15 @@ module.exports.sendOTP = async (event, context) => {
         let token = jwt.sign({ otp: otpToSend }, tokenSecret, { expiresIn: 3000 });
         console.log("token is ", token);
         try {
-            await msg91.send(phoneNumber, messageToSend, function (err, response) {
-                console.log("response is", response);
+            let otpRes = await new Promise((resolve, reject) => {
+                msg91.send(phoneNumber, otpToSend, function (err, response) {
+                    if(err){
+                        reject(err)
+                    }
+                    resolve(response)
+                });
             });
+            console.log("otpRes", otpRes);
             await dynamoOperations.saveToken(phoneNumber, token, providerName, "sent");
             return createResponse(200, { "message": "OTP Sent" });
         } catch (error) {
