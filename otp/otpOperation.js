@@ -78,7 +78,7 @@ module.exports.verifyOTP = async (phoneNumber, otpValue) => {
         if (error.name === 'TokenExpiredError') {
             return { statusCode: 400, errorCode: "TokenExpiredError" };
         } else {
-            return { statusCode: 400, errorCode: e, message: err.message };
+            return { statusCode: 400, errorCode: error, message: error.message };
         }
 
     }
