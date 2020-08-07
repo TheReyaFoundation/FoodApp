@@ -51,7 +51,7 @@ functions:
     - http:
         path: /users/{phoneNumber}
         method: get
-  updatePost:
+  updateUser:
     handler: handler.updateUser
     events:
     - http:
@@ -122,6 +122,10 @@ resources:
           AttributeType: S
         - AttributeName: phoneNumber
           AttributeType: S
+        - AttributeName: userStatus
+          AttributeType: S
+        - AttributeName: type
+          AttributeType: S    
         KeySchema:
         - AttributeName: userId
           KeyType: HASH
@@ -139,7 +143,29 @@ resources:
               ProjectionType: "ALL"
             ProvisionedThroughput: 
              ReadCapacityUnits: 1
-             WriteCapacityUnits: 1  
+             WriteCapacityUnits: 1
+          - 
+            IndexName: "userStatus-Index"
+            KeySchema: 
+              - 
+                AttributeName: "userStatus"
+                KeyType: "HASH"
+            Projection:
+              ProjectionType: "ALL"
+            ProvisionedThroughput: 
+             ReadCapacityUnits: 1
+             WriteCapacityUnits: 1
+          - 
+            IndexName: "type-Index"
+            KeySchema: 
+              - 
+                AttributeName: "type"
+                KeyType: "HASH"
+            Projection:
+              ProjectionType: "ALL"
+            ProvisionedThroughput: 
+             ReadCapacityUnits: 1
+             WriteCapacityUnits: 1
         TableName: ${self:custom.settings.USERS_TABLE}
       
     ProductOfferingsTable:
@@ -151,7 +177,9 @@ resources:
           - AttributeName: "userId"
             AttributeType: "S"
           - AttributeName: "productName"
-            AttributeType: "S"    
+            AttributeType: "S"
+          - AttributeName: "productStatus"
+            AttributeType: "S"      
         KeySchema:
           - AttributeName: "productOfferingId"
             KeyType: "HASH"
@@ -172,7 +200,18 @@ resources:
               ProjectionType: "ALL" 
             ProvisionedThroughput: 
               ReadCapacityUnits: 1
-              WriteCapacityUnits: 1   
+              WriteCapacityUnits: 1
+          - 
+            IndexName: "productStatus-index"
+            KeySchema: 
+              - 
+                AttributeName: "productStatus"
+                KeyType: "HASH"
+            Projection:
+              ProjectionType: "ALL" 
+            ProvisionedThroughput: 
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1       
         TableName:  ${self:custom.settings.PRODUCT_OFFERING_TABLE}
 
     OTPTable:
