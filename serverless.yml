@@ -33,6 +33,12 @@ provider:
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.OTP_TABLE}/index/*"
 
 functions:
+  createAdmin:
+    handler: handler.createAdmin
+    events:
+      - http:
+          path: /registerAdmin
+          method: post
   createProvider:
     handler: handler.createProvider
     events:

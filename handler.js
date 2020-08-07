@@ -223,3 +223,57 @@ module.exports.getAllProviders = async(event, context) => {
   }
 }
 
+
+// Create an Admin
+module.exports.createAdmin = async (event, context) => {
+  let reqBody = JSON.parse(event.body);
+  console.log("event is ", reqBody);
+  const { phoneNumber, otpValue, appId } = reqBody
+  if (!phoneNumber || !otpValue || !appId) {
+    return createResponse(400, { "message": "phoneNumber otpValue Type  or AppId  Missing" });
+  }
+
+  let checkPhoneNumber = isPhoneNumberValid(phoneNumber);
+
+  if (checkPhoneNumber && checkPhoneNumber.code == "PHONE_NOT_VALID") {
+    return createResponse(400, { "message": "phoneNumber not valid!" });
+  }
+  let verifyOtpResponse = await verifyOTP(phoneNumber, otpValue);
+
+  console.log("verify", verifyOtpResponse);
+  // if(verifyOtpResponse.errorCode === "TokenExpiredError"){
+  //   return createResponse(200, { "message": "OTP Expired"});
+  // }
+  // if (verifyOtpResponse.statusCode == 200) {
+  let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber, otpValue);
+  console.log("userItm eus ", userItem);
+
+
+  if (userItem.Count > 0) {
+    return createResponse(200, { "message": "User Already Registered" });
+  }
+
+
+  let user = {};
+  Object.keys(reqBody).map((key, index, array) => {
+    console.log("key is ", key, reqBody[key]);
+    user[key] = reqBody[key];
+  });
+
+  user["userStatus"] = "Active"
+  user["type"] = 'admin'
+  user["userId"] = uuidv4();
+  user["createdAt"] = new Date().toISOString();
+  console.log("user us ", user);
+
+
+  let updatedRecord = await dynamoOperations.saveUser(user);
+  console.log("Updated user userId:", user, updatedRecord);
+
+  return createResponse(200, { "message": "admin successfully registered" });
+  // } else {
+  //   return createResponse(200, { "message": "OTP Not verified" });
+  // }
+
+}
+
