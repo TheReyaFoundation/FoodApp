@@ -46,7 +46,7 @@ module.exports.createProvider = async (event, context) => {
     });
 
     user["referralCode"] = uniqueCode
-    user["status"] = "InActive"
+    user["userStatus"] = "InActive"
     user["type"] = 'provider'
     user["userId"] = uuidv4();
     user["createdAt"] = new Date().toISOString();
@@ -147,6 +147,7 @@ module.exports.createConsumer = async (event, context) => {
     });
 
     user["type"] = 'consumer'
+    user["userStatus"] = "Active"
     user["userId"] = uuidv4();
     user["createdAt"] = new Date().toISOString();
 
