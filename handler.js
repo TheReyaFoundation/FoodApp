@@ -1,6 +1,6 @@
 const { v4: uuidv4 } = require('uuid');
 const dynamoOperations = require('./common/dynamo');
-const { createResponse, isPhoneNumberValid, randomString } = require('./common/helper');
+const { createResponse, isPhoneNumberValid, randomString, arePointsInRange } = require('./common/helper');
 const { verifyOTP } = require('./otp/otpOperation');
 //let userToValidate;
 
@@ -275,5 +275,23 @@ module.exports.createAdmin = async (event, context) => {
   //   return createResponse(200, { "message": "OTP Not verified" });
   // }
 
+}
+
+module.exports.checkIfWithInRange = async (event, context) => {
+  let { productLatLng, userLatLng, km, userId } = JSON.parse(event.body);
+  console.log("event is ", userId);
+  if (!productLatLng || !userLatLng || !km || !userId) {
+    return createResponse(400, { "message": "productLatLng, userLatLng, km, userId Missing" });
+  }
+  let user = await dynamoOperations.findUserById(userId)
+  if(!user || user.Count===0){
+    return createResponse(400, { "message": "User does not exist" });
+  }
+  else {
+    let productOfferingItem = await arePointsInRange(productLatLng, userLatLng, km);
+    let allProducts = await dynamoOperations.findAllProductsOfferings()
+    return createResponse(200, productOfferingItem);
+
+  }
 }
 

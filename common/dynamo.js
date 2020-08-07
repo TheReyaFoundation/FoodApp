@@ -97,6 +97,18 @@ const findProductsOfferingById = productOfferingId => {
 };
 
 
+const findAllProductsOfferings = () => {
+    var params = {
+        TableName: productOfferingsTable,
+        FilterExpression : 'productStatus <> :productStatus',
+        ExpressionAttributeValues: {
+            ':productStatus': 'disabled'
+        }
+    };
+    return dynamodb.scan(params).promise();
+};
+
+
 function saveToken(phoneNumber, token, providerName, msgStatus) {
     var params = {
         TableName: OTPTable,
@@ -131,7 +143,8 @@ module.exports = {
     findProductsOfferingByUserId,
     saveToken,
     getToken,
-    findUsersByType
+    findUsersByType,
+    findAllProductsOfferings
 }
 
 

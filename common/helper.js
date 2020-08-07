@@ -21,9 +21,18 @@ function randomString(length, chars) {
     return result;
 }
 
+function arePointsInRange(productLatLng, userLatLng, km) {
+    let ky = 40000 / 360;
+    let kx = Math.cos(Math.PI * userLatLng.lat / 180.0) * ky;
+    let dx = Math.abs(userLatLng.lng - productLatLng.lng) * kx;
+    let dy = Math.abs(userLatLng.lat - productLatLng.lat) * ky;
+    console.log("distance between points -> ", Math.sqrt(dx * dx + dy * dy))
+    return Math.sqrt(dx * dx + dy * dy) <= km;
+}
 
 module.exports = {
     createResponse,
     isPhoneNumberValid,
-    randomString
+    randomString,
+    arePointsInRange
 }

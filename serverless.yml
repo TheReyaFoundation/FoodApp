@@ -57,6 +57,12 @@ functions:
     - http:
         path: /user/{userId}
         method: put
+  checkIfWithInRange:
+    handler: handler.checkIfWithInRange
+    events:
+      - http:
+          path: /checkIfWithInRange
+          method: post
   sendOTP:
     handler: otp/otpOperation.sendOTP
     events:
