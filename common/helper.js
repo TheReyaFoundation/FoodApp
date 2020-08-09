@@ -23,9 +23,9 @@ function randomString(length, chars) {
 
 function arePointsInRange(productLatLng, userLatLng, km) {
     let ky = 40000 / 360;
-    let kx = Math.cos(Math.PI * userLatLng.lat / 180.0) * ky;
-    let dx = Math.abs(userLatLng.lng - productLatLng.lng) * kx;
-    let dy = Math.abs(userLatLng.lat - productLatLng.lat) * ky;
+    let kx = Math.cos(Math.PI * userLatLng.Lat / 180.0) * ky;
+    let dx = Math.abs(userLatLng.Long - productLatLng.Long) * kx;
+    let dy = Math.abs(userLatLng.Lat - productLatLng.Lat) * ky;
     console.log("distance between points -> ", Math.sqrt(dx * dx + dy * dy))
     return Math.sqrt(dx * dx + dy * dy) <= km;
 }
