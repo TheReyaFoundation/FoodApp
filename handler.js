@@ -47,7 +47,7 @@ module.exports.createProvider = async (event, context) => {
 
   user["referralCode"] = uniqueCode
   user["userStatus"] = "InActive"
-  user["type"] = 'provider'
+  user["userType"] = 'provider'
   user["userId"] = uuidv4();
   user["createdAt"] = new Date().toISOString();
   console.log("user us ", user);
@@ -146,7 +146,7 @@ module.exports.createConsumer = async (event, context) => {
     user[key] = reqBody[key];
   });
 
-  user["type"] = 'consumer'
+  user["userType"] = 'consumer'
   user["userStatus"] = "Active"
   user["userId"] = uuidv4();
   user["createdAt"] = new Date().toISOString();
@@ -261,7 +261,7 @@ module.exports.createAdmin = async (event, context) => {
   });
 
   user["userStatus"] = "Active"
-  user["type"] = 'admin'
+  user["userType"] = 'admin'
   user["userId"] = uuidv4();
   user["createdAt"] = new Date().toISOString();
   console.log("user us ", user);
