@@ -111,6 +111,12 @@ functions:
     - http:
         path: /getUserOfferings/{userId}
         method: get
+  createOrder:
+    handler: orderCreate.createOrder
+    events:
+    - http:
+        path: /order/
+        method: post      
 
 resources:
   Resources:
