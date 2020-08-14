@@ -3,6 +3,7 @@ const dynamodb = new AWS.DynamoDB.DocumentClient({ apiVersion: '2012-08-10' });
 const usersTable = "Users";
 const productOfferingsTable = "ProductOfferings";
 const OTPTable =   "OTP";
+const OrderTable =   "Orders";
 
 const saveUser = profile => {
     const params = {
@@ -132,7 +133,14 @@ function getToken(phoneNumber) {
     return dynamodb.get(params).promise();
 }
 
+function saveOrder(order){
+    let params = {
+        TableName:OrderTable,
+        Item: order
+    }
 
+    return dynamodb.put(order).promise()
+}
 
 module.exports = {
     saveUser,

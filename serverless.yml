@@ -5,6 +5,7 @@ custom:
     USERS_TABLE: Users
     PRODUCT_OFFERING_TABLE : "ProductOfferings"
     OTP_TABLE : "OTP"
+    ORDER_TABLE : "Orders"
 
 plugins:
       - serverless-offline    
@@ -28,9 +29,11 @@ provider:
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.USERS_TABLE}"
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.PRODUCT_OFFERING_TABLE}"
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.OTP_TABLE}"
+      - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.ORDER_TABLE}"
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.USERS_TABLE}/index/*"
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.PRODUCT_OFFERING_TABLE}/index/*"
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.OTP_TABLE}/index/*"
+      - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.ORDER_TABLE}/index/*"
 
 functions:
   createAdmin:
@@ -187,4 +190,38 @@ resources:
         ProvisionedThroughput:
           ReadCapacityUnits: 1
           WriteCapacityUnits: 1
-        TableName:  ${self:custom.settings.OTP_TABLE}    
+        TableName:  ${self:custom.settings.OTP_TABLE}
+
+    ORDERTable:
+      Type: "AWS::DynamoDB::Table"
+      Properties:
+        AttributeDefinitions:
+          - AttributeName: "orderId"
+            AttributeType: "S"
+          - AttributeName: "userId"
+              AttributeType: "S"
+          - AttributeName: "orderId"
+              AttributeType: "S"
+          - AttributeName: "productOfferingIds"
+              AttributeType: "SS"
+          - AttributeName: "orderStatus"
+              AttributeType: "S"
+        KeySchema:
+          - AttributeName: "orderId"
+            KeyType: "HASH"
+        ProvisionedThroughput:
+          ReadCapacityUnits: 1
+          WriteCapacityUnits: 1
+          GlobalSecondaryIndexes:
+            - IndexName: "orderId-userId-index"
+              KeySchema:
+                - AttributeName: "orderId"
+                  KeyType: "HASH"
+                - AttributeName: "userId"
+                  KeyType: "RANGE"
+              Projection:
+                ProjectionType: "ALL"
+              ProvisionedThroughput:
+                ReadCapacityUnits: 1
+                WriteCapacityUnits: 1
+        TableName:  ${self:custom.settings.ORDER_TABLE}
