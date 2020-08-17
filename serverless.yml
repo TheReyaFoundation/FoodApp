@@ -116,7 +116,13 @@ functions:
     events:
     - http:
         path: /order/
-        method: post      
+        method: post
+  payment:
+    handler: orderCreate.makePayment
+    events:
+    - http:
+        path: /payment/
+        method: post            
 
 resources:
   Resources:
