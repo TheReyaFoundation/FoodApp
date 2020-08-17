@@ -31,7 +31,7 @@ module.exports.createProvider = async (event, context) => {
   }
   if (verifyOtpResponse.statusCode == 200) {
   let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber, otpValue);
-  console.log("userItm eus ", userItem);
+  console.log("userItm is ", userItem);
 
 
   if (userItem.Count > 0) {
@@ -50,7 +50,7 @@ module.exports.createProvider = async (event, context) => {
   user["userType"] = 'provider'
   user["userId"] = uuidv4();
   user["createdAt"] = new Date().toISOString();
-  console.log("user us ", user);
+  console.log("user is ", user);
 
 
   let updatedRecord = await dynamoOperations.saveUser(user);
@@ -91,7 +91,7 @@ module.exports.updateUser = async (event, context) => {
   console.log("userID", userId);
   // check if user exists in the DB
   let userItem = await dynamoOperations.findUserById(userId);
-  console.log("userhjskdh", userItem);
+  console.log("userItem", userItem);
   if (userItem.Count > 0) {
     // then Update User 
     Object.keys(reqBody).map((key, index, array) => {
@@ -135,7 +135,6 @@ module.exports.createConsumer = async (event, context) => {
   let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber);
 
 
-  console.log("gfhgfhgfh", userItem);
   if (userItem.Count > 0) {
     return createResponse(200, { "message": "User Already Registered" });
   }
@@ -246,7 +245,7 @@ module.exports.createAdmin = async (event, context) => {
   }
   if (verifyOtpResponse.statusCode == 200) {
   let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber, otpValue);
-  console.log("userItm eus ", userItem);
+  console.log("userItm is ", userItem);
 
 
   if (userItem.Count > 0) {
@@ -264,7 +263,7 @@ module.exports.createAdmin = async (event, context) => {
   user["userType"] = 'admin'
   user["userId"] = uuidv4();
   user["createdAt"] = new Date().toISOString();
-  console.log("user us ", user);
+  console.log("user is ", user);
 
 
   let updatedRecord = await dynamoOperations.saveUser(user);
@@ -300,22 +299,21 @@ module.exports.checkIfWithInRange = async (event, context) => {
         productLatLng = providerAddress.pickupLocation;
         console.log("product lat long user lat long ", productLatLng, userLatLng, km);
         let productOfferingItemInRange = await arePointsInRange(productLatLng, userLatLng, km);
-        console.log("sdfdsfsdfdsf", productOfferingItemInRange);
+        console.log(productOfferingItemInRange);
         // Check if the Product Offering in the customer range 
         if (productOfferingItemInRange) {
-          console.log("dsflkdsfdsfdsf", providerAddress.address_id);
+          console.log("addressId", providerAddress.address_id);
           console.log(productAddressesWhichExistsInRange.push(providerAddress.address_id));
         }
       }
     }
   }
-  console.log(productAddressesWhichExistsInRange, "dvndkjnkdsjkdjkjdk");
+  console.log(productAddressesWhichExistsInRange);
   let allProductList = [];
   for (productAddressWhichExistsInRange of productAddressesWhichExistsInRange) {
     let productsOfferingByAddressId = await dynamoOperations.findAllProductsOfferings(productAddressWhichExistsInRange);
-    console.log("allProductssss ", productsOfferingByAddressId.Items);
+    console.log("allProducts ", productsOfferingByAddressId.Items);
     for (allProduct of productsOfferingByAddressId.Items) {
-      console.log("all orihhdksahkd", allProduct);
       allProductList.push(allProduct);
     }
   }

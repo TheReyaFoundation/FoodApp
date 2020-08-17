@@ -30,7 +30,6 @@ module.exports.sendOTP = async (event, context) => {
         let appName = "FoodApp"
         let messageToSend = `<#> Your ${appName} Verification Code is ${otpToSend}.`;
         let token = jwt.sign({ otp: otpToSend }, tokenSecret, { expiresIn: 3000 });
-        console.log("token is ", token);
         try {
             let otpRes = await new Promise((resolve, reject) => {
                 msg91.send(phoneNumber, messageToSend, function (err, response) {
@@ -41,7 +40,6 @@ module.exports.sendOTP = async (event, context) => {
                 });
             });
 
-            console.log("otpRes", otpRes);
             await dynamoOperations.saveToken(phoneNumber, token, providerName, "sent");
             return createResponse(200, { "message": "OTP Sent" });
         } catch (error) {

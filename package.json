@@ -10,6 +10,8 @@
     "jsonwebtoken": "^8.5.1",
     "msg91": "0.0.6",
     "otp-generator": "^1.1.0",
+    "request": "^2.88.2",
+    "request-promise": "^4.2.6",
     "serverless": "^1.74.1",
     "uuid": "^8.2.0"
   },
