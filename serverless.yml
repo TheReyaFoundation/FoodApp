@@ -39,96 +39,144 @@ functions:
       - http:
           path: /registerAdmin
           method: post
+          cors:
+        origins:
+          - '*'
   createProvider:
     handler: handler.createProvider
     events:
     - http:
         path: /registerProvider
         method: post
+        cors:
+        origins:
+          - '*'
   getUserByPhoneNumer:
     handler: handler.getUserByPhoneNumber
     events:
     - http:
         path: /users/{phoneNumber}
         method: get
+        cors:
+        origins:
+          - '*'
   updateUser:
     handler: handler.updateUser
     events:
     - http:
         path: /user/{userId}
         method: put
+        cors:
+        origins:
+          - '*'
   checkIfWithInRange:
     handler: handler.checkIfWithInRange
     events:
       - http:
           path: /checkIfWithInRange
           method: post
+          cors:
+        origins:
+          - '*'
   sendOTP:
     handler: otp/otpOperation.sendOTP
     events:
     - http:
         path: /send_otp
         method: post
+        cors:
+        origins:
+          - '*'
   createConsumer:
     handler: handler.createConsumer
     events:
     - http:
         path: /registerConsumer
         method: post
+        cors:
+        origins:
+          - '*'
   loginUser:
     handler: handler.loginUser
     events:
     - http:
         path: /login
         method: post
+        cors:
+        origins:
+          - '*'
   getAllProviders:
     handler: handler.getAllProviders
     events:
     - http:
         path: /getAllProviders
         method: get
+        cors:
+        origins:
+          - '*'
   addOffering:
     handler: offering.addOffering
     events:
     - http:
         path: /addOffering
         method: post
+        cors:
+        origins:
+          - '*'
   updateOffering:
     handler: offering.updateOffering
     events:
     - http:
         path: /updateOffering/{productOfferingId}
         method: post
+        cors:
+        origins:
+          - '*'
   getOffering:
     handler: offering.getOffering
     events:
       - http:
           path: /getOffering/{productOfferingId}
           method: get
+          cors:
+        origins:
+          - '*'
   getOfferingByUserId:
     handler: offering.getOfferingByUserId
     events:
     - http:
         path: /getUserOfferings/{userId}
         method: get
+        cors:
+        origins:
+          - '*'
   createOrder:
     handler: orderOperation.createOrder
     events:
     - http:
         path: /order/
         method: post
+        cors:
+        origins:
+          - '*'
   fetchOrderByOrderID:
     handler: orderOperation.fetchOrder
     events:
     - http:
         path: /order/{orderId}
         method: get
+        cors:
+        origins:
+          - '*'
   makePayment:
     handler: orderOperation.makePayment
     events:
     - http:
         path: /payment
-        method: post                  
+        method: post  
+        cors:
+        origins:
+          - '*'                
 
 resources:
   Resources:

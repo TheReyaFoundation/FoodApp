@@ -269,7 +269,7 @@ module.exports.createAdmin = async (event, context) => {
   let updatedRecord = await dynamoOperations.saveUser(user);
   console.log("Updated user userId:", user, updatedRecord);
 
-  return createResponse(200, { "message": "admin successfully registered" });
+  return createResponse(200, { "message": "admin successfully registered" , "data"  : user });
   } else {
     return createResponse(200, { "message": "OTP Not verified" });
   }
