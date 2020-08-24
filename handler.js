@@ -22,44 +22,44 @@ module.exports.createProvider = async (event, context) => {
   let verifyOtpResponse = await verifyOTP(phoneNumber, otpValue);
 
   let uniqueCode = randomString(6, '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ')
-  let last4 = phoneNumber.substring(phoneNumber.length-4, phoneNumber.length);
+  let last4 = phoneNumber.substring(phoneNumber.length - 4, phoneNumber.length);
   uniqueCode += last4.split("").reverse().join("")
-  console.log("uniqueCode",uniqueCode)
+  console.log("uniqueCode", uniqueCode)
   console.log("verify", verifyOtpResponse);
-  // if(verifyOtpResponse.errorCode === "TokenExpiredError"){
-  //   return createResponse(200, { "message": "OTP Expired"});
-  // }
-  // if (verifyOtpResponse.statusCode == 200) {
-    let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber, otpValue);
-    console.log("userItm eus ", userItem);
+  if(verifyOtpResponse.errorCode === "TokenExpiredError"){
+    return createResponse(200, { "message": "OTP Expired"});
+  }
+  if (verifyOtpResponse.statusCode == 200) {
+  let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber, otpValue);
+  console.log("userItm is ", userItem);
 
 
-    if (userItem.Count > 0) {
-      return createResponse(200, { "message": "User Already Registered" });
-    }
+  if (userItem.Count > 0) {
+    return createResponse(200, { "message": "User Already Registered" });
+  }
 
 
-    let user = {};
-    Object.keys(reqBody).map((key, index, array) => {
-      console.log("key is ", key, reqBody[key]);
-      user[key] = reqBody[key];
-    });
+  let user = {};
+  Object.keys(reqBody).map((key, index, array) => {
+    console.log("key is ", key, reqBody[key]);
+    user[key] = reqBody[key];
+  });
 
-    user["referralCode"] = uniqueCode
-    user["userStatus"] = "InActive"
-    user["type"] = 'provider'
-    user["userId"] = uuidv4();
-    user["createdAt"] = new Date().toISOString();
-    console.log("user us ", user);
+  user["referralCode"] = uniqueCode
+  user["userStatus"] = "InActive"
+  user["userType"] = 'provider'
+  user["userId"] = uuidv4();
+  user["createdAt"] = new Date().toISOString();
+  console.log("user is ", user);
 
 
-    let updatedRecord = await dynamoOperations.saveUser(user);
-    console.log("Updated user userId:", user, updatedRecord);
+  let updatedRecord = await dynamoOperations.saveUser(user);
+  console.log("Updated user userId:", user, updatedRecord);
 
-    return createResponse(200, { "message": "user successfully registered" });
-  // } else {
-  //   return createResponse(200, { "message": "OTP Not verified" });
-  // }
+  return createResponse(200, { "message": "user successfully registered" });
+  } else {
+    return createResponse(200, { "message": "OTP Not verified" });
+  }
 
 }
 
@@ -91,7 +91,7 @@ module.exports.updateUser = async (event, context) => {
   console.log("userID", userId);
   // check if user exists in the DB
   let userItem = await dynamoOperations.findUserById(userId);
-  console.log("userhjskdh", userItem);
+  console.log("userItem", userItem);
   if (userItem.Count > 0) {
     // then Update User 
     Object.keys(reqBody).map((key, index, array) => {
@@ -128,38 +128,37 @@ module.exports.createConsumer = async (event, context) => {
   }
   let verifyOtpResponse = await verifyOTP(phoneNumber, otpValue);
   console.log("verify", verifyOtpResponse);
-  // if(verifyOtpResponse.errorCode === "TokenExpiredError"){
-  //   return createResponse(200, { "message": "OTP Expired"});
-  // }
-  // if (verifyOtpResponse.statusCode == 200) {
-    let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber);
+  if(verifyOtpResponse.errorCode === "TokenExpiredError"){
+    return createResponse(200, { "message": "OTP Expired"});
+  }
+  if (verifyOtpResponse.statusCode == 200) {
+  let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber);
 
 
-    console.log("gfhgfhgfh", userItem);
-    if (userItem.Count > 0) {
-      return createResponse(200, { "message": "User Already Registered" });
-    }
+  if (userItem.Count > 0) {
+    return createResponse(200, { "message": "User Already Registered" });
+  }
 
-    let user = {};
-    Object.keys(reqBody).map((key, index, array) => {
-      console.log("key is ", key, reqBody[key]);
-      user[key] = reqBody[key];
-    });
+  let user = {};
+  Object.keys(reqBody).map((key, index, array) => {
+    console.log("key is ", key, reqBody[key]);
+    user[key] = reqBody[key];
+  });
 
-    user["type"] = 'consumer'
-    user["userStatus"] = "Active"
-    user["userId"] = uuidv4();
-    user["createdAt"] = new Date().toISOString();
-
+  user["userType"] = 'consumer'
+  user["userStatus"] = "Active"
+  user["userId"] = uuidv4();
+  user["createdAt"] = new Date().toISOString();
 
 
-    let updatedRecord = await dynamoOperations.saveUser(user);
-    console.log("Updated user userId:", user, updatedRecord);
 
-    return createResponse(200, { "message": "user successfully registered" });
-  // } else {
-  //   return createResponse(200, { "message": "OTP Not verified" });
-  // }
+  let updatedRecord = await dynamoOperations.saveUser(user);
+  console.log("Updated user userId:", user, updatedRecord);
+
+  return createResponse(200, { "message": "user successfully registered" });
+  } else {
+    return createResponse(200, { "message": "OTP Not verified" });
+  }
 
 }
 
@@ -184,14 +183,14 @@ module.exports.loginUser = async (event, context) => {
     return createResponse(400, { "message": "phoneNumber not valid!" });
   }
 
-  
+
   try {
     let verifyOtpResponse = await verifyOTP(phoneNumber, otpValue);
     console.log("verify", verifyOtpResponse);
-    // if(verifyOtpResponse.errorCode === "TokenExpiredError"){
-    //   return createResponse(200, { "message": "OTP Expired"});
-    // }
-    // if (verifyOtpResponse.statusCode == 200) {
+    if(verifyOtpResponse.errorCode === "TokenExpiredError"){
+      return createResponse(200, { "message": "OTP Expired"});
+    }
+     if (verifyOtpResponse.statusCode == 200) {
     let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber);
 
     if (userItem && userItem.Count > 0) {
@@ -201,25 +200,25 @@ module.exports.loginUser = async (event, context) => {
       return createResponse(400, { "message": "User does not exists" });
     }
 
-  // }else{
-  //   return createResponse(200, { "message": "OTP Not verified" });
-  // }
-} catch (err) {
+    }else{
+      return createResponse(200, { "message": "OTP Not verified" });
+    }
+  } catch (err) {
     throw err;
   }
 }
 
-module.exports.getAllProviders = async(event, context) => {
+module.exports.getAllProviders = async (event, context) => {
   let reqBody = JSON.parse(event.body);
   let headers = event.headers;
-  console.log("headers",headers["user-id"])
+  console.log("headers", headers["user-id"])
   //const { userId } = reqBody;
   let res = await dynamoOperations.findUsersByType("provider")
   //console.log(res)
-  if(res && res.Count){
-    return createResponse(200, {providers: res.Items})
-  }else{
-    return createResponse(200, {message: "No provider exists"})
+  if (res && res.Count) {
+    return createResponse(200, { providers: res.Items })
+  } else {
+    return createResponse(200, { message: "No provider exists" })
   }
 }
 
@@ -241,12 +240,12 @@ module.exports.createAdmin = async (event, context) => {
   let verifyOtpResponse = await verifyOTP(phoneNumber, otpValue);
 
   console.log("verify", verifyOtpResponse);
-  // if(verifyOtpResponse.errorCode === "TokenExpiredError"){
-  //   return createResponse(200, { "message": "OTP Expired"});
-  // }
-  // if (verifyOtpResponse.statusCode == 200) {
+  if(verifyOtpResponse.errorCode === "TokenExpiredError"){
+    return createResponse(200, { "message": "OTP Expired"});
+  }
+  if (verifyOtpResponse.statusCode == 200) {
   let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber, otpValue);
-  console.log("userItm eus ", userItem);
+  console.log("userItm is ", userItem);
 
 
   if (userItem.Count > 0) {
@@ -261,37 +260,63 @@ module.exports.createAdmin = async (event, context) => {
   });
 
   user["userStatus"] = "Active"
-  user["type"] = 'admin'
+  user["userType"] = 'admin'
   user["userId"] = uuidv4();
   user["createdAt"] = new Date().toISOString();
-  console.log("user us ", user);
+  console.log("user is ", user);
 
 
   let updatedRecord = await dynamoOperations.saveUser(user);
   console.log("Updated user userId:", user, updatedRecord);
 
-  return createResponse(200, { "message": "admin successfully registered" });
-  // } else {
-  //   return createResponse(200, { "message": "OTP Not verified" });
-  // }
+  return createResponse(200, { "message": "admin successfully registered" , "data"  : user });
+  } else {
+    return createResponse(200, { "message": "OTP Not verified" });
+  }
 
 }
 
+// This function is used to fetch all the  product offerings that lies inside  the radius of the users Location
 module.exports.checkIfWithInRange = async (event, context) => {
-  let { productLatLng, userLatLng, km, userId } = JSON.parse(event.body);
-  console.log("event is ", userId);
-  if (!productLatLng || !userLatLng || !km || !userId) {
-    return createResponse(400, { "message": "productLatLng, userLatLng, km, userId Missing" });
+  let { km, userId, userLatLng } = JSON.parse(event.body);
+  if (!km || !userId || !userLatLng) {
+    return createResponse(400, { "message": "userLatLng, km, userId Missing" });
   }
-  let user = await dynamoOperations.findUserById(userId)
-  if(!user || user.Count===0){
+  let user = await dynamoOperations.findUserById(userId);
+  if (!user || user.Count === 0) {
     return createResponse(400, { "message": "User does not exist" });
   }
-  else {
-    let productOfferingItem = await arePointsInRange(productLatLng, userLatLng, km);
-    let allProducts = await dynamoOperations.findAllProductsOfferings()
-    return createResponse(200, productOfferingItem);
-
+  // Get all the Providers
+  let getAllProviders = await dynamoOperations.findUsersByType("provider");
+  console.log("Providers Count ", getAllProviders.Count);
+  getAllProviders = getAllProviders.Items;
+  var productAddressesWhichExistsInRange = [];
+  for (const allProvider of getAllProviders) {
+    console.log("all provier is ", allProvider.addresses);
+    // check Provider Pickup Address exists or not
+    if (allProvider.addresses) {
+      for (providerAddress of allProvider.addresses) {
+        productLatLng = providerAddress.pickupLocation;
+        console.log("product lat long user lat long ", productLatLng, userLatLng, km);
+        let productOfferingItemInRange = await arePointsInRange(productLatLng, userLatLng, km);
+        console.log(productOfferingItemInRange);
+        // Check if the Product Offering in the customer range 
+        if (productOfferingItemInRange) {
+          console.log("addressId", providerAddress.address_id);
+          console.log(productAddressesWhichExistsInRange.push(providerAddress.address_id));
+        }
+      }
+    }
   }
+  console.log(productAddressesWhichExistsInRange);
+  let allProductList = [];
+  for (productAddressWhichExistsInRange of productAddressesWhichExistsInRange) {
+    let productsOfferingByAddressId = await dynamoOperations.findAllProductsOfferings(productAddressWhichExistsInRange);
+    console.log("allProducts ", productsOfferingByAddressId.Items);
+    for (allProduct of productsOfferingByAddressId.Items) {
+      allProductList.push(allProduct);
+    }
+  }
+  return createResponse(200, allProductList);
 }
 
