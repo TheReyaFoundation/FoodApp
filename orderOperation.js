@@ -1,0 +1,213 @@
+
+
+var rp = require('request-promise');
+var sha256 = require('js-sha256');
+const { createResponse } = require('./common/helper');
+
+//request Body will be 
+// {"amount": 800, "currency": "INR","receipt": "Receipt no. 8","payment_capture": 1}
+
+// This is used to create an OrderId
+module.exports.createOrder = async (event, context) => {
+    console.log("createOrder", JSON.parse(event.body));
+    var options = {
+        method: 'POST',
+        uri: 'https://api.razorpay.com/v1/orders',
+        body: JSON.parse(event.body),
+        json: true, // Automatically stringifies the body to JSON
+        auth: {
+            user: 'rzp_test_bFTRMhLkag8wLo',
+            pass: 'CbzLawMtGpzlS96xoJ9cAtTs',
+        }
+    };
+
+    response = rp(options)
+        .then(function (parsedBody) {
+            // POST succeeded...
+            return createResponse(200, { "message": "Success", User: parsedBody });
+        })
+        .catch(function (err) {
+            // POST failed...
+            return createResponse(400, { "message": err });
+        });
+    return response;
+}
+
+
+
+// Used to fetch order by OrderId 
+module.exports.fetchOrder = async (event, context) => {
+    let { orderId } = event.pathParameters;
+    var options = {
+        method: 'GET',
+        uri: `https://api.razorpay.com/v1/orders/${orderId}`,
+        //body: JSON.parse(event.body),
+        json: true, // Automatically stringifies the body to JSON
+        auth: {
+            user: 'rzp_test_bFTRMhLkag8wLo',
+            pass: 'CbzLawMtGpzlS96xoJ9cAtTs',
+        }
+    };
+
+    response = rp(options)
+        .then(function (parsedBody) {
+            // POST succeeded...
+            return createResponse(200, { "message": "Success", User: parsedBody });
+        })
+        .catch(function (err) {
+            // POST failed...
+            return createResponse(400, { "message": err });
+        });
+    return response;
+}
+
+
+
+// Fetch Payments for an Order
+module.exports.fetchPaymentsforOrder = async (event, context) => {
+    console.log("inside fetchPayments for order");
+    let { orderId } = event.pathParameters;
+    console.log("orderId id ", orderId);
+    console.log("event path paramters", event.pathParameters);
+    var options = {
+        method: 'GET',
+        uri: `https://api.razorpay.com/v1/orders/${orderId}/payments`,
+        //body: JSON.parse(event.body),
+        json: true, // Automatically stringifies the body to JSON
+        auth: {
+            user: 'rzp_test_bFTRMhLkag8wLo',
+            pass: 'CbzLawMtGpzlS96xoJ9cAtTs',
+        }
+    };
+
+    response = rp(options)
+        .then(function (parsedBody) {
+            // POST succeeded...
+            console.log("success", parsedBody.items);
+            return createResponse(200, { "message": "Success", User: parsedBody });
+        })
+        .catch(function (err) {
+            // POST failed...
+            console.log("error is ", err);
+            return createResponse(400, { "message": err });
+        });
+    return response;
+}
+
+
+
+
+// This is used to check whether the payment is authentic
+module.exports.checkPayment = async (event, context) => {
+    console.log("event is ", event, event.body);
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = event.body;
+    //console.log("dfdsfjsdkj" , razorpay_order_id , razorpay_payment_id , razorpay_signature);
+
+    //var eventBody= JSON.parse(event.body);
+    console.log("eventBody is is ", eventBody);
+    const { razorpay_order_id_1, razorpay_payment_id_1, razorpay_signature_1 } = eventBody;
+    console.log("dfdsfjsdkj", razorpay_order_id_1, razorpay_payment_id_1, razorpay_signature_1);
+    // razorpay_payment_id="pay_FU7IYSzr6k2I01"
+    // razorpay_order_id="order_FRuxSSpKYvY0eA"
+    // razorpay_signature="f57b8cead8863b51114700e894a6da0ecbfa376e9179c800bf3cc8e8c491f1b8"
+    // secret = CbzLawMtGpzlS96xoJ9cAtTs
+    let generated_signature = sha256.hmac(secret, razorpay_order_id + "|" + razorpay_payment_id);
+    console.log("signature is ", signature);
+
+    if (generated_signature == razorpay_signature) {
+        //payment is successful
+        //change the status from authorized to capture 
+    }
+
+}
+
+
+
+// Used to fetch payment by paymentId 
+module.exports.fetchPaymentById = async (event, context) => {
+    let { paymentId } = event.pathParameters;
+    var options = {
+        method: 'GET',
+        uri: `https://api.razorpay.com/v1/payments/${paymentId}`,
+        //body: JSON.parse(event.body),
+        json: true, // Automatically stringifies the body to JSON
+        auth: {
+            user: 'rzp_test_bFTRMhLkag8wLo',
+            pass: 'CbzLawMtGpzlS96xoJ9cAtTs',
+        }
+    };
+
+    response = rp(options)
+        .then(function (parsedBody) {
+            // POST succeeded...
+            return createResponse(200, { "message": "Success", "paymentDetails": parsedBody });
+        })
+        .catch(function (err) {
+            // POST failed...
+            return createResponse(400, { "message": err });
+        });
+    return response;
+}
+
+
+
+// Used to fetch cardDetails for Payment 
+module.exports.fetchCardDetailsforPayment = async (event, context) => {
+    console.log("inside fetchCardDetailsforPayment");
+    let { paymentId } = event.pathParameters;
+    var options = {
+        method: 'GET',
+        uri: `https://api.razorpay.com/v1/payments/${paymentId}/card`,
+        //body: JSON.parse(event.body),
+        json: true, // Automatically stringifies the body to JSON
+        auth: {
+            user: 'rzp_test_bFTRMhLkag8wLo',
+            pass: 'CbzLawMtGpzlS96xoJ9cAtTs',
+        }
+    };
+
+    response = rp(options)
+        .then(function (parsedBody) {
+            // POST succeeded...
+            return createResponse(200, { "message": "Success", "paymentDetails": parsedBody });
+        })
+        .catch(function (err) {
+            // POST failed...
+            return createResponse(400, { message: err.error });
+        });
+    return response;
+}
+
+
+
+
+// Used to fetch cardDetails for Payment 
+module.exports.webhookNotification = async (event, context) => {
+    const ipaddresses = event.headers['X-Forwarded-For'] || event.headers['x-forwarded-for'] || '127.0.0.1';
+    const razorPaySignature = event.headers['X-Razorpay-Signature'] || "a71f4ea9b743c8886184315cf6d51d0883173ed524f0a661b2fb7f506336f742"
+    console.log("razorPaysignature" , razorPaySignature);
+    console.log("webhookNotification", JSON.parse(event.body));
+    // verfiy if the webhook  coming from correct resource
+    let webHookSecretKey = "secret-123";
+    let body = event.body // raw webhook request body
+    console.log("body s " , body);
+    let event = body.event;
+    
+    let received_signature = razorPaySignature
+
+    let expected_signature =  sha256.hmac(webHookSecretKey, body);
+    console.log("expected signature is ", expected_signature);
+    if (expected_signature != received_signature){
+        return createResponse(400, { message : "Not validate webhook" });
+    }else {
+        return createResponse(400, { message : "webhook coming from valid source" });
+    }
+
+    
+}
+
+
+
+
+
+

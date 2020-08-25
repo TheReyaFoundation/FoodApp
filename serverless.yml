@@ -112,17 +112,41 @@ functions:
         path: /getUserOfferings/{userId}
         method: get
   createOrder:
-    handler: orderCreate.createOrder
+    handler: orderOperation.createOrder
     events:
     - http:
         path: /order/
         method: post
   payment:
-    handler: orderCreate.makePayment
+    handler: orderOperation.checkPayment
     events:
     - http:
-        path: /payment/
-        method: post            
+        path: /capturePayment/
+        method: post
+  fetchPaymentforOrder:
+    handler: orderOperation.fetchPaymentsforOrder
+    events:
+    - http:
+        path: /payments/{orderId}
+        method: get
+  fetchPaymentbyPaymentId:
+    handler: orderOperation.fetchPaymentById
+    events:
+    - http:
+        path: /payment/{paymentId}
+        method: get
+  fetchCardDetailsForPayment:
+    handler: orderOperation.fetchCardDetailsforPayment
+    events:
+    - http:
+        path: /cards/{paymentId}
+        method: get
+  webhookNotification:
+    handler: orderOperation.webhookNotification
+    events:
+    - http:
+        path: /webhook/
+        method: post                                    
 
 resources:
   Resources:
