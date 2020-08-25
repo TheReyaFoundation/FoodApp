@@ -192,18 +192,22 @@ module.exports.loginUser = async (event, context) => {
     }
      if (verifyOtpResponse.statusCode == 200) {
     let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber);
-
+    console.log("userItem is " , userItem);  
     if (userItem && userItem.Count > 0) {
+      console.log("login successfull");
       return createResponse(200, { "message": "Login Successfull", User: userItem.Items[0] });
     }
     else {
+      console.log("user does not exists");
       return createResponse(400, { "message": "User does not exists" });
     }
 
     }else{
+      console.log("otp not verified");
       return createResponse(200, { "message": "OTP Not verified" });
     }
   } catch (err) {
+    console.log("error is ",err);
     throw err;
   }
 }
