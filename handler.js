@@ -104,7 +104,7 @@ module.exports.updateUser = async (event, context) => {
     return createResponse(200, { "message": "user updated Successfully" });
   }
   else {
-    return createResponse(200, { "message": "OTP Not verified" });
+    return createResponse(200, { "message": "User does not exists" });
   }
 }
 
