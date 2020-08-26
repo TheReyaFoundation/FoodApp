@@ -146,7 +146,13 @@ functions:
     events:
     - http:
         path: /webhook/
-        method: post                                    
+        method: post
+  capturePayment:
+    handler: orderOperation.capturePayment
+    events:
+    - http:
+        path: /capturePayment/{paymentId}
+        method: post                                          
 
 resources:
   Resources:

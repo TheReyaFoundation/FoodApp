@@ -4,6 +4,8 @@ var rp = require('request-promise');
 var sha256 = require('js-sha256');
 const { createResponse } = require('./common/helper');
 
+
+
 //request Body will be 
 // {"amount": 800, "currency": "INR","receipt": "Receipt no. 8","payment_capture": 1}
 
@@ -97,7 +99,7 @@ module.exports.fetchPaymentsforOrder = async (event, context) => {
 
 
 
-// This is used to check whether the payment is authentic
+// This is used to check whether the payment is authentic and then save order details in table
 module.exports.checkPayment = async (event, context) => {
     console.log("event is ", event, event.body);
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = event.body;
@@ -181,7 +183,7 @@ module.exports.fetchCardDetailsforPayment = async (event, context) => {
 
 
 
-// Used to fetch cardDetails for Payment 
+// Webhook Notification events  
 module.exports.webhookNotification = async (event, context) => {
     const ipaddresses = event.headers['X-Forwarded-For'] || event.headers['x-forwarded-for'] || '127.0.0.1';
     const razorPaySignature = event.headers['X-Razorpay-Signature'] || "a71f4ea9b743c8886184315cf6d51d0883173ed524f0a661b2fb7f506336f742"
@@ -191,7 +193,7 @@ module.exports.webhookNotification = async (event, context) => {
     let webHookSecretKey = "secret-123";
     let body = event.body // raw webhook request body
     console.log("body s " , body);
-    let event = body.event;
+    
     
     let received_signature = razorPaySignature
 
@@ -210,4 +212,31 @@ module.exports.webhookNotification = async (event, context) => {
 
 
 
+
+// Used to change the status from of payment authorized to captured
+module.exports.capturePayment = async (event, context) => {
+    console.log("inside capturePayment");
+    let { paymentId } = event.pathParameters;
+    var options = {
+        method: 'POST',
+        uri: `https://api.razorpay.com/v1/payments/${paymentId}/capture`,
+        body: JSON.parse(event.body),
+        json: true, // Automatically stringifies the body to JSON
+        auth: {
+            user: 'rzp_test_bFTRMhLkag8wLo',
+            pass: 'CbzLawMtGpzlS96xoJ9cAtTs',
+        }
+    };
+
+    response = rp(options)
+        .then(function (parsedBody) {
+            // POST succeeded...
+            return createResponse(200, { "message": "Success", "paymentDetails": parsedBody });
+        })
+        .catch(function (err) {
+            // POST failed...
+            return createResponse(400, { message: err.error });
+        });
+    return response;
+}
 
