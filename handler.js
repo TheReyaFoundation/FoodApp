@@ -195,7 +195,7 @@ module.exports.loginUser = async (event, context) => {
     console.log("userItem is " , userItem);  
     if (userItem && userItem.Count > 0) {
       console.log("login successfull");
-      return createResponse(200, { "message": "Login Successfull", User: userItem.Items[0] });
+      return createResponse(200, { "message": "Login Successfull", "User": userItem.Items[0] });
     }
     else {
       console.log("user does not exists");
@@ -220,9 +220,9 @@ module.exports.getAllProviders = async (event, context) => {
   let res = await dynamoOperations.findUsersByType("provider")
   //console.log(res)
   if (res && res.Count) {
-    return createResponse(200, { providers: res.Items })
+    return createResponse(200, { "providers": res.Items })
   } else {
-    return createResponse(200, { message: "No provider exists" })
+    return createResponse(200, { "message": "No provider exists" })
   }
 }
 
@@ -273,7 +273,7 @@ module.exports.createAdmin = async (event, context) => {
   let updatedRecord = await dynamoOperations.saveUser(user);
   console.log("Updated user userId:", user, updatedRecord);
 
-  return createResponse(200, { "message": "admin successfully registered" , "data"  : user });
+  return createResponse(200, { "message": "admin successfully registered" , "User"  : user });
   } else {
     return createResponse(200, { "message": "OTP Not verified" });
   }
