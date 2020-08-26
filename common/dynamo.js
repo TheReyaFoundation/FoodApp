@@ -153,7 +153,8 @@ module.exports = {
     saveToken,
     getToken,
     findUsersByType,
-    findAllProductsOfferings
+    findAllProductsOfferings,
+    saveOrder
 }
 
 
