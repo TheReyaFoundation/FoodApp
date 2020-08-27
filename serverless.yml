@@ -39,120 +39,140 @@ functions:
       - http:
           path: /registerAdmin
           method: post
+          cors: true
   createProvider:
     handler: handler.createProvider
     events:
     - http:
         path: /registerProvider
         method: post
+        cors: true
   getUserByPhoneNumer:
     handler: handler.getUserByPhoneNumber
     events:
     - http:
         path: /users/{phoneNumber}
         method: get
+        cors: true
   updateUser:
     handler: handler.updateUser
     events:
     - http:
         path: /user/{userId}
         method: put
+        cors: true
   checkIfWithInRange:
     handler: handler.checkIfWithInRange
     events:
       - http:
           path: /checkIfWithInRange
           method: post
+          cors: true
   sendOTP:
     handler: otp/otpOperation.sendOTP
     events:
     - http:
         path: /send_otp
         method: post
+        cors: true
   createConsumer:
     handler: handler.createConsumer
     events:
     - http:
         path: /registerConsumer
         method: post
+        cors: true
   loginUser:
     handler: handler.loginUser
     events:
     - http:
         path: /login
         method: post
+        cors: true
   getAllProviders:
     handler: handler.getAllProviders
     events:
     - http:
         path: /getAllProviders
         method: get
+        cors: true
   addOffering:
     handler: offering.addOffering
     events:
     - http:
         path: /addOffering
         method: post
+        cors: true
   updateOffering:
     handler: offering.updateOffering
     events:
     - http:
         path: /updateOffering/{productOfferingId}
         method: post
+        cors: true
   getOffering:
     handler: offering.getOffering
     events:
       - http:
           path: /getOffering/{productOfferingId}
           method: get
+          cors: true
   getOfferingByUserId:
     handler: offering.getOfferingByUserId
     events:
     - http:
         path: /getUserOfferings/{userId}
         method: get
+        cors: true
   createOrder:
     handler: orderOperation.createOrder
     events:
     - http:
         path: /order/
         method: post
+        cors: true
   payment:
     handler: orderOperation.checkPayment
     events:
     - http:
         path: /capturePayment/
         method: post
+        cors: true
   fetchPaymentforOrder:
     handler: orderOperation.fetchPaymentsforOrder
     events:
     - http:
         path: /payments/{orderId}
         method: get
+        cors: true
   fetchPaymentbyPaymentId:
     handler: orderOperation.fetchPaymentById
     events:
     - http:
         path: /payment/{paymentId}
         method: get
+        cors: true
   fetchCardDetailsForPayment:
     handler: orderOperation.fetchCardDetailsforPayment
     events:
     - http:
         path: /cards/{paymentId}
         method: get
+        cors: true
   webhookNotification:
     handler: orderOperation.webhookNotification
     events:
     - http:
         path: /webhook/
         method: post
+        cors: true
   capturePayment:
     handler: orderOperation.capturePayment
     events:
     - http:
         path: /capturePayment/{paymentId}
-        method: post                                          
+        method: post  
+        cors: true                                        
 
 resources:
   Resources:
