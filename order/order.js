@@ -2,10 +2,12 @@ const { v4: uuidv4 } = require('uuid');
 const dynamoOperations = require('../common/dynamo');
 const { createResponse } = require('../common/helper');
 
-module.exports.placeOrder = async (event, context) => {
-    let reqBody = JSON.parse(event.body);
-    const {productOfferingIds, userId, productOfferingUserIds } = reqBody
-    if (!productOfferingIds || !userId) {
+module.exports.placeOrder = async (reqBody) => {
+    console.log("event us " , reqBody);
+    console.log(reqBody.orderId);
+    const {id, status  } = reqBody
+    const {productOfferingId_1, userId  } = reqBody.notes
+    if (!productOfferingId_1 || !userId) {
         return createResponse(400, { "message": "userId or productOfferingIds  Missing" });
     }
     try {
@@ -14,12 +16,12 @@ module.exports.placeOrder = async (event, context) => {
             //console.log("key is ", key, reqBody[key]);
             order[key] = reqBody[key];
         });
-        order["orderStatus"] = "New"
-        order["orderId"] = uuidv4();
-        let orderResponse = await dynamoOperations.saveOrder(order);
-        console.log("Placed Order orderId:", order, orderResponse);
-
-        return createResponse(200, {"message": "order created successfully", order: order});
+        order["orderStatus"] = status;
+        order["orderId"] = id; 
+        order['userId'] = userId;
+        console.log("order is " , order);
+        //return true ;
+        return  order;
     }catch(e){
         return createResponse(500, { "message": e, error:true });
     }

@@ -3,7 +3,8 @@
 var rp = require('request-promise');
 var sha256 = require('js-sha256');
 const { createResponse } = require('./common/helper');
-
+const {placeOrder} =  require('./order/order');
+const dynamoOperations = require('./common/dynamo');
 
 
 //request Body will be 
@@ -24,9 +25,14 @@ module.exports.createOrder = async (event, context) => {
     };
 
     response = rp(options)
-        .then(function (parsedBody) {
+        .then(async function (parsedBody) {
+            console.log("parseBody ys " , parsedBody);
+            let getOrderDetails = await placeOrder(parsedBody);
+            console.log("getOrderDetails are " , getOrderDetails);
+            let orderResponse = await dynamoOperations.saveOrder(getOrderDetails);
+            console.log("Placed Order orderId:",  orderResponse);
             // POST succeeded...
-            return createResponse(200, { "message": "Success", User: parsedBody });
+            return createResponse(200, { "OrderDetails": getOrderDetails });
         })
         .catch(function (err) {
             // POST failed...
