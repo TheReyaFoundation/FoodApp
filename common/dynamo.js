@@ -3,6 +3,7 @@ const dynamodb = new AWS.DynamoDB.DocumentClient({ apiVersion: '2012-08-10' });
 const usersTable = "Users";
 const productOfferingsTable = "ProductOfferings";
 const OTPTable =   "OTP";
+const OrderTable =   "Orders";
 
 const saveUser = profile => {
     const params = {
@@ -133,7 +134,29 @@ function getToken(phoneNumber) {
     return dynamodb.get(params).promise();
 }
 
+function saveOrder(order){
+    let params = {
+        TableName:OrderTable,
+        Item: order
+    }
 
+    return dynamodb.put(order).promise()
+}
+
+function getProviderOrders(chefId){
+    var params = {
+        TableName: OrderTable,
+        IndexName: 'productOfferingUserId-index',
+        KeyConditionExpression: 'productOfferingUserId = :chefId',
+        FilterExpression : 'orderStatus <> :ordersStatus',
+        ExpressionAttributeValues: {
+            ':orderStatus': 'canceled',
+            ':chefId' : chefId
+        }
+    };
+
+    return dynamodb.query(params).promise()
+}
 
 module.exports = {
     saveUser,
@@ -145,7 +168,9 @@ module.exports = {
     saveToken,
     getToken,
     findUsersByType,
-    findAllProductsOfferings
+    findAllProductsOfferings,
+    saveOrder,
+    getProviderOrders
 }
 
 

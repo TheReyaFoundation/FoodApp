@@ -5,6 +5,7 @@ custom:
     USERS_TABLE: Users
     PRODUCT_OFFERING_TABLE : "ProductOfferings"
     OTP_TABLE : "OTP"
+    ORDER_TABLE : "Orders"
 
 plugins:
       - serverless-offline    
@@ -28,9 +29,11 @@ provider:
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.USERS_TABLE}"
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.PRODUCT_OFFERING_TABLE}"
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.OTP_TABLE}"
+      - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.ORDER_TABLE}"
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.USERS_TABLE}/index/*"
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.PRODUCT_OFFERING_TABLE}/index/*"
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.OTP_TABLE}/index/*"
+      - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.ORDER_TABLE}/index/*"
 
 functions:
   createAdmin:
@@ -172,7 +175,21 @@ functions:
     - http:
         path: /capturePayment/{paymentId}
         method: post  
-        cors: true                                        
+        cors: true
+  placeOrder:
+    handler: order/order.placeOrder
+    events:
+      - http:
+          path: /order/placeOrder
+          method: post
+          cors: true
+  getProviderOrders:
+    handler: order/order.getProviderOrders
+    events:
+      - http:
+          path: /order/getProviderOrders/{providerId}
+          method: get
+          cors: true
 
 resources:
   Resources:
@@ -301,4 +318,89 @@ resources:
         ProvisionedThroughput:
           ReadCapacityUnits: 1
           WriteCapacityUnits: 1
-        TableName:  ${self:custom.settings.OTP_TABLE}    
+        TableName:  ${self:custom.settings.OTP_TABLE}
+
+    ORDERTable:
+      Type: "AWS::DynamoDB::Table"
+      Properties:
+        AttributeDefinitions:
+          - AttributeName: "orderId"
+            AttributeType: "S"
+          - AttributeName: "userId"
+            AttributeType: "S"
+          - AttributeName: "productOfferingUserId"
+            AttributeType: "S"
+          - AttributeName: "productOfferingIds"
+            AttributeType: "SS"
+          - AttributeName: "orderStatus"
+            AttributeType: "S"
+          - AttributeName: "razorPayOrderId"
+            AttributeType: "S"
+        KeySchema:
+          - AttributeName: "orderId"
+            KeyType: "HASH"
+        ProvisionedThroughput:
+          ReadCapacityUnits: 1
+          WriteCapacityUnits: 1
+          GlobalSecondaryIndexes:
+            - IndexName: "orderId-userId-index"
+              KeySchema:
+                - AttributeName: "orderId"
+                  KeyType: "HASH"
+                - AttributeName: "userId"
+                  KeyType: "RANGE"
+              Projection:
+                ProjectionType: "ALL"
+              ProvisionedThroughput:
+                ReadCapacityUnits: 1
+                WriteCapacityUnits: 1
+            - IndexName: "orderId-orderStatus-index"
+              KeySchema:
+                  - AttributeName: "orderId"
+                    KeyType: "HASH"
+                  - AttributeName: "orderStatus"
+                    KeyType: "RANGE"
+              Projection:
+                ProjectionType: "ALL"
+              ProvisionedThroughput:
+                ReadCapacityUnits: 1
+                WriteCapacityUnits: 1
+            - IndexName: "userId-orderStatus-index"
+              KeySchema:
+                  - AttributeName: "userId"
+                    KeyType: "HASH"
+                  - AttributeName: "orderStatus"
+                    KeyType: "RANGE"
+              Projection:
+                ProjectionType: "ALL"
+              ProvisionedThroughput:
+                ReadCapacityUnits: 1
+                WriteCapacityUnits: 1
+            - IndexName: "orderStatus-index"
+              KeySchema:
+                  - AttributeName: "orderStatus"
+                    KeyType: "HASH"
+              Projection:
+                ProjectionType: "ALL"
+              ProvisionedThroughput:
+                ReadCapacityUnits: 1
+                WriteCapacityUnits: 1
+            - IndexName: "razorPayOrderId-index"
+              KeySchema:
+                  - AttributeName: "razorPayOrderId"
+                    KeyType: "HASH"
+              Projection:
+                ProjectionType: "ALL"
+              ProvisionedThroughput:
+                ReadCapacityUnits: 1
+                WriteCapacityUnits: 1
+            - IndexName: "productOfferingUserId-index"
+              KeySchema:
+                  - AttributeName: "productOfferingUserId"
+                    KeyType: "HASH"
+              Projection:
+                  ProjectionType: "ALL"
+              ProvisionedThroughput:
+                ReadCapacityUnits: 1
+                WriteCapacityUnits: 1
+        TableName:  ${self:custom.settings.ORDER_TABLE}
