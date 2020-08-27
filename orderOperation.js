@@ -13,10 +13,11 @@ const dynamoOperations = require('./common/dynamo');
 // This is used to create an OrderId
 module.exports.createOrder = async (event, context) => {
     console.log("createOrder", JSON.parse(event.body));
+    let requestBody = JSON.parse(event.body)
     var options = {
         method: 'POST',
         uri: 'https://api.razorpay.com/v1/orders',
-        body: JSON.parse(event.body),
+        body: {amount:requestBody.amount, currency:requestBody.currency, payment_capture: 1},
         json: true, // Automatically stringifies the body to JSON
         auth: {
             user: 'rzp_test_bFTRMhLkag8wLo',
@@ -27,7 +28,8 @@ module.exports.createOrder = async (event, context) => {
     response = rp(options)
         .then(async function (parsedBody) {
             console.log("parseBody ys " , parsedBody);
-            let getOrderDetails = await placeOrder(parsedBody);
+            requestBody["razorpayOrderId"] = parsedBody.id
+            let getOrderDetails = await placeOrder(requestBody);
             console.log("getOrderDetails are " , getOrderDetails);
             let orderResponse = await dynamoOperations.saveOrder(getOrderDetails);
             console.log("Placed Order orderId:",  orderResponse);
