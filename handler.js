@@ -27,7 +27,7 @@ module.exports.createProvider = async (event, context) => {
   console.log("uniqueCode", uniqueCode)
   console.log("verify", verifyOtpResponse);
   if(verifyOtpResponse.errorCode === "TokenExpiredError"){
-    return createResponse(200, { "message": "OTP Expired"});
+    return createResponse(400, { "message": "OTP Expired"});
   }
   if (verifyOtpResponse.statusCode == 200) {
   let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber, otpValue);
@@ -58,7 +58,7 @@ module.exports.createProvider = async (event, context) => {
 
   return createResponse(200, { "message": "user successfully registered" });
   } else {
-    return createResponse(200, { "message": "OTP Not verified" });
+    return createResponse(400, { "message": "OTP Not verified" });
   }
 
 }
@@ -77,7 +77,7 @@ module.exports.getUserByPhoneNumber = async (event, context) => {
   if (userItem) {
     return createResponse(200, { "User": userItem });
   } else {
-    return createResponse(200, { "message": "user Does not exists" });
+    return createResponse(400, { "message": "user Does not exists" });
   }
 
 }
@@ -104,7 +104,7 @@ module.exports.updateUser = async (event, context) => {
     return createResponse(200, { "message": "user updated Successfully" });
   }
   else {
-    return createResponse(200, { "message": "User does not exists" });
+    return createResponse(400, { "message": "User does not exists" });
   }
 }
 
@@ -129,7 +129,7 @@ module.exports.createConsumer = async (event, context) => {
   let verifyOtpResponse = await verifyOTP(phoneNumber, otpValue);
   console.log("verify", verifyOtpResponse);
   if(verifyOtpResponse.errorCode === "TokenExpiredError"){
-    return createResponse(200, { "message": "OTP Expired"});
+    return createResponse(400, { "message": "OTP Expired"});
   }
   if (verifyOtpResponse.statusCode == 200) {
   let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber);
@@ -157,7 +157,7 @@ module.exports.createConsumer = async (event, context) => {
 
   return createResponse(200, { "message": "user successfully registered" });
   } else {
-    return createResponse(200, { "message": "OTP Not verified" });
+    return createResponse(400, { "message": "OTP Not verified" });
   }
 
 }
