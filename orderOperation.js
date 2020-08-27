@@ -35,6 +35,7 @@ module.exports.createOrder = async (event, context) => {
             return createResponse(200, { "OrderDetails": getOrderDetails });
         })
         .catch(function (err) {
+            //throw err;
             // POST failed...
             return createResponse(400, { "message": err });
         });

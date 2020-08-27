@@ -158,7 +158,7 @@ function saveOrder(order){
         Item: order
     }
 
-    return dynamodb.put(order).promise()
+    return dynamodb.put(params).promise()
 }
 
 function updateOrder(order){
