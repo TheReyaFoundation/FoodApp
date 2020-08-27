@@ -349,65 +349,65 @@ resources:
         ProvisionedThroughput:
           ReadCapacityUnits: 1
           WriteCapacityUnits: 1
-          GlobalSecondaryIndexes:
-            - IndexName: "orderId-userId-index"
-              KeySchema:
-                - AttributeName: "orderId"
-                  KeyType: "HASH"
-                - AttributeName: "userId"
-                  KeyType: "RANGE"
-              Projection:
-                ProjectionType: "ALL"
-              ProvisionedThroughput:
-                ReadCapacityUnits: 1
-                WriteCapacityUnits: 1
-            - IndexName: "orderId-orderStatus-index"
-              KeySchema:
-                  - AttributeName: "orderId"
-                    KeyType: "HASH"
-                  - AttributeName: "orderStatus"
-                    KeyType: "RANGE"
-              Projection:
-                ProjectionType: "ALL"
-              ProvisionedThroughput:
-                ReadCapacityUnits: 1
-                WriteCapacityUnits: 1
-            - IndexName: "userId-orderStatus-index"
-              KeySchema:
-                  - AttributeName: "userId"
-                    KeyType: "HASH"
-                  - AttributeName: "orderStatus"
-                    KeyType: "RANGE"
-              Projection:
-                ProjectionType: "ALL"
-              ProvisionedThroughput:
-                ReadCapacityUnits: 1
-                WriteCapacityUnits: 1
-            - IndexName: "orderStatus-index"
-              KeySchema:
-                  - AttributeName: "orderStatus"
-                    KeyType: "HASH"
-              Projection:
-                ProjectionType: "ALL"
-              ProvisionedThroughput:
-                ReadCapacityUnits: 1
-                WriteCapacityUnits: 1
-            - IndexName: "razorPayOrderId-index"
-              KeySchema:
-                  - AttributeName: "razorPayOrderId"
-                    KeyType: "HASH"
-              Projection:
-                ProjectionType: "ALL"
-              ProvisionedThroughput:
-                ReadCapacityUnits: 1
-                WriteCapacityUnits: 1
-            - IndexName: "productOfferingUserId-index"
-              KeySchema:
-                  - AttributeName: "productOfferingUserId"
-                    KeyType: "HASH"
-              Projection:
-                  ProjectionType: "ALL"
-              ProvisionedThroughput:
-                ReadCapacityUnits: 1
-                WriteCapacityUnits: 1
+        GlobalSecondaryIndexes:
+          - IndexName: "orderId-userId-index"
+            KeySchema:
+              - AttributeName: "orderId"
+                KeyType: "HASH"
+              - AttributeName: "userId"
+                KeyType: "RANGE"
+            Projection:
+              ProjectionType: "ALL"
+            ProvisionedThroughput:
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1
+          - IndexName: "orderId-orderStatus-index"
+            KeySchema:
+              - AttributeName: "orderId"
+                KeyType: "HASH"
+              - AttributeName: "orderStatus"
+                KeyType: "RANGE"
+            Projection:
+              ProjectionType: "ALL"
+            ProvisionedThroughput:
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1
+          - IndexName: "userId-orderStatus-index"
+            KeySchema:
+              - AttributeName: "userId"
+                KeyType: "HASH"
+              - AttributeName: "orderStatus"
+                KeyType: "RANGE"
+            Projection:
+              ProjectionType: "ALL"
+            ProvisionedThroughput:
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1
+          - IndexName: "orderStatus-index"
+            KeySchema:
+              - AttributeName: "orderStatus"
+                KeyType: "HASH"
+            Projection:
+              ProjectionType: "ALL"
+            ProvisionedThroughput:
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1
+          - IndexName: "razorPayOrderId-index"
+            KeySchema:
+              - AttributeName: "razorPayOrderId"
+                KeyType: "HASH"
+            Projection:
+              ProjectionType: "ALL"
+            ProvisionedThroughput:
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1
+          - IndexName: "productOfferingUserId-index"
+            KeySchema:
+              - AttributeName: "productOfferingUserId"
+                KeyType: "HASH"
+            Projection:
+              ProjectionType: "ALL"
+            ProvisionedThroughput:
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1
         TableName:  ${self:custom.settings.ORDER_TABLE}
