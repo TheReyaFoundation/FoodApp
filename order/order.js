@@ -53,7 +53,7 @@ module.exports.updateOrder = async (event, context) => {
                 params.ExpressionAttributeValues[":" + key] = reqBody[key]//params.Item[key] = req.body[key]
             })
             let orderResponse = await dynamoOperations.updateOrder(params);
-            console.log("Placed Order orderId:", order, orderResponse);
+            console.log("Update Order orderId:", orderResponse);
 
             return createResponse(200, {"message": "order updated successfully", order: orderResponse.Attributes});
         }else{
