@@ -162,13 +162,27 @@ function saveOrder(order){
 }
 
 function updateOrder(order){
-    let params = {
-        TableName:OrderTable,
-        Item: order
-    }
+    const params = {
+        TableName: usersTable,
+        Key: order.Key,
+        UpdateExpression:order.UpdateExpression,
+        ExpressionAttributeValues:order.ExpressionAttributeValues,
+        ReturnValues:"ALL_NEW"
+    };
 
-    return dynamodb.update(order).promise()
+    return dynamodb.update(params).promise()
 }
+
+const findOrderById = orderId => {
+    var params = {
+        TableName: OrderTable,
+        KeyConditionExpression: 'orderId = :orderId',
+        ExpressionAttributeValues: {
+            ':orderId': orderId
+        }
+    };
+    return dynamodb.query(params).promise();
+};
 
 function getProviderOrders(chefId){
     var params = {
@@ -200,7 +214,8 @@ module.exports = {
     saveOrder,
     getProviderOrders,
     updateProductOfferings,
-    updateOrder
+    updateOrder,
+    findOrderById
 }
 
 

@@ -183,6 +183,13 @@ functions:
           path: /order/placeOrder
           method: post
           cors: true
+  updateOrder:
+    handler: order/order.updateOrder
+    events:
+      - http:
+          path: /order/updateOrder/{orederId}
+          method: put
+          cors: true
   getProviderOrders:
     handler: order/order.getProviderOrders
     events:
