@@ -33,7 +33,7 @@ module.exports.addOffering = async (event, context) => {
         productOffering["productStatus"] = "new"
 
         await dynamoOperations.saveProductOfferings(productOffering);
-        return createResponse(200, { "message": "Product offering successfully added" });
+        return createResponse(200, { "message": "Product offering successfully added", productOffering:productOffering });
 
     } else {
         return createResponse(400, { "message": "User Does not exists" });
@@ -60,7 +60,7 @@ module.exports.updateOffering = async (event, context) => {
 
     let productOfferingItem = await dynamoOperations.findProductsOfferingById(productOfferingId);
     
-    console.log("userhjskdh", productOfferingItem , productOfferingItem.Items[0].userId);
+    console.log("productOffering", productOfferingItem , productOfferingItem.Items[0].userId);
     if (userId === productOfferingItem.Items[0].userId && productOfferingItem.Count > 0) {
         let productOffering = {
             productOfferingId,
@@ -68,13 +68,24 @@ module.exports.updateOffering = async (event, context) => {
             productName,
             price
         }
+        let queryExp = "set "
+        Object.keys(reqBody).map((key, index, array) =>{
+                queryExp+= key + "=:" + key + "," //params.Item[key] = req.body[key]
+        })
+        queryExp = queryExp.slice(0, queryExp.lastIndexOf(","))
+        let params = {
+            Key:{
+                "productOfferingId": productOfferingId,
+            },
+            UpdateExpression: queryExp,
+            ExpressionAttributeValues:{},
+        };
+        Object.keys(reqBody).map((key, index, array) =>{
+            params.ExpressionAttributeValues[":" + key]=reqBody[key]//params.Item[key] = req.body[key]
+        })
 
-        Object.keys(reqBody).map((key, index, array) => {
-            productOffering[key] = reqBody[key]
-        });
-
-        await dynamoOperations.saveProductOfferings(productOffering);
-        return createResponse(200, { "message": "Product offering successfully Updated" });
+        productOffering = await dynamoOperations.updateProductOfferings(params);
+        return createResponse(200, { "message": "Product offering successfully Updated", productOffering:productOffering.Attributes});
 
     } else {
         return createResponse(400, { "message": "Product Offering does  not exists" });

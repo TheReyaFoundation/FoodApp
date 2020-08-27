@@ -13,7 +13,16 @@ const saveUser = profile => {
     return dynamodb.put(params).promise();
 };
 
-
+const updateUser = user => {
+    const params = {
+        TableName: usersTable,
+        Key: user.Key,
+        UpdateExpression:user.UpdateExpression,
+        ExpressionAttributeValues:user.ExpressionAttributeValues,
+        ReturnValues:"ALL_NEW"
+    };
+    return dynamodb.update(params).promise();
+};
 
 const findUserByPhoneNumber = phoneNumber => {
     console.log("gkjdshfkdjshfkdjsfhkdh" , phoneNumber);
@@ -64,7 +73,16 @@ const saveProductOfferings = productOffering => {
 };
 
 
-
+const updateProductOfferings = productOffering => {
+    const params = {
+        TableName: productOfferingsTable,
+        Key: productOffering.Key,
+        UpdateExpression:productOffering.UpdateExpression,
+        ExpressionAttributeValues:productOffering.ExpressionAttributeValues,
+        ReturnValues:"ALL_NEW"
+    };
+    return dynamodb.update(params).promise();
+};
 
 
 const findProductsOfferingByUserId = userId => {
@@ -143,6 +161,15 @@ function saveOrder(order){
     return dynamodb.put(order).promise()
 }
 
+function updateOrder(order){
+    let params = {
+        TableName:OrderTable,
+        Item: order
+    }
+
+    return dynamodb.update(order).promise()
+}
+
 function getProviderOrders(chefId){
     var params = {
         TableName: OrderTable,
@@ -160,6 +187,7 @@ function getProviderOrders(chefId){
 
 module.exports = {
     saveUser,
+    updateUser,
     findUserByPhoneNumber,
     findUserById,
     saveProductOfferings,
@@ -170,7 +198,9 @@ module.exports = {
     findUsersByType,
     findAllProductsOfferings,
     saveOrder,
-    getProviderOrders
+    getProviderOrders,
+    updateProductOfferings,
+    updateOrder
 }
 
 
