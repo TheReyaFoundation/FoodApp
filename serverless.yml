@@ -42,153 +42,126 @@ functions:
       - http:
           path: /registerAdmin
           method: post
-          cors:
-        origins:
-          - '*'
+          cors: true
   createProvider:
     handler: handler.createProvider
     events:
     - http:
         path: /registerProvider
         method: post
-        cors:
-        origins:
-          - '*'
+        cors: true
   getUserByPhoneNumer:
     handler: handler.getUserByPhoneNumber
     events:
     - http:
         path: /users/{phoneNumber}
         method: get
-        cors:
-        origins:
-          - '*'
+        cors: true
   updateUser:
     handler: handler.updateUser
     events:
     - http:
         path: /user/{userId}
         method: put
-        cors:
-        origins:
-          - '*'
+        cors: true
   checkIfWithInRange:
     handler: handler.checkIfWithInRange
     events:
       - http:
           path: /checkIfWithInRange
           method: post
-          cors:
-        origins:
-          - '*'
+          cors: true
   sendOTP:
     handler: otp/otpOperation.sendOTP
     events:
     - http:
         path: /send_otp
         method: post
-        cors:
-        origins:
-          - '*'
+        cors: true
   createConsumer:
     handler: handler.createConsumer
     events:
     - http:
         path: /registerConsumer
         method: post
-        cors:
-        origins:
-          - '*'
+        cors: true
   loginUser:
     handler: handler.loginUser
     events:
     - http:
         path: /login
         method: post
-        cors:
-        origins:
-          - '*'
+        cors: true
   getAllProviders:
     handler: handler.getAllProviders
     events:
     - http:
         path: /getAllProviders
         method: get
-        cors:
-        origins:
-          - '*'
+        cors: true
   addOffering:
     handler: offering.addOffering
     events:
     - http:
         path: /addOffering
         method: post
-        cors:
-        origins:
-          - '*'
+        cors: true
   updateOffering:
     handler: offering.updateOffering
     events:
     - http:
         path: /updateOffering/{productOfferingId}
         method: post
-        cors:
-        origins:
-          - '*'
+        cors: true
   getOffering:
     handler: offering.getOffering
     events:
       - http:
           path: /getOffering/{productOfferingId}
           method: get
-          cors:
-        origins:
-          - '*'
+          cors: true
   getOfferingByUserId:
     handler: offering.getOfferingByUserId
     events:
     - http:
         path: /getUserOfferings/{userId}
         method: get
-        cors:
-        origins:
-          - '*'
+        cors: true
   createOrder:
     handler: orderOperation.createOrder
     events:
     - http:
         path: /order/
         method: post
-        cors:
-        origins:
-          - '*'
+        cors: true
   fetchOrderByOrderID:
     handler: orderOperation.fetchOrder
     events:
     - http:
         path: /order/{orderId}
         method: get
-        cors:
-        origins:
-          - '*'
+        cors: true
   makePayment:
     handler: orderOperation.makePayment
     events:
     - http:
         path: /payment
-        method: post  
-        cors:
-        origins:
-          - '*'
+        method: post
+        cors: true
   placeOrder:
     handler: order/order.placeOrder
     events:
-    - http:
-        path: /order/placeOrder
-        method: post
-        cors:
-        origins:
-          - '*'
+      - http:
+          path: /order/placeOrder
+          method: post
+          cors: true
+  getProviderOrders:
+    handler: order/order.getProviderOrders
+    events:
+      - http:
+          path: /order/getProviderOrders/{providerId}
+          method: get
+          cors: true
 
 resources:
   Resources:
@@ -327,7 +300,7 @@ resources:
             AttributeType: "S"
           - AttributeName: "userId"
             AttributeType: "S"
-          - AttributeName: "productOfferingUserIds"
+          - AttributeName: "productOfferingUserId"
             AttributeType: "S"
           - AttributeName: "productOfferingIds"
             AttributeType: "SS"
@@ -390,6 +363,15 @@ resources:
                     KeyType: "HASH"
               Projection:
                 ProjectionType: "ALL"
+              ProvisionedThroughput:
+                ReadCapacityUnits: 1
+                WriteCapacityUnits: 1
+            - IndexName: "productOfferingUserId-index"
+              KeySchema:
+                  - AttributeName: "productOfferingUserId"
+                    KeyType: "HASH"
+              Projection:
+                  ProjectionType: "ALL"
               ProvisionedThroughput:
                 ReadCapacityUnits: 1
                 WriteCapacityUnits: 1

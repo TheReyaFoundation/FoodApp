@@ -24,3 +24,20 @@ module.exports.placeOrder = async (event, context) => {
         return createResponse(500, { "message": e, error:true });
     }
 }
+
+module.exports.getProviderOrders = async (event, context) => {
+    //let reqBody = JSON.parse(event.body);
+    let { providerId } = event.pathParameters;
+    //const {productOfferingIds, userId, productOfferingUserIds } = reqBody
+    if (!chefId) {
+        return createResponse(400, { "message": "userId or productOfferingIds  Missing" });
+    }
+    try {
+        let orderResponse = await dynamoOperations.getChefOrders(providerId);
+        console.log("get chef orders:", orderResponse);
+
+        return createResponse(200, {"message": "all orders if provider", orders: orderResponse});
+    }catch(e){
+        return createResponse(500, { "message": e, error:true });
+    }
+}
