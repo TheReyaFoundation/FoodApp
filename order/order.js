@@ -27,6 +27,43 @@ module.exports.placeOrder = async (reqBody) => {
     }
 }
 
+module.exports.updateOrder = async (event, context) => {
+    let reqBody = JSON.parse(event.body);
+    const {productOfferingIds, userId, productOfferingUserIds, reqOrderId } = reqBody
+    let { orderId } = event.pathParameters
+    if (!reqOrderId || !userId) {
+        return createResponse(400, { "message": "userId is Missing" });
+    }
+    try {
+        let orderItem = await dynamoOperations.findOrderById(orderId);
+        if (userId === orderItem.Items[0].userId && orderItem.Count > 0) {
+            let queryExp = "set "
+            Object.keys(reqBody).map((key, index, array) => {
+                queryExp += key + "=:" + key + "," //params.Item[key] = req.body[key]
+            })
+            queryExp = queryExp.slice(0, queryExp.lastIndexOf(","))
+            let params = {
+                Key: {
+                    "orderId": orderId,
+                },
+                UpdateExpression: queryExp,
+                ExpressionAttributeValues: {},
+            };
+            Object.keys(reqBody).map((key, index, array) => {
+                params.ExpressionAttributeValues[":" + key] = reqBody[key]//params.Item[key] = req.body[key]
+            })
+            let orderResponse = await dynamoOperations.updateOrder(params);
+            console.log("Placed Order orderId:", order, orderResponse);
+
+            return createResponse(200, {"message": "order updated successfully", order: orderResponse.Attributes});
+        }else{
+            return createResponse(400, { "message": "Order does  not exists" });
+        }
+    }catch(e){
+        return createResponse(500, { "message": e, error:true });
+    }
+}
+
 module.exports.getProviderOrders = async (event, context) => {
     //let reqBody = JSON.parse(event.body);
     let { providerId } = event.pathParameters;

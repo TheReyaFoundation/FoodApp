@@ -93,25 +93,39 @@ module.exports.updateUser = async (event, context) => {
   let userItem = await dynamoOperations.findUserById(userId);
   console.log("userItem", userItem);
   if (userItem.Count > 0) {
-    // then Update User 
-    Object.keys(reqBody).map((key, index, array) => {
+    // then Update User
+    let queryExp = "set "
+    Object.keys(reqBody).map((key, index, array) =>{
+      if(key!=='userId' && key!=='phoneNumber' && key!=='type' && key!=='appId' && key!=='otp') {
+        queryExp += key + "=:" + key + "," //params.Item[key] = req.body[key]
+      }
+    })
+    queryExp = queryExp.slice(0, queryExp.lastIndexOf(","))
+    let params = {
+      Key:{
+        "userId": userId,
+      },
+      UpdateExpression: queryExp,
+      ExpressionAttributeValues:{},
+    };
+    Object.keys(reqBody).map((key, index, array) =>{
+      if(key!=='userId' && key!=='phoneNumber' && key!=='type' && key!=='appId' && key!=='otp') {
+        params.ExpressionAttributeValues[":" + key] = reqBody[key]//params.Item[key] = req.body[key]
+      }
+    })
+    /*Object.keys(reqBody).map((key, index, array) => {
       console.log("key is ", key, reqBody[key]);
       user[key] = reqBody[key];
-    });
+    });*/
     console.log("user is", user);
-    let updatedRecord = await dynamoOperations.saveUser(user);
+    let updatedRecord = await dynamoOperations.updateUser(params);
     console.log("Updated user userId:", user, updatedRecord);
-    return createResponse(200, { "message": "user updated Successfully" });
+    return createResponse(200, { "message": "user updated Successfully",user:updatedRecord.Attributes });
   }
   else {
     return createResponse(400, { "message": "User does not exists" });
   }
 }
-
-
-
-
-
 
 // this is used to RegisterConsumer
 module.exports.createConsumer = async (event, context) => {
