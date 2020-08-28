@@ -5,7 +5,7 @@ const { createResponse } = require('../common/helper');
 module.exports.placeOrder = async (reqBody) => {
     console.log("event us " , reqBody);
     //console.log(reqBody.orderId);
-    const {id, status  } = reqBody
+    const {razorpayOrderId, status  } = reqBody
     const {productOfferingIds, userId  } = reqBody
     if (!productOfferingIds || !userId) {
         return createResponse(400, { "message": "userId or productOfferingIds  Missing" });
@@ -19,6 +19,8 @@ module.exports.placeOrder = async (reqBody) => {
         order["orderStatus"] = status;
         order["orderId"] = uuidv4();
         order['userId'] = userId;
+        console.log("id",razorpayOrderId)
+        order['userOrderId'] = razorpayOrderId.split("").reverse().join("");
         console.log("order is " , order);
         //return true ;
         return  order;
@@ -75,7 +77,41 @@ module.exports.getProviderOrders = async (event, context) => {
         let orderResponse = await dynamoOperations.getProviderOrders(providerId);
         console.log("get chef orders:", orderResponse);
 
-        return createResponse(200, {"message": "all orders if provider", orders: orderResponse.Items});
+        return createResponse(200, {"message": "all orders of provider", orders: orderResponse.Items});
+    }catch(e){
+        return createResponse(500, { "message": e, error:true });
+    }
+}
+
+module.exports.getOrderById = async (event, context) => {
+    //let reqBody = JSON.parse(event.body);
+    let { orderId } = event.pathParameters;
+    //const {productOfferingIds, userId, productOfferingUserIds } = reqBody
+    if (!orderId) {
+        return createResponse(400, { "message": "userId or productOfferingIds  Missing" });
+    }
+    try {
+        let orderResponse = await dynamoOperations.findOrderById(orderId);
+        console.log("get chef orders:", orderResponse);
+
+        return createResponse(200, {"message": "get order successful", orders: orderResponse.Items});
+    }catch(e){
+        return createResponse(500, { "message": e, error:true });
+    }
+}
+
+module.exports.getUserOrderByUserOrderId = async (event, context) => {
+    //let reqBody = JSON.parse(event.body);
+    let { userOrderId } = event.pathParameters;
+    //const {productOfferingIds, userId, productOfferingUserIds } = reqBody
+    if (!userOrderId) {
+        return createResponse(400, { "message": "userId or productOfferingIds  Missing" });
+    }
+    try {
+        let orderResponse = await dynamoOperations.getUserOrderByUserOrderId(userOrderId);
+        console.log("get chef orders:", orderResponse);
+
+        return createResponse(200, {"message": "get order successful", orders: orderResponse.Items});
     }catch(e){
         return createResponse(500, { "message": e, error:true });
     }

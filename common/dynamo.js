@@ -199,6 +199,21 @@ function getProviderOrders(chefId){
     return dynamodb.query(params).promise()
 }
 
+function getUserOrderByUserOrderId(userOrderId){
+    var params = {
+        TableName: OrderTable,
+        IndexName: 'userOrderId-index',
+        KeyConditionExpression: 'userOrderId = :userOrderId',
+        FilterExpression : 'orderStatus <> :orderStatus',
+        ExpressionAttributeValues: {
+            ':orderStatus': 'canceled',
+            ':userOrderId' : userOrderId
+        }
+    };
+
+    return dynamodb.query(params).promise()
+}
+
 module.exports = {
     saveUser,
     updateUser,
@@ -215,7 +230,8 @@ module.exports = {
     getProviderOrders,
     updateProductOfferings,
     updateOrder,
-    findOrderById
+    findOrderById,
+    getUserOrderByUserOrderId
 }
 
 

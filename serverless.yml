@@ -197,6 +197,20 @@ functions:
           path: /order/providerOrders/{providerId}
           method: get
           cors: true
+  getOrderById:
+    handler: order/order.getOrderById
+    events:
+      - http:
+          path: /order/{orderId}
+          method: get
+          cors: true
+  getByUserOrderId:
+    handler: order/order.getUserOrderByUserOrderId
+    events:
+      - http:
+          path: /order/userOrderId/{userOrderId}
+          method: get
+          cors: true
 
 resources:
   Resources:
@@ -335,6 +349,8 @@ resources:
             AttributeType: "S"
           - AttributeName: "userId"
             AttributeType: "S"
+          - AttributeName: "userOrderId"
+            AttributeType: "S"
           - AttributeName: "productOfferingUserId"
             AttributeType: "S"
           - AttributeName: "orderStatus"
@@ -408,4 +424,13 @@ resources:
             ProvisionedThroughput:
               ReadCapacityUnits: 1
               WriteCapacityUnits: 1
+          - IndexName: "userOrderId-index"
+            KeySchema:
+              - AttributeName: "userOrderId"
+                KeyType: "HASH"
+            Projection:
+              ProjectionType: "ALL"
+            ProvisionedThroughput:
+                ReadCapacityUnits: 1
+                WriteCapacityUnits: 1
         TableName:  ${self:custom.settings.ORDER_TABLE}
