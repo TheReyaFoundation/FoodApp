@@ -4,10 +4,10 @@ const { createResponse } = require('../common/helper');
 
 module.exports.placeOrder = async (reqBody) => {
     console.log("event us " , reqBody);
-    console.log(reqBody.orderId);
+    //console.log(reqBody.orderId);
     const {id, status  } = reqBody
-    const {productOfferingId_1, userId  } = reqBody.notes
-    if (!productOfferingId_1 || !userId) {
+    const {productOfferingIds, userId  } = reqBody
+    if (!productOfferingIds || !userId) {
         return createResponse(400, { "message": "userId or productOfferingIds  Missing" });
     }
     try {
@@ -17,7 +17,7 @@ module.exports.placeOrder = async (reqBody) => {
             order[key] = reqBody[key];
         });
         order["orderStatus"] = status;
-        order["orderId"] = id; 
+        order["orderId"] = uuidv4();
         order['userId'] = userId;
         console.log("order is " , order);
         //return true ;
@@ -68,14 +68,14 @@ module.exports.getProviderOrders = async (event, context) => {
     //let reqBody = JSON.parse(event.body);
     let { providerId } = event.pathParameters;
     //const {productOfferingIds, userId, productOfferingUserIds } = reqBody
-    if (!chefId) {
+    if (!providerId) {
         return createResponse(400, { "message": "userId or productOfferingIds  Missing" });
     }
     try {
         let orderResponse = await dynamoOperations.getProviderOrders(providerId);
         console.log("get chef orders:", orderResponse);
 
-        return createResponse(200, {"message": "all orders if provider", orders: orderResponse});
+        return createResponse(200, {"message": "all orders if provider", orders: orderResponse.Items});
     }catch(e){
         return createResponse(500, { "message": e, error:true });
     }

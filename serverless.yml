@@ -194,7 +194,7 @@ functions:
     handler: order/order.getProviderOrders
     events:
       - http:
-          path: /order/getProviderOrders/{providerId}
+          path: /order/providerOrders/{providerId}
           method: get
           cors: true
 
@@ -338,7 +338,7 @@ resources:
           - AttributeName: "productOfferingUserId"
             AttributeType: "S"
           - AttributeName: "productOfferingIds"
-            AttributeType: "SS"
+            AttributeType: "L"
           - AttributeName: "orderStatus"
             AttributeType: "S"
           - AttributeName: "razorpayOrderId"
@@ -404,6 +404,7 @@ resources:
           - IndexName: "productOfferingIds-index"
             KeySchema:
               - AttributeName: "productOfferingIds"
+                AttributeType: "L"
                 KeyType: "HASH"
             Projection:
               ProjectionType: "ALL"

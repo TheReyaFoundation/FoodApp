@@ -189,7 +189,7 @@ function getProviderOrders(chefId){
         TableName: OrderTable,
         IndexName: 'productOfferingUserId-index',
         KeyConditionExpression: 'productOfferingUserId = :chefId',
-        FilterExpression : 'orderStatus <> :ordersStatus',
+        FilterExpression : 'orderStatus <> :orderStatus',
         ExpressionAttributeValues: {
             ':orderStatus': 'canceled',
             ':chefId' : chefId

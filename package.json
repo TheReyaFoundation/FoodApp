@@ -13,7 +13,8 @@
     "request": "^2.88.2",
     "request-promise": "^4.2.6",
     "serverless": "^1.74.1",
-    "uuid": "^8.2.0"
+    "uuid": "^8.2.0",
+    "js-sha256": "^0.9.0"
   },
   "devDependencies": {
     "serverless-offline": "^6.4.0"
