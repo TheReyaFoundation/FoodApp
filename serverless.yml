@@ -337,8 +337,6 @@ resources:
             AttributeType: "S"
           - AttributeName: "productOfferingUserId"
             AttributeType: "S"
-          - AttributeName: "productOfferingIds"
-            AttributeType: "L"
           - AttributeName: "orderStatus"
             AttributeType: "S"
           - AttributeName: "razorpayOrderId"
@@ -395,16 +393,6 @@ resources:
           - IndexName: "razorpayOrderId-index"
             KeySchema:
               - AttributeName: "razorpayOrderId"
-                KeyType: "HASH"
-            Projection:
-              ProjectionType: "ALL"
-            ProvisionedThroughput:
-              ReadCapacityUnits: 1
-              WriteCapacityUnits: 1
-          - IndexName: "productOfferingIds-index"
-            KeySchema:
-              - AttributeName: "productOfferingIds"
-                AttributeType: "L"
                 KeyType: "HASH"
             Projection:
               ProjectionType: "ALL"
