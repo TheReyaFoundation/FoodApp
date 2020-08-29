@@ -70,7 +70,9 @@ module.exports.updateOffering = async (event, context) => {
         }
         let queryExp = "set "
         Object.keys(reqBody).map((key, index, array) =>{
-                queryExp+= key + "=:" + key + "," //params.Item[key] = req.body[key]
+            if(key!=="productOfferingId") {
+                queryExp += key + "=:" + key + "," //params.Item[key] = req.body[key]
+            }
         })
         queryExp = queryExp.slice(0, queryExp.lastIndexOf(","))
         let params = {
@@ -81,7 +83,9 @@ module.exports.updateOffering = async (event, context) => {
             ExpressionAttributeValues:{},
         };
         Object.keys(reqBody).map((key, index, array) =>{
-            params.ExpressionAttributeValues[":" + key]=reqBody[key]//params.Item[key] = req.body[key]
+            if(key!=="productOfferingId") {
+                params.ExpressionAttributeValues[":" + key] = reqBody[key]//params.Item[key] = req.body[key]
+            }
         })
 
         productOffering = await dynamoOperations.updateProductOfferings(params);
