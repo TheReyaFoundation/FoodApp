@@ -4,6 +4,7 @@ const usersTable = "Users";
 const productOfferingsTable = "ProductOfferings";
 const OTPTable =   "OTP";
 const OrderTable =   "Orders";
+const paymentTable = "Payment"
 
 const saveUser = profile => {
     const params = {
@@ -214,6 +215,17 @@ function getUserOrderByUserOrderId(userOrderId){
     return dynamodb.query(params).promise()
 }
 
+
+function savePaymentDetails(paymentDetails){
+    let params = {
+        TableName:paymentTable,
+        Item: paymentDetails
+    }
+
+    return dynamodb.put(params).promise()
+}
+
+
 module.exports = {
     saveUser,
     updateUser,
@@ -231,7 +243,8 @@ module.exports = {
     updateProductOfferings,
     updateOrder,
     findOrderById,
-    getUserOrderByUserOrderId
+    getUserOrderByUserOrderId,
+    savePaymentDetails
 }
 
 

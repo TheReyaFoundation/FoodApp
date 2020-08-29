@@ -35,6 +35,7 @@ function arePointsInRange(productLatLng, userLatLng, km) {
     return Math.sqrt(dx * dx + dy * dy) <= km;
 }
 
+
 module.exports = {
     createResponse,
     isPhoneNumberValid,

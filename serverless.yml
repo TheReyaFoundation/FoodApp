@@ -6,6 +6,7 @@ custom:
     PRODUCT_OFFERING_TABLE : "ProductOfferings"
     OTP_TABLE : "OTP"
     ORDER_TABLE : "Orders"
+    PAYMENT_TABLE : "Payment"
 
 plugins:
       - serverless-offline    
@@ -434,3 +435,58 @@ resources:
                 ReadCapacityUnits: 1
                 WriteCapacityUnits: 1
         TableName:  ${self:custom.settings.ORDER_TABLE}
+    
+        
+    PaymentTable:
+      Type: "AWS::DynamoDB::Table"
+      Properties:
+        AttributeDefinitions:
+          - AttributeName: "paymentId"
+            AttributeType: "S"
+          - AttributeName: "userId"
+            AttributeType: "S"
+          - AttributeName: "razorPayPaymentId"
+            AttributeType: "S"
+        KeySchema:
+          - AttributeName: "paymentId"
+            KeyType: "HASH"
+        ProvisionedThroughput:
+          ReadCapacityUnits: 1
+          WriteCapacityUnits: 1
+        GlobalSecondaryIndexes: 
+          - 
+            IndexName: "paymentId-index"
+            KeySchema: 
+              - 
+                AttributeName: "paymentId"
+                KeyType: "HASH"
+              
+            Projection:
+              ProjectionType: "ALL" 
+            ProvisionedThroughput: 
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1
+          - 
+            IndexName: "razorPayPaymentId-index"
+            KeySchema: 
+              - 
+                AttributeName: "razorPayPaymentId"
+                KeyType: "HASH"
+            Projection:
+              ProjectionType: "ALL" 
+            ProvisionedThroughput: 
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1
+          - 
+            IndexName: "userId-index"
+            KeySchema: 
+              - 
+                AttributeName: "userId"
+                KeyType: "HASH"
+            Projection:
+              ProjectionType: "ALL" 
+            ProvisionedThroughput: 
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1           
+        TableName:  ${self:custom.settings.PAYMENT_TABLE}
+    
