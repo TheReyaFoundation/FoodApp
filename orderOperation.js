@@ -143,6 +143,7 @@ module.exports.checkPayment = async (event, context) => {
         console.log("xfdfsd" , paymentDetails);
         paymentDetails.paymentDetails["userId"] = userId;
         paymentDetails.paymentDetails["paymentId"] = uuidv4();
+        paymentDetails.paymentDetails["razorPayPaymentId"] = paymentDetails.paymentDetails.id;
         delete paymentDetails['message'];
         console.log("paymentDetais " , paymentDetails.paymentDetails);
         let updatedRecord = await dynamoOperations.savePaymentDetails(paymentDetails.paymentDetails);
@@ -218,7 +219,7 @@ module.exports.fetchCardDetailsforPayment = async (event, context) => {
 // Webhook Notification events  
 module.exports.webhookNotification = async (event, context) => {
     const ipaddresses = event.headers['X-Forwarded-For'] || event.headers['x-forwarded-for'] || '127.0.0.1';
-    const razorPaySignature = event.headers['X-Razorpay-Signature'] || "a71f4ea9b743c8886184315cf6d51d0883173ed524f0a661b2fb7f506336f742"
+    const razorPaySignature = event.headers['X-Razorpay-Signature'] || "231a6ec16b480b23715a28af15d135e2e4053bbdb86041f715a42fcee31bf396"
     console.log("razorPaysignature" , razorPaySignature);
     console.log("webhookNotification", JSON.parse(event.body));
     // verfiy if the webhook  coming from correct resource
@@ -231,22 +232,36 @@ module.exports.webhookNotification = async (event, context) => {
 
     let expected_signature =  sha256.hmac(webHookSecretKey, body);
     console.log("expected signature is ", expected_signature);
-    if (expected_signature != received_signature){
+    if (expected_signature !== received_signature){
         return createResponse(400, { message : "Not validate webhook" });
     }else {
         let webhookBody = JSON.parse(event.body);
         console.log("body is " , webhookBody , webhookBody.event);
         let {id,amount,currency,method,email,contact,order_id,captured} = webhookBody.payload.payment.entity;
-        console.log("0dshfsldhf" , id,amount,currency,method,email,contact,order_id,captured);
-        console.log("SDFSDFSDF" , order_id );
+        console.log("amount" , id,amount,currency,method,email,contact,order_id,captured);
+        console.log("order_id" , order_id );
         if(webhookBody.event === "payment.captured"){
             //check the status of the payment in db 
             console.log("insde captured");
+            let paymentDetails = await  dynamoOperations.fetchPaymentByRazorPayPaymentId(id);
+            if(paymentDetails.Count > 0){
+                paymentDetails  = paymentDetails.Items[0];
+                let paymentId =  paymentDetails.paymentId; 
+            if(paymentDetails.status !== "captured"){
+                console.log("inside failed"); 
+                // update the payment details in db
+                //set the  status to captured  ,  captured to true  
+                let record = dynamoOperations.changePaymentStatusToCapture(paymentId);
+                console.log("record id " , record);
+                await dynamoOperations.updateRecord(record);
+            }
+            }
+
         }else{ // Payment Failed event 
             console.log("insde failed");
         }
-        return createResponse(200, { message : "webhook coming from valid source" });
         
+        return createResponse(200, { message : "webhook coming from valid source" });
     }
 
     

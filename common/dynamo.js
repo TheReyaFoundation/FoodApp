@@ -4,7 +4,7 @@ const usersTable = "Users";
 const productOfferingsTable = "ProductOfferings";
 const OTPTable =   "OTP";
 const OrderTable =   "Orders";
-const paymentTable = "Payment"
+const paymentTable = "Payment";
 
 const saveUser = profile => {
     const params = {
@@ -12,7 +12,7 @@ const saveUser = profile => {
         Item: profile
     };
     return dynamodb.put(params).promise();
-};
+}
 
 const updateUser = user => {
     const params = {
@@ -23,10 +23,9 @@ const updateUser = user => {
         ReturnValues:"ALL_NEW"
     };
     return dynamodb.update(params).promise();
-};
+}
 
 const findUserByPhoneNumber = phoneNumber => {
-    console.log("gkjdshfkdjshfkdjsfhkdh" , phoneNumber);
     let params = {
         TableName: usersTable,
         IndexName: 'phoneNumber-Index',
@@ -48,7 +47,7 @@ const findUserById = userId => {
         }
     };
     return dynamodb.query(params).promise();
-};
+}
 
 const findUsersByType = userType => {
     console.log("type" , userType);
@@ -71,7 +70,7 @@ const saveProductOfferings = productOffering => {
         Item: productOffering
     };
     return dynamodb.put(params).promise();
-};
+}
 
 
 const updateProductOfferings = productOffering => {
@@ -83,7 +82,7 @@ const updateProductOfferings = productOffering => {
         ReturnValues:"ALL_NEW"
     };
     return dynamodb.update(params).promise();
-};
+}
 
 
 const findProductsOfferingByUserId = userId => {
@@ -98,7 +97,7 @@ const findProductsOfferingByUserId = userId => {
         }
     };
     return dynamodb.query(params).promise();
-};
+}
 
 
 
@@ -112,7 +111,7 @@ const findProductsOfferingById = productOfferingId => {
         }
     };
     return dynamodb.query(params).promise();
-};
+}
 
 
 const findAllProductsOfferings = (pickUpLocationId) => {
@@ -127,7 +126,7 @@ const findAllProductsOfferings = (pickUpLocationId) => {
         }
     };
     return dynamodb.query(params).promise();
-};
+}
 
 
 function saveToken(phoneNumber, token, providerName, msgStatus) {
@@ -183,7 +182,7 @@ const findOrderById = orderId => {
         }
     };
     return dynamodb.query(params).promise();
-};
+}
 
 function getProviderOrders(chefId){
     var params = {
@@ -226,6 +225,60 @@ function savePaymentDetails(paymentDetails){
 }
 
 
+
+
+
+function fetchPaymentByRazorPayPaymentId(razorPayPaymentId){
+    var params = {
+        TableName: paymentTable,
+        IndexName: 'razorPayPaymentId-index',
+        KeyConditionExpression: 'razorPayPaymentId = :razorPayPaymentId',
+        ExpressionAttributeValues: {
+            ':razorPayPaymentId' : razorPayPaymentId
+        }
+    };
+
+    return dynamodb.query(params).promise()
+}
+
+
+const changePaymentStatusToCapture = (paymentId) => {
+    let paymentStatusChangeRecord = {
+       TableName: paymentTable,
+       Key: {
+        paymentId
+        },
+       UpdateExpression: 'set #status = :status , captured = :captured',
+       ExpressionAttributeValues: {
+         ':status': 'captured',
+         ':captured' : 'true'
+       },
+       ExpressionAttributeNames: {
+        '#status': 'status'
+      },
+       ReturnValues: 'UPDATED_NEW'
+     };
+   
+     return paymentStatusChangeRecord;
+   }
+
+
+
+const updateRecord = (item) =>{
+console.log("inside update record",item);
+return (new Promise((resolve,reject)=>{
+        
+    dynamodb.update(item,function(err,data){
+    if(err){
+        reject(err);
+    }else{
+        resolve(item);
+        }
+    });
+}));
+}
+  
+
 module.exports = {
     saveUser,
     updateUser,
@@ -244,8 +297,8 @@ module.exports = {
     updateOrder,
     findOrderById,
     getUserOrderByUserOrderId,
-    savePaymentDetails
+    savePaymentDetails,
+    fetchPaymentByRazorPayPaymentId,
+    changePaymentStatusToCapture,
+    updateRecord
 }
-
-
-
