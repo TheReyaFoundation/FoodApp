@@ -212,6 +212,13 @@ functions:
           path: /order/userOrderId/{userOrderId}
           method: get
           cors: true
+  getObjectPresignedUrl:
+    handler: s3PresignedUrls.getObjectUrl
+    events:
+      - http:
+          path: /s3/getPresignedUrl/
+          method: post
+          cors: true
 
 resources:
   Resources:
