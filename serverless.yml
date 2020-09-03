@@ -35,6 +35,12 @@ provider:
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.PRODUCT_OFFERING_TABLE}/index/*"
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.OTP_TABLE}/index/*"
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.ORDER_TABLE}/index/*"
+   - Effect: "Allow"
+     Action:
+        - s3:PutObject
+        - s3:GetObject
+     Resource:
+       - "arn:aws:s3:::foodapp-upload/*"
 
 functions:
   createAdmin:
