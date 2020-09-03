@@ -183,13 +183,6 @@ functions:
         path: /capturePayment/{paymentId}
         method: post  
         cors: true
-  placeOrder:
-    handler: order/order.placeOrder
-    events:
-      - http:
-          path: /order/placeOrder
-          method: post
-          cors: true
   updateOrder:
     handler: order/order.updateOrder
     events:
