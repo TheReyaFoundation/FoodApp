@@ -10,8 +10,8 @@ function getS3SignedUrlForGetObject(bucketName, fileKey, requestType){
         Key: fileKey,
         Expires: signedUrlExpireSeconds
     })
-    return url;
     console.log(url)
+    return url;
 }
 
 module.exports = {

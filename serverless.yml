@@ -8,6 +8,17 @@ custom:
     ORDER_TABLE : "Orders"
     PAYMENT_TABLE : "Payment"
 
+Bucket:
+  Type: AWS::S3::Bucket
+  Properties:
+    CorsConfiguration:
+      CorsRules:
+       - AllowedHeaders: ['*']
+         AllowedMethods: [GET, PUT]
+         AllowedOrigins: ['*']
+         Id: CORSRuleId1
+         MaxAge: '3600'
+
 plugins:
       - serverless-offline    
 
