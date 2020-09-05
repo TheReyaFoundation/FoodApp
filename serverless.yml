@@ -224,7 +224,6 @@ resources:
     Bucket:
       Type: AWS::S3::Bucket
       Properties:
-        BucketName: "foodapp-upload"
         CorsConfiguration:
           CorsRules:
             - AllowedHeaders: ['*']
