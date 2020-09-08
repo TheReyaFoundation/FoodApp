@@ -1,10 +1,10 @@
 const AWS = require('aws-sdk');
 const dynamodb = new AWS.DynamoDB.DocumentClient({ apiVersion: '2012-08-10' });
-const usersTable = process.env.ORDER_TABLE;
-const productOfferingsTable = process.env.PRODUCT_OFFERING_TABLE;
-const OTPTable =   process.env.OTP_TABLE;
-const OrderTable =   process.env.ORDER_TABLE;
-const paymentTable = process.env.PAYMENT_TABLE;
+const usersTable = "Users";
+const productOfferingsTable = "ProductOfferings";
+const OTPTable =   "OTP";
+const OrderTable =   "Orders";
+const paymentTable = "Payment";
 
 const saveUser = profile => {
     const params = {
