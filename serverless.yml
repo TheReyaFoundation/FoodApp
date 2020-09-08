@@ -1,12 +1,15 @@
 service: foodapp
 
 custom:
+  tablePrefix:
+    staging: STAGING
+    release: RELEASE
   settings:
-    USERS_TABLE: Users
-    PRODUCT_OFFERING_TABLE : "ProductOfferings"
-    OTP_TABLE : "OTP"
-    ORDER_TABLE : "Orders"
-    PAYMENT_TABLE : "Payment"
+    USERS_TABLE: ${self:custom.tablePrefix.${self:provider.stage}}.USERS
+    PRODUCT_OFFERING_TABLE : "${self:custom.tablePrefix.${self:provider.stage}}.PRODUCTOFFERINGS"
+    OTP_TABLE : "${self:custom.tablePrefix.${self:provider.stage}}.OTP"
+    ORDER_TABLE : "${self:custom.tablePrefix.${self:provider.stage}}.ORDERS"
+    PAYMENT_TABLE : "${self:custom.tablePrefix.${self:provider.stage}}.PAYMENT"
 
 plugins:
       - serverless-offline    
@@ -14,7 +17,8 @@ plugins:
 provider:
   name: aws
   runtime: nodejs12.x
-  region: ap-south-1
+  stage: staging # Set the default stage used. Default is dev
+  region:  ${opt:region,'ap-south-1'}
   environment: ${self:custom.settings}
   iamRoleStatements:
    - Effect: "Allow"
