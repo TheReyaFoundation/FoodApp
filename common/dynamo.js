@@ -6,6 +6,7 @@ const OTPTable =   "OTP";
 const OrderTable =   "Orders";
 const paymentTable = "Payment";
 const providerOrdersTable = "ProviderOrders";
+const ProductOfferingsTemplateTable = "ProductOfferingsTemplate";
 
 const saveUser = profile => {
     const params = {
@@ -87,6 +88,28 @@ const saveProductOfferings = productOffering => {
     return dynamodb.put(params).promise();
 }
 
+const saveProductOfferingsTemplate = productOfferingTemplate => {
+    const params = {
+        TableName: ProductOfferingsTemplateTable,
+        Item: productOfferingTemplate
+    };
+    return dynamodb.put(params).promise();
+}
+
+
+const findProductOfferingTemplateByName = (productName,providerId) => {
+    let params = {
+        TableName: ProductOfferingsTemplateTable,
+        IndexName: 'productName-index',
+        KeyConditionExpression: "productName = :productName",
+        FilterExpression : 'providerId = :providerId',
+        ExpressionAttributeValues: {
+            ":productName": productName,
+            ":providerId": providerId
+        }
+    };
+    return dynamodb.query(params).promise();
+}
 
 const updateProductOfferings = productOffering => {
     const params = {
@@ -326,5 +349,7 @@ module.exports = {
     fetchPaymentByRazorPayPaymentId,
     changePaymentStatusToCapture,
     updateRecord,
-    saveProviderOrders
+    saveProviderOrders,
+    saveProductOfferingsTemplate,
+    findProductOfferingTemplateByName
 }

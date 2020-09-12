@@ -3,7 +3,7 @@ const dynamoOperations = require('./common/dynamo');
 const { createResponse, isPhoneNumberValid } = require('./common/helper');
 
 module.exports.addOffering = async (event, context) => {
-    console.log("sdfdskjfhksdhfkshfkjfhksdhfkfhksd");
+    console.log("add offerings");
     let reqBody = JSON.parse(event.body);
     let { phoneNumber, userId, productName, price } = reqBody;
 
@@ -18,10 +18,11 @@ module.exports.addOffering = async (event, context) => {
 
 
     let userItem = await dynamoOperations.findUserById(userId);
-    console.log("userhjskdh", userItem);
+    console.log("userItem is", userItem);
     if (userItem.Count > 0) {
+        let productOfferingId =  uuidv4();
         let productOffering = {
-            productOfferingId: uuidv4(),
+            productOfferingId,
             userId,
             productName,
             price
@@ -31,10 +32,26 @@ module.exports.addOffering = async (event, context) => {
             productOffering[key] = reqBody[key]
         });
         productOffering["productStatus"] = "new"
+        console.log("productoffering is"  ,productOffering);
 
-        await dynamoOperations.saveProductOfferings(productOffering);
-        return createResponse(200, { "message": "Product offering successfully added", productOffering:productOffering });
-
+        let productOfferTemplateByName = await dynamoOperations.findProductOfferingTemplateByName(productName,userId);
+        if (productOfferTemplateByName.Count > 0) {
+            return createResponse(400, { "message": "productOffering template Already Exists" , "productOfferingTemplate" : productOfferTemplateByName.Items[0] });
+        }
+        
+        else{
+            let productOfferTemplateByName = { 
+                productOfferTemplateId : uuidv4(), 
+                providerId : userId,
+                productName,
+                price ,
+                productOfferingId
+            }
+            console.log("productOfferTemaplteName" , productOfferTemplateByName);
+            await dynamoOperations.saveProductOfferingsTemplate(productOfferTemplateByName);
+            await dynamoOperations.saveProductOfferings(productOffering);
+            return createResponse(200, { "message": "Product offering successfully added", productOffering:productOffering });
+     }
     } else {
         return createResponse(400, { "message": "User Does not exists" });
     }

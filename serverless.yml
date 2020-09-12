@@ -8,6 +8,7 @@ custom:
     ORDER_TABLE : "Orders"
     PAYMENT_TABLE : "Payment"
     PROVIDER_ORDERS_TABLE : "ProviderOrders"
+    PRODUCT_OFFERING_TEMPLATE_TABLE : ProductOfferingsTemplate
 
 plugins:
       - serverless-offline    
@@ -38,6 +39,7 @@ provider:
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.OTP_TABLE}/index/*"
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.ORDER_TABLE}/index/*"
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.PROVIDER_ORDERS_TABLE}/index/*"
+      - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.PRODUCT_OFFERING_TEMPLATE_TABLE}/index/*"
    - Effect: "Allow"
      Action:
         - s3:PutObject
@@ -507,4 +509,59 @@ resources:
               ReadCapacityUnits: 1
               WriteCapacityUnits: 1           
         TableName:  ${self:custom.settings.PAYMENT_TABLE}
+
+    ProductOfferingsTemplateTable:
+      Type: "AWS::DynamoDB::Table"
+      Properties:
+        AttributeDefinitions:
+          - AttributeName: "productOfferTemplateId"
+            AttributeType: "S"
+          - AttributeName: "providerId"
+            AttributeType: "S"
+          - AttributeName: "productOfferingId"
+            AttributeType: "S"
+          - AttributeName: "productName"
+            AttributeType: "S"
+        KeySchema:
+          - AttributeName: "productOfferTemplateId"
+            KeyType: "HASH"
+        ProvisionedThroughput:
+          ReadCapacityUnits: 1
+          WriteCapacityUnits: 1
+        GlobalSecondaryIndexes: 
+          - 
+            IndexName: "providerId-index"
+            KeySchema: 
+              - 
+                AttributeName: "providerId"
+                KeyType: "HASH"
+              
+            Projection:
+              ProjectionType: "ALL" 
+            ProvisionedThroughput: 
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1
+          - 
+            IndexName: "productOfferingId-index"
+            KeySchema: 
+              - 
+                AttributeName: "productOfferingId"
+                KeyType: "HASH"
+            Projection:
+              ProjectionType: "ALL" 
+            ProvisionedThroughput: 
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1
+          - 
+            IndexName: "productName-index"
+            KeySchema: 
+              - 
+                AttributeName: "productName"
+                KeyType: "HASH"
+            Projection:
+              ProjectionType: "ALL" 
+            ProvisionedThroughput: 
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1
+        TableName:  ${self:custom.settings.PRODUCT_OFFERING_TEMPLATE_TABLE}    
     
