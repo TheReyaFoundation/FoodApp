@@ -449,7 +449,7 @@ resources:
           - AttributeName: "orderId"
             KeyType: "HASH"
           - AttributeName: "providerId"
-            KeyType: "HASH"
+            KeyType: "RANGE"
         ProvisionedThroughput:
           ReadCapacityUnits: 1
           WriteCapacityUnits: 1
