@@ -5,11 +5,27 @@ const { verifyOTP } = require('./otp/otpOperation');
 //let userToValidate;
 
 
+
+module.exports.registerUser = async (event,context) => {
+  let reqBody = JSON.parse(event.body);
+  const {userType} = reqBody
+  if (!userType) {
+    return createResponse(400, { "message": "userType is Missing" });
+  }
+  if(userType==='admin'){
+    return await this.createAdmin(event,context)
+  }else if(userType==='provider'){
+    return await this.createProvider(event, context)
+  }else if(userType==='consumer'){
+    return await this.createConsumer(event,context)
+  }
+}
+
 // Create a User
 module.exports.createProvider = async (event, context) => {
   let reqBody = JSON.parse(event.body);
   console.log("event is ", reqBody);
-  const { phoneNumber, otpValue, appId } = reqBody
+  const { phoneNumber, otpValue, appId, userType } = reqBody
   if (!phoneNumber || !otpValue || !appId) {
     return createResponse(400, { "message": "phoneNumber otpValue Type  or AppId  Missing" });
   }
@@ -34,8 +50,10 @@ module.exports.createProvider = async (event, context) => {
   console.log("userItm is ", userItem);
 
 
-  if (userItem.Count > 0) {
+  if (userItem.Count > 0 && userItem.Items[0].userType === 'provider') {
     return createResponse(200, { "message": "User Already Registered" });
+  }else{
+    return this.registerAsProvider(reqBody, uniqueCode)
   }
 
 
@@ -63,7 +81,38 @@ module.exports.createProvider = async (event, context) => {
 
 }
 
-
+registerAsProvider = async (reqBody, uniqueCode) => {
+  let queryExp = "set "
+  Object.keys(reqBody).map((key, index, array) =>{
+    if(key!=='userId' && key!=='phoneNumber' && key!=='type' && key!=='appId' && key!=='otp') {
+      queryExp += key + "=:" + key + "," //params.Item[key] = req.body[key]
+    }
+  })
+  queryExp += "referralCode=:referralCode"
+  //queryExp = queryExp.slice(0, queryExp.lastIndexOf(","))
+  let params = {
+    Key:{
+      "userId": userId,
+    },
+    UpdateExpression: queryExp,
+    ExpressionAttributeValues:{},
+  };
+  Object.keys(reqBody).map((key, index, array) =>{
+    if(key!=='userId' && key!=='phoneNumber' && key!=='type' && key!=='appId' && key!=='otp') {
+      params.ExpressionAttributeValues[":" + key] = reqBody[key]//params.Item[key] = req.body[key]
+    }
+  })
+  params.ExpressionAttributeValues[":referralCode"]=uniqueCode
+  params.ExpressionAttributeValues[":userType"]="provider_consumer"
+  /*Object.keys(reqBody).map((key, index, array) => {
+    console.log("key is ", key, reqBody[key]);
+    user[key] = reqBody[key];
+  });*/
+  console.log("user is", user);
+  let updatedRecord = await dynamoOperations.updateUser(params);
+  console.log("Updated user userId:", user, updatedRecord);
+  return createResponse(200, { "message": "user updated Successfully",user:updatedRecord.Attributes });
+}
 
 
 //Get user by PhoneNumber 
@@ -127,11 +176,70 @@ module.exports.updateUser = async (event, context) => {
   }
 }
 
+
+// Update a User
+module.exports.updateUserType = async (event, context) => {
+  let user = {};
+  let reqBody = JSON.parse(event.body);
+  let { userId } = event.pathParameters
+  console.log("userID", userId);
+  if(userId!==reqBody.userId){
+    return createResponse(400, { "message": "only self can update the userType" });
+  }
+  // check if user exists in the DB
+  let userItem = await dynamoOperations.findUserById(userId);
+  console.log("userItem", userItem);
+  if (userItem.Count > 0) {
+    // then Update User
+    let queryExp = "set userType=:userType"
+    let uniqueCode = ""
+    if(userItem.Items[0].userType==='consumer'){
+      uniqueCode = randomString(6, '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ')
+      let last4 = reqBody.phoneNumber.substring(reqBody.phoneNumber.length - 4, reqBody.phoneNumber.length);
+      uniqueCode += last4.split("").reverse().join("")
+      queryExp += ",referralCode=:referralCode"
+      console.log("uniqueCode", uniqueCode)
+    }
+    /*Object.keys(reqBody).map((key, index, array) =>{
+      if(key!=='userId' && key!=='phoneNumber' && key!=='type' && key!=='appId' && key!=='otp') {
+        queryExp += key + "=:" + key + "," //params.Item[key] = req.body[key]
+      }
+    })
+    queryExp = queryExp.slice(0, queryExp.lastIndexOf(","))*/
+    let params = {
+      Key:{
+        "userId": userId,
+      },
+      UpdateExpression: queryExp,
+      ExpressionAttributeValues:{":userType":"provider_consumer"},
+    };
+    if(userItem.Items[0].userType==='consumer'){
+      params.ExpressionAttributeValues[":referralCode"] = uniqueCode
+    }
+    /*Object.keys(reqBody).map((key, index, array) =>{
+      if(key!=='userId' && key!=='phoneNumber' && key!=='type' && key!=='appId' && key!=='otp') {
+        params.ExpressionAttributeValues[":" + key] = reqBody[key]//params.Item[key] = req.body[key]
+      }
+    })*/
+    /*Object.keys(reqBody).map((key, index, array) => {
+      console.log("key is ", key, reqBody[key]);
+      user[key] = reqBody[key];
+    });*/
+    console.log("user is", user);
+    let updatedRecord = await dynamoOperations.updateUser(params);
+    console.log("Updated user userId:", user, updatedRecord);
+    return createResponse(200, { "message": "user updated Successfully",user:updatedRecord.Attributes });
+  }
+  else {
+    return createResponse(400, { "message": "User does not exists" });
+  }
+}
+
 // this is used to RegisterConsumer
 module.exports.createConsumer = async (event, context) => {
   let reqBody = JSON.parse(event.body);
   console.log("event is ", reqBody);
-  const { phoneNumber, otpValue, appId, requestType } = reqBody
+  const { phoneNumber, otpValue, appId, userType } = reqBody
   if (!phoneNumber || !otpValue || !appId) {
     return createResponse(400, { "message": "phoneNumber otpValue   or AppId  Missing" });
   }
@@ -185,7 +293,7 @@ module.exports.createConsumer = async (event, context) => {
 // This is used to Login Consumer and Provider
 module.exports.loginUser = async (event, context) => {
   let reqBody = JSON.parse(event.body);
-  const { phoneNumber, otpValue, requestType } = reqBody;
+  const { phoneNumber, otpValue, requestType, userType } = reqBody;
 
 
   if (!phoneNumber || !otpValue) {
@@ -205,7 +313,7 @@ module.exports.loginUser = async (event, context) => {
       return createResponse(200, { "message": "OTP Expired"});
     }
      if (verifyOtpResponse.statusCode == 200) {
-    let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber);
+    let userItem = await dynamoOperations.findUserByPhoneNumberAndType(phoneNumber, userType);
     console.log("userItem is " , userItem);  
     if (userItem && userItem.Count > 0) {
       console.log("login successfull");
@@ -245,7 +353,7 @@ module.exports.getAllProviders = async (event, context) => {
 module.exports.createAdmin = async (event, context) => {
   let reqBody = JSON.parse(event.body);
   console.log("event is ", reqBody);
-  const { phoneNumber, otpValue, appId } = reqBody
+  const { phoneNumber, otpValue, appId, userType } = reqBody
   if (!phoneNumber || !otpValue || !appId) {
     return createResponse(400, { "message": "phoneNumber otpValue Type  or AppId  Missing" });
   }

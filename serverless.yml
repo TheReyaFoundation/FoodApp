@@ -7,6 +7,7 @@ custom:
     OTP_TABLE : "OTP"
     ORDER_TABLE : "Orders"
     PAYMENT_TABLE : "Payment"
+    PROVIDER_ORDERS_TABLE : "ProviderOrders"
 
 plugins:
       - serverless-offline    
@@ -31,10 +32,12 @@ provider:
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.PRODUCT_OFFERING_TABLE}"
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.OTP_TABLE}"
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.ORDER_TABLE}"
+      - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.PROVIDER_ORDERS_TABLE}"
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.USERS_TABLE}/index/*"
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.PRODUCT_OFFERING_TABLE}/index/*"
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.OTP_TABLE}/index/*"
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.ORDER_TABLE}/index/*"
+      - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.PROVIDER_ORDERS_TABLE}/index/*"
    - Effect: "Allow"
      Action:
         - s3:PutObject
@@ -43,20 +46,13 @@ provider:
        - "arn:aws:s3:::foodapp-upload/*"
 
 functions:
-  createAdmin:
-    handler: handler.createAdmin
+  createUser:
+    handler: handler.registerUser
     events:
       - http:
-          path: /registerAdmin
+          path: /registerUser
           method: post
           cors: true
-  createProvider:
-    handler: handler.createProvider
-    events:
-    - http:
-        path: /registerProvider
-        method: post
-        cors: true
   getUserByPhoneNumer:
     handler: handler.getUserByPhoneNumber
     events:
@@ -71,6 +67,13 @@ functions:
         path: /user/{userId}
         method: put
         cors: true
+  updateUserType:
+    handler: handler.updateUserType
+    events:
+    - http:
+        path: /userType/{userId}
+        method: put
+        cors: true
   checkIfWithInRange:
     handler: handler.checkIfWithInRange
     events:
@@ -83,13 +86,6 @@ functions:
     events:
     - http:
         path: /send_otp
-        method: post
-        cors: true
-  createConsumer:
-    handler: handler.createConsumer
-    events:
-    - http:
-        path: /registerConsumer
         method: post
         cors: true
   loginUser:
@@ -368,8 +364,6 @@ resources:
             AttributeType: "S"
           - AttributeName: "userOrderId"
             AttributeType: "S"
-          - AttributeName: "productOfferingUserId"
-            AttributeType: "S"
           - AttributeName: "orderStatus"
             AttributeType: "S"
           - AttributeName: "razorpayOrderId"
@@ -432,15 +426,6 @@ resources:
             ProvisionedThroughput:
               ReadCapacityUnits: 1
               WriteCapacityUnits: 1
-          - IndexName: "productOfferingUserId-index"
-            KeySchema:
-              - AttributeName: "productOfferingUserId"
-                KeyType: "HASH"
-            Projection:
-              ProjectionType: "ALL"
-            ProvisionedThroughput:
-              ReadCapacityUnits: 1
-              WriteCapacityUnits: 1
           - IndexName: "userOrderId-index"
             KeySchema:
               - AttributeName: "userOrderId"
@@ -451,8 +436,25 @@ resources:
                 ReadCapacityUnits: 1
                 WriteCapacityUnits: 1
         TableName:  ${self:custom.settings.ORDER_TABLE}
-    
-        
+
+    ProviderOrderTable:
+      Type: "AWS::DynamoDB::Table"
+      Properties:
+        AttributeDefinitions:
+          - AttributeName: "providerId"
+            AttributeType: "S"
+          - AttributeName: "orderId"
+            AttributeType: "S"
+        KeySchema:
+          - AttributeName: "orderId"
+            KeyType: "HASH"
+          - AttributeName: "providerId"
+            KeyType: "HASH"
+        ProvisionedThroughput:
+          ReadCapacityUnits: 1
+          WriteCapacityUnits: 1
+        TableName:  ${self:custom.settings.PROVIDER_ORDERS_TABLE}
+
     PaymentTable:
       Type: "AWS::DynamoDB::Table"
       Properties:

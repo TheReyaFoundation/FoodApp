@@ -6,9 +6,10 @@ module.exports.placeOrder = async (reqBody) => {
     console.log("event us " , reqBody);
     //console.log(reqBody.orderId);
     const {razorpayOrderId, status  } = reqBody
-    const {productOfferingIds, userId  } = reqBody
-    if (!productOfferingIds || !userId) {
-        return createResponse(400, { "message": "userId or productOfferingIds  Missing" });
+    const {products, productOfferingIds, userId  } = reqBody
+
+    if (!products || !userId) {
+        return createResponse(400, { "message": "userId or products  Missing" });
     }
     try {
         let order = {};
@@ -22,6 +23,14 @@ module.exports.placeOrder = async (reqBody) => {
         console.log("id",razorpayOrderId)
         order['userOrderId'] = razorpayOrderId.split("").reverse().join("");
         console.log("order is " , order);
+        Object.keys(products).map((key, index, array) => {
+            let providersProducts = {}
+            //console.log("key is ", key, reqBody[key]);
+            providersProducts['providerId'] = key;
+            providersProducts['productOfferingIds'] = products[key];
+            providersProducts['orderId'] = order["orderId"];
+            dynamoOperations.saveProviderOrders(providersProducts);
+        });
         //return true ;
         return  order;
     }catch(e){

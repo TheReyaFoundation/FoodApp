@@ -5,6 +5,7 @@ const productOfferingsTable = "ProductOfferings";
 const OTPTable =   "OTP";
 const OrderTable =   "Orders";
 const paymentTable = "Payment";
+const providerOrdersTable = "ProviderOrders";
 
 const saveUser = profile => {
     const params = {
@@ -32,6 +33,20 @@ const findUserByPhoneNumber = phoneNumber => {
         KeyConditionExpression: "phoneNumber = :phoneNumber",
         ExpressionAttributeValues: {
             ":phoneNumber": phoneNumber
+        }
+    };
+    return dynamodb.query(params).promise();
+}
+
+const findUserByPhoneNumberAndType = (phoneNumber,userType) => {
+    let params = {
+        TableName: usersTable,
+        IndexName: 'phoneNumber-Index',
+        KeyConditionExpression: "phoneNumber = :phoneNumber",
+        FilterExpression : 'userType = :userType',
+        ExpressionAttributeValues: {
+            ":phoneNumber": phoneNumber,
+            ":userType": userType
         }
     };
     return dynamodb.query(params).promise();
@@ -277,12 +292,22 @@ return (new Promise((resolve,reject)=>{
     });
 }));
 }
+
+function saveProviderOrders(order){
+    let params = {
+        TableName:providerOrdersTable,
+        Item: order
+    }
+
+    return dynamodb.put(params).promise()
+}
   
 
 module.exports = {
     saveUser,
     updateUser,
     findUserByPhoneNumber,
+    findUserByPhoneNumberAndType,
     findUserById,
     saveProductOfferings,
     findProductsOfferingById,
@@ -300,5 +325,6 @@ module.exports = {
     savePaymentDetails,
     fetchPaymentByRazorPayPaymentId,
     changePaymentStatusToCapture,
-    updateRecord
+    updateRecord,
+    saveProviderOrders
 }
