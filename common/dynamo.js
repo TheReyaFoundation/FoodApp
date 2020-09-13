@@ -79,6 +79,18 @@ const findUsersByType = userType => {
     return dynamodb.query(queryParams).promise();
 }
 
+const findUserByReferralCode = referralCode => {
+    let params = {
+        TableName: usersTable,
+        IndexName: 'referralCode-Index',
+        KeyConditionExpression: "referralCode = :referralCode",
+        ExpressionAttributeValues: {
+            ":referralCode": referralCode
+        }
+    };
+    return dynamodb.query(params).promise();
+}
+
 
 const saveProductOfferings = productOffering => {
     const params = {
@@ -105,6 +117,18 @@ const findProductOfferingTemplateByName = (productName,providerId) => {
         FilterExpression : 'providerId = :providerId',
         ExpressionAttributeValues: {
             ":productName": productName,
+            ":providerId": providerId
+        }
+    };
+    return dynamodb.query(params).promise();
+}
+
+const findProviderProductOfferingTemplates = (providerId) => {
+    let params = {
+        TableName: ProductOfferingsTemplateTable,
+        IndexName: 'providerId-index',
+        KeyConditionExpression: "providerId = :providerId",
+        ExpressionAttributeValues: {
             ":providerId": providerId
         }
     };
@@ -332,9 +356,11 @@ module.exports = {
     findUserByPhoneNumber,
     findUserByPhoneNumberAndType,
     findUserById,
+    findUserByReferralCode,
     saveProductOfferings,
     findProductsOfferingById,
     findProductsOfferingByUserId,
+    findProviderProductOfferingTemplates,
     saveToken,
     getToken,
     findUsersByType,

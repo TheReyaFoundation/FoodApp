@@ -76,6 +76,13 @@ functions:
         path: /userType/{userId}
         method: put
         cors: true
+  joinProvider:
+    handler: handler.joinProvider
+    events:
+      - http:
+          path: /joinProvider/{userId}
+          method: put
+          cors: true
   checkIfWithInRange:
     handler: handler.checkIfWithInRange
     events:
@@ -132,6 +139,13 @@ functions:
         path: /getUserOfferings/{userId}
         method: get
         cors: true
+  getOfferingTemplatesForProvider:
+    handler: offering.getTemplatesByProvider
+    events:
+      - http:
+          path: /offering/getProviderOfferingTemplates/{providerId}
+          method: get
+          cors: true
   createOrder:
     handler: orderOperation.createOrder
     events:
@@ -240,7 +254,11 @@ resources:
         - AttributeName: userStatus
           AttributeType: S
         - AttributeName: userType
-          AttributeType: S    
+          AttributeType: S
+        - AttributeName: referredById
+          AttributeType: S
+        - AttributeName: referralCode
+          AttributeType: S
         KeySchema:
         - AttributeName: userId
           KeyType: HASH
@@ -281,6 +299,24 @@ resources:
             ProvisionedThroughput: 
              ReadCapacityUnits: 1
              WriteCapacityUnits: 1
+          - IndexName: "referredById-index"
+            KeySchema:
+              - AttributeName: "referredById"
+                KeyType: "HASH"
+            Projection:
+              ProjectionType: "ALL"
+            ProvisionedThroughput:
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1
+          - IndexName: "referralCode-index"
+            KeySchema:
+              - AttributeName: "referralCode"
+                KeyType: "HASH"
+            Projection:
+              ProjectionType: "ALL"
+            ProvisionedThroughput:
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1
         TableName: ${self:custom.settings.USERS_TABLE}
       
     ProductOfferingsTable:

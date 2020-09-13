@@ -235,6 +235,41 @@ module.exports.updateUserType = async (event, context) => {
   }
 }
 
+//Join a provider
+module.exports.joinProvider = async (event, context) => {
+  let { userId } = event.pathParameters;
+  let reqBody = JSON.parse(event.body);
+  const {providerId, consumerId, phoneNumber} = reqBody
+  console.log("event is ", userId);
+  let userItem = await dynamoOperations.findUserById(userId);
+  if(userItem.Count>0){
+    let queryExp = "set joinedProviderIds=:joinedProviderIds"
+    let params = {
+      Key:{
+        "userId": userId,
+      },
+      UpdateExpression: queryExp,
+      ExpressionAttributeValues:{},
+    };
+    let joinedProviderIds = userItem[0].joinedProviderIds
+    params.ExpressionAttributeValues[":joinedProviderIds"] = joinedProviderIds?joinedProviderIds.push(providerId):[providerId]
+    let updatedRecord = await dynamoOperations.updateUser(params);
+    console.log("Updated user:", updatedRecord);
+    return createResponse(200, { "message": "user updated Successfully",user:updatedRecord.Attributes });
+  }else{
+    return createResponse(400, { "message": "user Does not exists" });
+  }
+  //console.log("user is ", userItem);
+  //userItem = userItem.Items[0];
+
+  /*if (userItem) {
+    return createResponse(200, { "User": userItem });
+  } else {
+    return createResponse(400, { "message": "user Does not exists" });
+  }*/
+
+}
+
 // this is used to RegisterConsumer
 module.exports.createConsumer = async (event, context) => {
   let reqBody = JSON.parse(event.body);
@@ -261,12 +296,23 @@ module.exports.createConsumer = async (event, context) => {
     return createResponse(200, { "message": "User Already Registered" });
   }
 
+  const{referralCodes} = reqBody
+  let referredByUser
+  if(referralCodes && referralCodes[0]) {
+    referredByUser = await dynamoOperations.findUserByReferralCode(referralCodes[0])
+  }
+
+
   let user = {};
   Object.keys(reqBody).map((key, index, array) => {
     console.log("key is ", key, reqBody[key]);
     user[key] = reqBody[key];
   });
 
+  if(referredByUser){
+    user["referredById"] = referredByUser.userId
+    user["joinedProviderIds"] = [referredByUser.userId]
+  }
   user["userType"] = 'consumer'
   user["userStatus"] = "Active"
   user["userId"] = uuidv4();
