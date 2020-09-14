@@ -285,6 +285,15 @@ resources:
             ProvisionedThroughput: 
              ReadCapacityUnits: 1
              WriteCapacityUnits: 1
+          - IndexName: "referredById-index"
+            KeySchema:
+              - AttributeName: "referredById"
+                KeyType: "HASH"
+            Projection:
+              ProjectionType: "ALL"
+            ProvisionedThroughput:
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1
           - IndexName: "referralCode-index"
             KeySchema:
               - AttributeName: "referralCode"
