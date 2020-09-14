@@ -293,7 +293,7 @@ module.exports.createConsumer = async (event, context) => {
 
 
   if (userItem.Count > 0) {
-    return createResponse(200, { "message": "User Already Registered" });
+    return createResponse(400, { "message": "User Already Registered" });
   }
 
   const{referralCodes} = reqBody
@@ -356,7 +356,7 @@ module.exports.loginUser = async (event, context) => {
     let verifyOtpResponse = await verifyOTP(phoneNumber, otpValue);
     console.log("verify", verifyOtpResponse);
     if(verifyOtpResponse.errorCode === "TokenExpiredError"){
-      return createResponse(200, { "message": "OTP Expired"});
+      return createResponse(400, { "message": "OTP Expired"});
     }
      if (verifyOtpResponse.statusCode == 200) {
     let userItem = await dynamoOperations.findUserByPhoneNumberAndType(phoneNumber, userType);
@@ -372,7 +372,7 @@ module.exports.loginUser = async (event, context) => {
 
     }else{
       console.log("otp not verified");
-      return createResponse(200, { "message": "OTP Not verified" });
+      return createResponse(400, { "message": "OTP Not verified" });
     }
   } catch (err) {
     console.log("error is ",err);
@@ -390,7 +390,7 @@ module.exports.getAllProviders = async (event, context) => {
   if (res && res.Count) {
     return createResponse(200, { "providers": res.Items })
   } else {
-    return createResponse(200, { "message": "No provider exists" })
+    return createResponse(400, { "message": "No provider exists" })
   }
 }
 
@@ -413,7 +413,7 @@ module.exports.createAdmin = async (event, context) => {
 
   console.log("verify", verifyOtpResponse);
   if(verifyOtpResponse.errorCode === "TokenExpiredError"){
-    return createResponse(200, { "message": "OTP Expired"});
+    return createResponse(400, { "message": "OTP Expired"});
   }
   if (verifyOtpResponse.statusCode == 200) {
   let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber, otpValue);
@@ -421,7 +421,7 @@ module.exports.createAdmin = async (event, context) => {
 
 
   if (userItem.Count > 0) {
-    return createResponse(200, { "message": "User Already Registered" });
+    return createResponse(400, { "message": "User Already Registered" });
   }
 
 
@@ -443,7 +443,7 @@ module.exports.createAdmin = async (event, context) => {
 
   return createResponse(200, { "message": "admin successfully registered" , "User"  : user });
   } else {
-    return createResponse(200, { "message": "OTP Not verified" });
+    return createResponse(400, { "message": "OTP Not verified" });
   }
 
 }
