@@ -359,7 +359,7 @@ module.exports.loginUser = async (event, context) => {
       return createResponse(400, { "message": "OTP Expired"});
     }
      if (verifyOtpResponse.statusCode == 200) {
-    let userItem = await dynamoOperations.findUserByPhoneNumberAndType(phoneNumber, userType);
+    let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber);//findUserByPhoneNumberAndType(phoneNumber, userType);
     console.log("userItem is " , userItem);  
     if (userItem && userItem.Count > 0) {
       console.log("login successfull");

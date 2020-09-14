@@ -76,6 +76,13 @@ functions:
         path: /userType/{userId}
         method: put
         cors: true
+  joinProvider:
+    handler: handler.joinProvider
+    events:
+      - http:
+          path: /joinProvider/{userId}
+          method: put
+          cors: true
   checkIfWithInRange:
     handler: handler.checkIfWithInRange
     events:
