@@ -167,13 +167,6 @@ functions:
         path: /payment/{paymentId}
         method: get
         cors: true
-  fetchCardDetailsForPayment:
-    handler: orderOperation.fetchCardDetailsforPayment
-    events:
-    - http:
-        path: /cards/{paymentId}
-        method: get
-        cors: true
   webhookNotification:
     handler: orderOperation.webhookNotification
     events:
