@@ -40,7 +40,8 @@ module.exports.placeOrder = async (reqBody) => {
 
 module.exports.updateOrder = async (event, context) => {
     let reqBody = JSON.parse(event.body);
-    const {productOfferingIds, userId, productOfferingUserIds, reqOrderId } = reqBody
+    const {productOfferingIds, userId, productOfferingUserIds } = reqBody
+    const reqOrderId = reqBody.orderId
     let { orderId } = event.pathParameters
     if (!reqOrderId || !userId) {
         return createResponse(400, { "message": "userId is Missing" });
