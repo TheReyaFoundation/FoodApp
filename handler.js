@@ -460,8 +460,11 @@ module.exports.checkIfWithInRange = async (event, context) => {
   }
   // Get all the Providers
   let getAllProviders = await dynamoOperations.findUsersByType("provider");
+  let getAllProviderConsumers = await dynamoOperations.findUsersByType("provider_consumer");
   console.log("Providers Count ", getAllProviders.Count);
+  console.log("getAllProviderConsumers Count ", getAllProviderConsumers.Count);
   getAllProviders = getAllProviders.Items;
+  getAllProviders = await getAllProviders.concat(getAllProviderConsumers.Items)
   var productAddressesWhichExistsInRange = [];
   for (const allProvider of getAllProviders) {
     console.log("all provier is ", allProvider.addresses);
