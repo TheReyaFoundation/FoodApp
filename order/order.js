@@ -47,11 +47,15 @@ module.exports.updateOrder = async (event, context) => {
         return createResponse(400, { "message": "userId is Missing" });
     }
     try {
+        console.log("orderId", orderId)
         let orderItem = await dynamoOperations.findOrderById(orderId);
+        console.log("orderItem", orderItem)
         if (userId === orderItem.Items[0].userId && orderItem.Count > 0) {
             let queryExp = "set "
             Object.keys(reqBody).map((key, index, array) => {
-                queryExp += key + "=:" + key + "," //params.Item[key] = req.body[key]
+                if(key!="orderId") {
+                    queryExp += key + "=:" + key + "," //params.Item[key] = req.body[key]
+                }
             })
             queryExp = queryExp.slice(0, queryExp.lastIndexOf(","))
             let params = {
@@ -62,7 +66,9 @@ module.exports.updateOrder = async (event, context) => {
                 ExpressionAttributeValues: {},
             };
             Object.keys(reqBody).map((key, index, array) => {
-                params.ExpressionAttributeValues[":" + key] = reqBody[key]//params.Item[key] = req.body[key]
+                if(key!="orderId") {
+                    params.ExpressionAttributeValues[":" + key] = reqBody[key]//params.Item[key] = req.body[key]
+                }
             })
             let orderResponse = await dynamoOperations.updateOrder(params);
             console.log("Update Order orderId:", orderResponse);

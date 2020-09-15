@@ -153,7 +153,7 @@ module.exports.getTemplatesByProvider = async (event, context) => {
         return createResponse(200, { "offeringTemplates": productOfferingItem.Items });
 
     } else {
-        return createResponse(400, { "message": "Product Offering does  not exists" });
+        return createResponse(200, { "message": "Product Offering templates does not exists for provider - "+ providerId, offeringTemplates:[] });
     }
 }
 

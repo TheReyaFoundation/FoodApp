@@ -225,7 +225,7 @@ function saveOrder(order){
 
 function updateOrder(order){
     const params = {
-        TableName: usersTable,
+        TableName: OrderTable,
         Key: order.Key,
         UpdateExpression:order.UpdateExpression,
         ExpressionAttributeValues:order.ExpressionAttributeValues,

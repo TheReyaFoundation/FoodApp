@@ -185,7 +185,7 @@ functions:
     handler: order/order.updateOrder
     events:
       - http:
-          path: /order/updateOrder/{orederId}
+          path: /order/updateOrder/{orderId}
           method: put
           cors: true
   getProviderOrders:
