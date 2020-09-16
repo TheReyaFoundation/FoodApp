@@ -82,16 +82,22 @@ module.exports.updateOrder = async (event, context) => {
     }
 }
 
-module.exports.getProviderOrders = async (event, context) => {
-    //let reqBody = JSON.parse(event.body);
-    let { providerId } = event.pathParameters;
+module.exports.getOrderByUsertype = async (event, context) => {
+    let reqBody = JSON.parse(event.body);
+    let { userType } = event.pathParameters;
     //const {productOfferingIds, userId, productOfferingUserIds } = reqBody
-    if (!providerId) {
-        return createResponse(400, { "message": "userId or productOfferingIds  Missing" });
+    if (!userType) {
+        return createResponse(400, { "message": "userType Missing" });
     }
     try {
-        let orderResponse = await dynamoOperations.getProviderOrders(providerId);
-        console.log("get chef orders:", orderResponse);
+        let orderResponse
+        if(userType==='consumer') {
+            orderResponse = await dynamoOperations.getUserOrders(reqBody.userId);
+        }
+        if(userType==='provider'){
+            orderResponse = await dynamoOperations.getProviderOrders(reqBody.providerId);
+        }
+        console.log("get orders:", orderResponse);
 
         return createResponse(200, {"message": "all orders of provider", orders: orderResponse.Items});
     }catch(e){

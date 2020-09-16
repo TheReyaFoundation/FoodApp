@@ -77,6 +77,13 @@ functions:
         path: /userType/{userId}
         method: put
         cors: true
+  joinProvider:
+    handler: handler.joinProvider
+    events:
+      - http:
+          path: /joinProvider/{userId}
+          method: put
+          cors: true
   checkIfWithInRange:
     handler: handler.checkIfWithInRange
     events:
@@ -187,6 +194,13 @@ functions:
     events:
       - http:
           path: /order/updateOrder/{orderId}
+          method: put
+          cors: true
+  getProviderOrders:
+    handler: order/order.getOrderByUsertype
+    events:
+      - http:
+          path: /order/getOrderByUsertype/{userType}
           method: put
           cors: true
   getOrderById:
@@ -426,6 +440,15 @@ resources:
             ProvisionedThroughput:
               ReadCapacityUnits: 1
               WriteCapacityUnits: 1
+          - IndexName: "userId-index"
+              KeySchema:
+                - AttributeName: "userId"
+                  KeyType: "HASH"
+              Projection:
+                ProjectionType: "ALL"
+              ProvisionedThroughput:
+                ReadCapacityUnits: 1
+                WriteCapacityUnits: 1
           - IndexName: "orderStatus-index"
             KeySchema:
               - AttributeName: "orderStatus"

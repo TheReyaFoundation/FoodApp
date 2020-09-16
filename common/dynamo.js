@@ -261,6 +261,19 @@ function getProviderOrders(chefId){
     return dynamodb.query(params).promise()
 }
 
+function getUserOrders(userId){
+    var params = {
+        TableName: OrderTable,
+        IndexName: 'userId-index',
+        KeyConditionExpression: 'userId = :userId',
+        ExpressionAttributeValues: {
+            ':chefId' : userId
+        }
+    };
+
+    return dynamodb.query(params).promise()
+}
+
 function getUserOrderByUserOrderId(userOrderId){
     var params = {
         TableName: OrderTable,
@@ -367,6 +380,7 @@ module.exports = {
     findAllProductsOfferings,
     saveOrder,
     getProviderOrders,
+    getUserOrders,
     updateProductOfferings,
     updateOrder,
     findOrderById,
