@@ -116,17 +116,22 @@ module.exports.fetchPaymentsforOrder = async (event, context) => {
 // This is used to check whether the payment is authentic and then save order details in table
 module.exports.checkPayment = async (event, context) => {
     console.log("event is ", event, event.body);
-    //const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = event.body;
-    //console.log("dfdsfjsdkj" , razorpay_order_id , razorpay_payment_id , razorpay_signature);
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature , userId ,   } = event.body;
+    let orderDetails = [
+        {"providerId1" : [{"productOfferingId" : 123 , "quantityOrdered"  : 2},{"productOfferingId" : 12344 , "quantityOrdered"  : 2}]},  
+        {"providerId2" : [{"productOfferingId" : 1256 , "quantityOrdered"  : 4}]}
+    ]
+
+    console.log("details are" , razorpay_order_id , razorpay_payment_id , razorpay_signature ,orderDetails);
 
     //var eventBody= JSON.parse(event.body);
     //console.log("eventBody is is ", eventBody);
-    // const { razorpay_order_id_1, razorpay_payment_id_1, razorpay_signature_1 } = eventBody;
-    // console.log("dfdsfjsdkj", razorpay_order_id_1, razorpay_payment_id_1, razorpay_signature_1);
-    userId =  "0542366e-4e64-4c30-91cf-6bd89b19ab53";
-    razorpay_payment_id="pay_FU7IYSzr6k2I01"
-    razorpay_order_id="order_FRuxSSpKYvY0eA"
-    razorpay_signature="f57b8cead8863b51114700e894a6da0ecbfa376e9179c800bf3cc8e8c491f1b8"
+    //const { razorpay_order_id_1, razorpay_payment_id_1, razorpay_signature_1 } = eventBody;
+    //console.log("dfdsfjsdkj", razorpay_order_id_1, razorpay_payment_id_1, razorpay_signature_1);
+    //userId =  "0542366e-4e64-4c30-91cf-6bd89b19ab53";
+    //razorpay_payment_id="pay_FU7IYSzr6k2I01"
+    //razorpay_order_id="order_FRuxSSpKYvY0eA"
+    //razorpay_signature="f57b8cead8863b51114700e894a6da0ecbfa376e9179c800bf3cc8e8c491f1b8"
     secret = "CbzLawMtGpzlS96xoJ9cAtTs"
     let generated_signature = sha256.hmac(secret, razorpay_order_id + "|" + razorpay_payment_id);
     console.log("signature is ", razorpay_signature);
@@ -135,12 +140,12 @@ module.exports.checkPayment = async (event, context) => {
         //payment is successful
         //change the status from authorized to capture
         console.log("razorpay_order_id" , razorpay_order_id);
-        let paymentDetails =await  fetchPaymentById(razorpay_payment_id);
+        let paymentDetails = await  fetchPaymentById(razorpay_payment_id);
         console.log("paymentDetails"  , paymentDetails);
         //console.log("dxfdfd" , paymentDetails.body.paymentDetails.id);
         paymentDetails = JSON.parse(paymentDetails.body);
 
-        console.log("xfdfsd" , paymentDetails);
+        console.log("paymentDetails" , paymentDetails);
         paymentDetails.paymentDetails["userId"] = userId;
         paymentDetails.paymentDetails["paymentId"] = uuidv4();
         paymentDetails.paymentDetails["razorPayPaymentId"] = paymentDetails.paymentDetails.id;
@@ -148,9 +153,6 @@ module.exports.checkPayment = async (event, context) => {
         console.log("paymentDetais " , paymentDetails.paymentDetails);
         let updatedRecord = await dynamoOperations.savePaymentDetails(paymentDetails.paymentDetails);
         return createResponse(200, { "message": "Success", paymentDetails: paymentDetails.paymentDetails });
-        //console.log("dfdsjfksdhf" , paymentDetails);
-
-
     }else {
         return createResponse(400, { "message": err });
     }
@@ -225,7 +227,7 @@ module.exports.webhookNotification = async (event, context) => {
     // verfiy if the webhook  coming from correct resource
     let webHookSecretKey = "secret-123";
     let body = event.body // raw webhook request body
-    console.log("body s " , body);
+    console.log("body is " , body);
     
     
     let received_signature = razorPaySignature
@@ -244,19 +246,16 @@ module.exports.webhookNotification = async (event, context) => {
             //check the status of the payment in db 
             console.log("insde captured");
             let paymentDetails = await  dynamoOperations.fetchPaymentByRazorPayPaymentId(id);
+            console.log("paymentDetails are " , paymentDetails);
             if(paymentDetails.Count > 0){
                 paymentDetails  = paymentDetails.Items[0];
                 let paymentId =  paymentDetails.paymentId; 
-            if(paymentDetails.status !== "captured"){
-                console.log("inside failed"); 
                 // update the payment details in db
                 //set the  status to captured  ,  captured to true  
                 let record = dynamoOperations.changePaymentStatusToCapture(paymentId);
                 console.log("record id " , record);
                 await dynamoOperations.updateRecord(record);
             }
-            }
-
         }else{ // Payment Failed event 
             console.log("insde failed");
         }

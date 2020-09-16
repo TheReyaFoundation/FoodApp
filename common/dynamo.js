@@ -362,6 +362,18 @@ function saveProviderOrders(order){
     return dynamodb.put(params).promise()
 }
   
+function getProviderOrdersList(providerId){
+    var params = {
+        TableName: providerOrdersTable,
+        KeyConditionExpression: 'providerId = :providerId',
+        ExpressionAttributeValues: {
+            ':providerId' : providerId
+        }
+    };
+
+    return dynamodb.query(params).promise()
+}
+
 
 module.exports = {
     saveUser,
@@ -391,5 +403,7 @@ module.exports = {
     updateRecord,
     saveProviderOrders,
     saveProductOfferingsTemplate,
-    findProductOfferingTemplateByName
+    findProductOfferingTemplateByName,
+    getProviderOrdersList
+
 }

@@ -41,6 +41,8 @@ provider:
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.ORDER_TABLE}/index/*"
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.PROVIDER_ORDERS_TABLE}/index/*"
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.PRODUCT_OFFERING_TEMPLATE_TABLE}/index/*"
+      - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.PAYMENT_TABLE}"
+      - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.PAYMENT_TABLE}/index/*"
    - Effect: "Allow"
      Action:
         - s3:PutObject
@@ -224,6 +226,13 @@ functions:
           path: /s3/getPresignedUrl/
           method: post
           cors: true
+  ProviderOrdersList:
+    handler: orderOperation.getProviderOrderList
+    events:
+    - http:
+        path: order/providerorderlist/{providerId}
+        method: get
+        cors: true        
 
 resources:
   Resources:

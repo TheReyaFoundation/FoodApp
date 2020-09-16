@@ -29,6 +29,7 @@ module.exports.placeOrder = async (reqBody) => {
             providersProducts['providerId'] = key;
             providersProducts['productOfferingIds'] = products[key];
             providersProducts['orderId'] = order["orderId"];
+            providersProducts['createdAt'] =  new Date().toISOString();
             dynamoOperations.saveProviderOrders(providersProducts);
         });
         //return true ;
@@ -134,6 +135,23 @@ module.exports.getUserOrderByUserOrderId = async (event, context) => {
         console.log("get chef orders:", orderResponse);
 
         return createResponse(200, {"message": "get order successful", orders: orderResponse.Items});
+    }catch(e){
+        return createResponse(500, { "message": e, error:true });
+    }
+}
+
+
+
+module.exports.getProviderOrderList = async (event, context) => {
+    let { providerId } = event.pathParameters;
+    if (!providerId) {
+        return createResponse(400, { "message": "providerId Missing" });
+    }
+    try {
+        let providerOrderList = await dynamoOperations.getProviderOrdersList(providerId);
+        console.log("providerOrderList", providerOrderList);
+
+        return createResponse(200, {"message": "success", "providerOrderList": providerOrderList});
     }catch(e){
         return createResponse(500, { "message": e, error:true });
     }
