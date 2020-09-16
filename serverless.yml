@@ -16,6 +16,7 @@ plugins:
 provider:
   name: aws
   runtime: nodejs12.x
+  versionFunctions: false
   region:  ap-south-1
   environment: ${self:custom.settings}
   iamRoleStatements:
@@ -187,13 +188,6 @@ functions:
       - http:
           path: /order/updateOrder/{orderId}
           method: put
-          cors: true
-  getProviderOrders:
-    handler: order/order.getProviderOrders
-    events:
-      - http:
-          path: /order/providerOrders/{providerId}
-          method: get
           cors: true
   getOrderById:
     handler: order/order.getOrderById

@@ -60,7 +60,7 @@ module.exports.updateOrder = async (event, context) => {
             queryExp = queryExp.slice(0, queryExp.lastIndexOf(","))
             let params = {
                 Key: {
-                    "orderId": orderId,
+                    "orderId": orderId,userOrderId
                 },
                 UpdateExpression: queryExp,
                 ExpressionAttributeValues: {},

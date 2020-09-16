@@ -81,7 +81,7 @@ module.exports.createProvider = async (event, context) => {
 
 }
 
-registerAsProvider = async (reqBody, uniqueCode) => {
+module.exports.registerAsProvider = async (reqBody, uniqueCode) => {
   let queryExp = "set "
   Object.keys(reqBody).map((key, index, array) =>{
     if(key!=='userId' && key!=='phoneNumber' && key!=='type' && key!=='appId' && key!=='otp') {
