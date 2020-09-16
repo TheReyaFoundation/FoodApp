@@ -267,7 +267,7 @@ function getUserOrders(userId){
         IndexName: 'userId-index',
         KeyConditionExpression: 'userId = :userId',
         ExpressionAttributeValues: {
-            ':chefId' : userId
+            ':userId' : userId
         }
     };
 
