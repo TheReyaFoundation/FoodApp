@@ -441,14 +441,14 @@ resources:
               ReadCapacityUnits: 1
               WriteCapacityUnits: 1
           - IndexName: "userId-index"
-              KeySchema:
-                - AttributeName: "userId"
-                  KeyType: "HASH"
-              Projection:
-                ProjectionType: "ALL"
-              ProvisionedThroughput:
-                ReadCapacityUnits: 1
-                WriteCapacityUnits: 1
+            KeySchema:
+              - AttributeName: "userId"
+                KeyType: "HASH"
+            Projection:
+              ProjectionType: "ALL"
+            ProvisionedThroughput:
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1
           - IndexName: "orderStatus-index"
             KeySchema:
               - AttributeName: "orderStatus"

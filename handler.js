@@ -52,7 +52,7 @@ module.exports.createProvider = async (event, context) => {
 
   if (userItem.Count > 0 && userItem.Items[0].userType === 'provider') {
     return createResponse(200, { "message": "User Already Registered" });
-  }else{
+  }else if(userItem.Count > 0 && userItem.Items[0].userType === 'consumer'){
     return this.registerAsProvider(reqBody, uniqueCode)
   }
 
@@ -92,7 +92,7 @@ module.exports.registerAsProvider = async (reqBody, uniqueCode) => {
   //queryExp = queryExp.slice(0, queryExp.lastIndexOf(","))
   let params = {
     Key:{
-      "userId": userId,
+      "userId": reqBody.userId,
     },
     UpdateExpression: queryExp,
     ExpressionAttributeValues:{},
@@ -108,9 +108,9 @@ module.exports.registerAsProvider = async (reqBody, uniqueCode) => {
     console.log("key is ", key, reqBody[key]);
     user[key] = reqBody[key];
   });*/
-  console.log("user is", user);
+  //console.log("user is", user);
   let updatedRecord = await dynamoOperations.updateUser(params);
-  console.log("Updated user userId:", user, updatedRecord);
+  console.log("Updated user userId:", updatedRecord);
   return createResponse(200, { "message": "user updated Successfully",user:updatedRecord.Attributes });
 }
 
