@@ -503,6 +503,18 @@ resources:
         ProvisionedThroughput:
           ReadCapacityUnits: 1
           WriteCapacityUnits: 1
+        GlobalSecondaryIndexes: 
+          - 
+            IndexName: "providerId-index"
+            KeySchema: 
+              - 
+                AttributeName: "providerId"
+                KeyType: "HASH"
+            Projection:
+              ProjectionType: "ALL" 
+            ProvisionedThroughput: 
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1  
         TableName:  ${self:custom.settings.PROVIDER_ORDERS_TABLE}
 
     PaymentTable:

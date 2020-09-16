@@ -365,6 +365,7 @@ function saveProviderOrders(order){
 function getProviderOrdersList(providerId){
     var params = {
         TableName: providerOrdersTable,
+        IndexName: "providerId-index",
         KeyConditionExpression: 'providerId = :providerId',
         ExpressionAttributeValues: {
             ':providerId' : providerId
