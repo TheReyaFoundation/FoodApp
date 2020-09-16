@@ -227,7 +227,7 @@ functions:
           method: post
           cors: true
   ProviderOrdersList:
-    handler: orderOperation.getProviderOrderList
+    handler: order/order.getProviderOrderList
     events:
     - http:
         path: order/providerorderlist/{providerId}

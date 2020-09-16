@@ -143,7 +143,9 @@ module.exports.getUserOrderByUserOrderId = async (event, context) => {
 
 
 module.exports.getProviderOrderList = async (event, context) => {
+    console.log("insdei get providerOrders");
     let { providerId } = event.pathParameters;
+    console.log("providerId" ,  providerId);
     if (!providerId) {
         return createResponse(400, { "message": "providerId Missing" });
     }
