@@ -237,7 +237,7 @@ functions:
     handler: handler.deleteUserByPhoneNumber
     events:
     - http:
-        path: user/{phoneNumber}
+        path: deleteuser/{phoneNumber}
         method: delete
         cors: true      
         
