@@ -495,3 +495,22 @@ module.exports.checkIfWithInRange = async (event, context) => {
   return createResponse(200, allProductList);
 }
 
+
+
+module.exports.deleteUserByPhoneNumber = async (event, context) => {
+  let { phoneNumber } = event.pathParameters;
+  console.log("event is ", phoneNumber);
+  let userItem = await dynamoOperations.findUserByPhoneNumber(phoneNumber);
+  console.log("user is ", userItem);
+  userItem = userItem.Items[0];
+
+  if (userItem) {
+    console.log("userItem is " , userItem , userItem.userId);
+    //delete phoneNumber
+    await dynamoOperations.deleteUserByPhoneNumber(userItem.userId);
+    return createResponse(200, { "message" :"User reocrd deleted"});
+  } else {
+    return createResponse(400, { "message": "user Does not exists" });
+  }
+
+}

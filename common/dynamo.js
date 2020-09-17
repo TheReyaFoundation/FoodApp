@@ -379,6 +379,7 @@ function getProviderOrdersListBasedonDateRange(providerId ,startDate , endDate){
 }
 
 function getProviderOrdersListonlyByDate(providerId ,createdAt){
+    console.log("dsfsdfdf" , createdAt , providerId)
     var params = {
         TableName: providerOrdersTable,
         IndexName: "providerId-index",
@@ -407,6 +408,16 @@ function getProviderOrdersList(providerId){
     };
 
     return dynamodb.query(params).promise()
+}
+
+function deleteUserByPhoneNumber(userId){
+    var params = {
+        TableName: usersTable,
+        Key: {
+            userId:userId
+        }
+        };
+    return dynamodb.delete(params).promise()
 }
 
 module.exports = {
@@ -440,6 +451,6 @@ module.exports = {
     findProductOfferingTemplateByName,
     getProviderOrdersList,
     getProviderOrdersListonlyByDate,
-    getProviderOrdersListBasedonDateRange
-
+    getProviderOrdersListBasedonDateRange,
+    deleteUserByPhoneNumber
 }

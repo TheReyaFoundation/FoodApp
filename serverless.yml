@@ -232,7 +232,15 @@ functions:
     - http:
         path: order/providerorderlist/{providerId}
         method: get
-        cors: true        
+        cors: true
+  DeleteUserByPhoneNumber:
+    handler: handler.deleteUserByPhoneNumber
+    events:
+    - http:
+        path: user/{phoneNumber}
+        method: delete
+        cors: true      
+        
 
 resources:
   Resources:
