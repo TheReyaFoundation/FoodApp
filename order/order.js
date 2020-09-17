@@ -150,12 +150,31 @@ module.exports.getProviderOrderList = async (event, context) => {
     if (!providerId) {
         return createResponse(400, { "message": "providerId Missing" });
     }
-    try {
-        let providerOrderList = await dynamoOperations.getProviderOrdersList(providerId);
-        console.log("providerOrderList", providerOrderList);
+   
+        let providerOrderLists = await dynamoOperations.getProviderOrdersList(providerId);
+        console.log("providerOrderList", providerOrderLists);
+        
+        let totalEarningOfProviderArray = [];
+        let totalCountOfOfferSoldForfProviderArray = [];
+        for (const providerOrderList of providerOrderLists.Items) {
+            console.log("providerOrderListttt" , providerOrderList);
+            console.log("productOfferingDetail" , providerOrderList.productOfferingIds);
+            Object.keys(providerOrderList.productOfferingIds).map((productOfferingIdsList, index, array) => {
+            console.log(" get productOfferingId " , productOfferingIdsList);
+            console.log(" get productOffering details from Id " , providerOrderList.productOfferingIds[productOfferingIdsList]);
+            let count  =  providerOrderList.productOfferingIds[productOfferingIdsList].count;
+            let price =   providerOrderList.productOfferingIds[productOfferingIdsList].price;
 
-        return createResponse(200, {"message": "success", "providerOrderList": providerOrderList});
-    }catch(e){
-        return createResponse(500, { "message": e, error:true });
+            totalEarningOfProviderArray.push(price); 
+            totalCountOfOfferSoldForfProviderArray.push(count);
+        });
     }
+        console.log("Total Orders Provider has got" , providerOrderLists.Count);
+        let totalEarningOfProvider = totalEarningOfProviderArray.reduce(function(a, b){return a + b;}, 0);
+        let totalCountOfOfferSoldForfProvider = totalCountOfOfferSoldForfProviderArray.reduce(function(a, b){return a + b;}, 0);
+        console.log("Total earning  the provider has done for all orders" , totalEarningOfProvider)
+        console.log("Total product offerings the Provider has sold" , totalCountOfOfferSoldForfProvider );    
+
+        return createResponse(200, {"message": "Provider Orders List", "providerOrderLists": providerOrderLists});
+   
 }
