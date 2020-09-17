@@ -362,6 +362,40 @@ function saveProviderOrders(order){
     return dynamodb.put(params).promise()
 }
   
+function getProviderOrdersListBasedonDateRange(providerId ,startDate , endDate){
+    var params = {
+        TableName: providerOrdersTable,
+        IndexName: "providerId-index",
+        KeyConditionExpression: 'providerId = :providerId',
+        FilterExpression : 'createdAt between :startDate and :endDate',
+        ExpressionAttributeValues: {
+            ':providerId' : providerId,
+            ':startDate' : startDate,
+            ':endDate'  : endDate
+        }
+    };
+
+    return dynamodb.query(params).promise()
+}
+
+function getProviderOrdersListonlyByDate(providerId ,createdAt){
+    var params = {
+        TableName: providerOrdersTable,
+        IndexName: "providerId-index",
+        KeyConditionExpression: 'providerId = :providerId',
+        FilterExpression : 'createdAt = :createdAt', 
+        ExpressionAttributeValues: {
+            ':providerId' : providerId,
+            ':createdAt' : createdAt
+         
+        }
+    };
+
+    return dynamodb.query(params).promise()
+}
+
+
+
 function getProviderOrdersList(providerId){
     var params = {
         TableName: providerOrdersTable,
@@ -374,7 +408,6 @@ function getProviderOrdersList(providerId){
 
     return dynamodb.query(params).promise()
 }
-
 
 module.exports = {
     saveUser,
@@ -405,6 +438,8 @@ module.exports = {
     saveProviderOrders,
     saveProductOfferingsTemplate,
     findProductOfferingTemplateByName,
-    getProviderOrdersList
+    getProviderOrdersList,
+    getProviderOrdersListonlyByDate,
+    getProviderOrdersListBasedonDateRange
 
 }
