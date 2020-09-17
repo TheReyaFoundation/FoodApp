@@ -238,11 +238,15 @@ module.exports.webhookNotification = async (event, context) => {
             if (paymentDetails.Count > 0) {
                 paymentDetails = paymentDetails.Items[0];
                 let paymentId = paymentDetails.paymentId;
-                // update the payment details in db
-                //set the  status to captured  ,  captured to true  
-                let record = dynamoOperations.changePaymentStatusToCapture(paymentId);
-                console.log("record id ", record);
-                await dynamoOperations.updateRecord(record);
+                if (paymentDetails.status !== "captured") {
+                    // update the payment details in db
+                    //set the  status to captured  ,  captured to true  
+                    let record = dynamoOperations.changePaymentStatusToCapture(paymentId);
+                    console.log("record id ", record);
+                    await dynamoOperations.updateRecord(record);
+                }else{
+                    // do nothing
+                }
             }
         } else { // Payment Failed event 
             console.log("insde failed");
