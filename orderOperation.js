@@ -130,7 +130,7 @@ module.exports.checkPayment = async (event, context) => {
             let paymentDetails = await fetchPaymentById(razorpay_payment_id);
             paymentDetails = JSON.parse(paymentDetails.body);
             console.log("paymentDetails", paymentDetails);
-            
+
             paymentDetails.paymentDetails["userId"] = userId;
             paymentDetails.paymentDetails["paymentId"] = uuidv4();
             paymentDetails.paymentDetails["razorPayPaymentId"] = paymentDetails.paymentDetails.id;
@@ -209,7 +209,7 @@ module.exports.fetchCardDetailsforPayment = async (event, context) => {
 // Webhook Notification events  
 module.exports.webhookNotification = async (event, context) => {
     const ipaddresses = event.headers['X-Forwarded-For'] || event.headers['x-forwarded-for'] || '127.0.0.1';
-    const razorPaySignature = event.headers['X-Razorpay-Signature'] || "231a6ec16b480b23715a28af15d135e2e4053bbdb86041f715a42fcee31bf396"
+    const razorPaySignature = event.headers['X-Razorpay-Signature'];
     console.log("razorPaysignature", razorPaySignature);
     console.log("webhookNotification", JSON.parse(event.body));
     // verfiy if the webhook  coming from correct resource
