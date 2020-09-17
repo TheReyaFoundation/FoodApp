@@ -147,7 +147,8 @@ module.exports.getProviderOrderList = async (event, context) => {
     console.log("insdei get providerOrders");
 
     let { providerId } = event.pathParameters;
-    let { startDate , endDate , date } = event.queryStringParameters;
+    
+    let { startDate , endDate , date } = event.queryStringParameters || {};
     let providerOrderLists;
 
     console.log("providerId" ,  providerId  , startDate , endDate , date);
@@ -193,6 +194,11 @@ module.exports.getProviderOrderList = async (event, context) => {
     console.log("Total earning  the provider has done for all orders" , totalEarningOfProvider)
     console.log("Total product offerings the Provider has sold" , totalCountOfOfferSoldForfProvider );    
 
-    return createResponse(200, {"message": "Provider Orders List", "providerOrderLists": providerOrderLists});
+    return createResponse(200, {"message": "Provider Orders List", 
+            "providerOrderLists": providerOrderLists ,
+            "totalEarningOfProvider" : totalEarningOfProvider,
+            "totalCountOfProductOfferingSoldByfProvider" : totalCountOfOfferSoldForfProvider,
+            "totalProviderOrdersCount"  :  providerOrderLists.Count
+        });
 
 }
