@@ -30,7 +30,7 @@ module.exports.placeOrder = async (reqBody) => {
             providersProducts['productOfferingIds'] = products[key];
             providersProducts['orderId'] = order["orderId"];
             providersProducts['userId'] =  userId;
-            providersProducts['createdAt'] =  new Date().toISOString();
+            providersProducts['createdAt'] =  new Date().toISOString().substr(0,10);
             dynamoOperations.saveProviderOrders(providersProducts);
         });
         //return true ;
