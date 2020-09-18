@@ -32,6 +32,7 @@ provider:
      Resource:
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.USERS_TABLE}"
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.PRODUCT_OFFERING_TABLE}"
+      - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.PRODUCT_OFFERING_TEMPLATE_TABLE}"
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.OTP_TABLE}"
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.ORDER_TABLE}"
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.PROVIDER_ORDERS_TABLE}"
