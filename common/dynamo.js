@@ -79,6 +79,21 @@ const findUsersByType = userType => {
     return dynamodb.query(queryParams).promise();
 }
 
+const findUsersByTypeAndStatus = (userType,userStatus) => {
+    let queryParams = {
+        TableName : usersTable,
+        IndexName: 'userStatus-Index',
+        KeyConditionExpression: 'userStatus = :userStatus',
+        FilterExpression : 'begins_with(userType, :userType)',
+        ExpressionAttributeValues: {
+            ":userType": userType,
+            ":userStatus":userStatus
+        }
+    };
+    console.log("queryParams", queryParams)
+    return dynamodb.query(queryParams).promise();
+}
+
 const findUserByReferralCode = referralCode => {
     let params = {
         TableName: usersTable,
@@ -434,6 +449,7 @@ module.exports = {
     saveToken,
     getToken,
     findUsersByType,
+    findUsersByTypeAndStatus,
     findAllProductsOfferings,
     saveOrder,
     getProviderOrders,

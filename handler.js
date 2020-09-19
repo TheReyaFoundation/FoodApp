@@ -386,9 +386,38 @@ module.exports.getAllProviders = async (event, context) => {
   console.log("headers", headers["user-id"])
   //const { userId } = reqBody;
   let res = await dynamoOperations.findUsersByType("provider")
+  let res1 = await dynamoOperations.findUsersByType("provider_consumer")
+  let users = res.Items.concat(res1.Items)
   //console.log(res)
-  if (res && res.Count) {
-    return createResponse(200, { "providers": res.Items })
+  if (users) {
+    return createResponse(200, { "providers": users })
+  } else {
+    return createResponse(400, { "message": "No provider exists" })
+  }
+}
+
+module.exports.getUsersByTypeAndStatus = async (event, context) => {
+  let reqBody = JSON.parse(event.body);
+  let { userType, userStatus } = event.pathParameters;
+  //const { userId } = reqBody;
+  console.log("params", userStatus)
+  if(!userType){
+    return createResponse(400, { "message": "No userType" })
+  }
+  let res
+  if(userStatus==='All'){
+    let activeUsers = await dynamoOperations.findUsersByTypeAndStatus(userType, "Active")
+    let inactiveUsers = await dynamoOperations.findUsersByTypeAndStatus(userType, "InActive")
+    //console.log("activeUsers", activeUsers)
+    //console.log("inactiveUsers", inactiveUsers)
+    res = activeUsers.Items.concat(inactiveUsers.Items)
+  }else {
+    let users = await dynamoOperations.findUsersByTypeAndStatus(userType, userStatus)
+    res = users.Items
+  }
+  //console.log(res)
+  if (res) {
+    return createResponse(200, { "users": res })
   } else {
     return createResponse(400, { "message": "No provider exists" })
   }

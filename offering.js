@@ -36,7 +36,7 @@ module.exports.addOffering = async (event, context) => {
 
         let productOfferTemplateByName = await dynamoOperations.findProductOfferingTemplateByName(productName,userId);
         if (productOfferTemplateByName.Count > 0) {
-            return createResponse(400, { "message": "productOffering template Already Exists" , "productOfferingTemplate" : productOfferTemplateByName.Items[0] });
+            //return createResponse(400, { "message": "productOffering template Already Exists" , "productOfferingTemplate" : productOfferTemplateByName.Items[0] });
         }
         
         else{
@@ -53,9 +53,11 @@ module.exports.addOffering = async (event, context) => {
                 console.log("productOfferTemaplteName" , productOfferTemplateByName);
                 dynamoOperations.saveProductOfferingsTemplate(productOfferTemplateByName);
             }
-            await dynamoOperations.saveProductOfferings(productOffering);
-            return createResponse(200, { "message": "Product offering successfully added", productOffering:productOffering });
+            //await dynamoOperations.saveProductOfferings(productOffering);
+            //return createResponse(200, { "message": "Product offering successfully added", productOffering:productOffering });
         }
+        await dynamoOperations.saveProductOfferings(productOffering);
+        return createResponse(200, { "message": "Product offering successfully added", productOffering:productOffering });
     } else {
         return createResponse(400, { "message": "User Does not exists" });
     }

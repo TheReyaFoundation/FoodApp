@@ -115,6 +115,13 @@ functions:
         path: /getAllProviders
         method: get
         cors: true
+  getUsersByTypeAndStatus:
+    handler: handler.getUsersByTypeAndStatus
+    events:
+      - http:
+          path: /getUsersByTypeAndStatus/{userType}/{userStatus}
+          method: get
+          cors: true
   addOffering:
     handler: offering.addOffering
     events:
