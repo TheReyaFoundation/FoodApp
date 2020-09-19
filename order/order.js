@@ -202,3 +202,50 @@ module.exports.getProviderOrderList = async (event, context) => {
         });
 
 }
+
+
+
+
+module.exports.getAllOrdersAndEarning = async (event, context) => {
+    console.log("insdei get getAll orders ");
+
+    let { startDate , endDate , date } = event.queryStringParameters || {};
+    let allOrdersLists;
+
+    console.log("startDate" ,    startDate , endDate , date);
+    
+    if(!date && !startDate && !endDate ){
+        allOrdersLists = await dynamoOperations.getAllOrders();
+        console.log("providerOrderList1", allOrdersLists);     
+    }
+
+    
+
+    if(startDate && endDate) {  // if there is start date and end date filter based on that 
+        allOrdersLists = await dynamoOperations.getAllOrdersListBasedonDateRange(startDate , endDate);
+        console.log("allOrdersLists2", allOrdersLists);
+    }
+
+
+    if(date){
+        allOrdersLists = await dynamoOperations.getAllOrdersListonlyByDate(providerId , date);
+        console.log("allOrdersLists3", allOrdersLists); 
+    }
+    
+
+    let totalEarningOfProviderArray = [];
+    for (const allOrdersList of allOrdersLists.Items) {
+        //console.log("allOrdersList" , allOrdersList);
+        let price  = allOrdersList.amount;
+         totalEarningOfProviderArray.push(price); 
+    }
+
+    console.log("Total Orders Provider has got" , allOrdersLists.Count);
+    let totalEarningOfProvider = totalEarningOfProviderArray.reduce(function(a, b){return a + b;}, 0);
+    console.log("Total earning  the provider has done for all orders" , totalEarningOfProvider/100)
+    return createResponse(200, {"message": "Provider Orders List", 
+            "allOrdersLists": allOrdersLists ,
+            "totalEarningOfProvider" : totalEarningOfProvider/100,
+            "totalProviderOrdersCount"  :  allOrdersLists.Count
+        });
+}

@@ -36,6 +36,7 @@ module.exports.createOrder = async (event, context) => {
             console.log("request body is ", requestBody);
             let getOrderDetails = await placeOrder(requestBody);
             console.log("getOrderDetails are ", getOrderDetails);
+            getOrderDetails["createdAt"] = new Date().toISOString().substr(0,10);
             let orderResponse = await dynamoOperations.saveOrder(getOrderDetails);
             console.log("Placed Order orderId:", orderResponse);
             // POST succeeded...

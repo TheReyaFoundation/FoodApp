@@ -435,6 +435,43 @@ function deleteUserByPhoneNumber(userId){
     return dynamodb.delete(params).promise()
 }
 
+
+function getAllOrders(){
+    var params = {
+        TableName: OrderTable,
+    };
+
+    return dynamodb.scan(params).promise()
+}
+
+
+function getAllOrdersListBasedonDateRange(startDate , endDate){
+    var params = {
+        TableName: OrderTable,
+        FilterExpression : 'createdAt between :startDate and :endDate',
+        ExpressionAttributeValues: {
+            ':startDate' : startDate,
+            ':endDate'  : endDate
+        }
+    };
+
+    return dynamodb.scan(params).promise()
+}
+
+function getAllOrdersListonlyByDate(createdAt){
+    console.log("dsfsdfdf" , createdAt)
+    var params = {
+        TableName: OrderTable,
+        FilterExpression : 'createdAt = :createdAt', 
+        ExpressionAttributeValues: {
+            ':createdAt' : createdAt
+        }
+    };
+
+    return dynamodb.scan(params).promise()
+}
+
+
 module.exports = {
     saveUser,
     updateUser,
@@ -468,5 +505,8 @@ module.exports = {
     getProviderOrdersList,
     getProviderOrdersListonlyByDate,
     getProviderOrdersListBasedonDateRange,
-    deleteUserByPhoneNumber
+    deleteUserByPhoneNumber,
+    getAllOrders,
+    getAllOrdersListonlyByDate,
+    getAllOrdersListBasedonDateRange
 }
