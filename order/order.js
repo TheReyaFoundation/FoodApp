@@ -53,6 +53,7 @@ module.exports.updateOrder = async (event, context) => {
         let orderItem = await dynamoOperations.findOrderById(orderId);
         console.log("orderItem", orderItem)
         if (userId === orderItem.Items[0].userId && orderItem.Count > 0) {
+            console.log("inside ");
             let queryExp = "set "
             Object.keys(reqBody).map((key, index, array) => {
                 if(key!="orderId") {
@@ -62,7 +63,7 @@ module.exports.updateOrder = async (event, context) => {
             queryExp = queryExp.slice(0, queryExp.lastIndexOf(","))
             let params = {
                 Key: {
-                    "orderId": orderId,userOrderId
+                    "orderId": orderId
                 },
                 UpdateExpression: queryExp,
                 ExpressionAttributeValues: {},
@@ -72,6 +73,7 @@ module.exports.updateOrder = async (event, context) => {
                     params.ExpressionAttributeValues[":" + key] = reqBody[key]//params.Item[key] = req.body[key]
                 }
             })
+            console.log("params are " , params);
             let orderResponse = await dynamoOperations.updateOrder(params);
             console.log("Update Order orderId:", orderResponse);
 
