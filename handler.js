@@ -65,7 +65,7 @@ module.exports.createProvider = async (event, context) => {
 
   user["referralCode"] = uniqueCode
   user["userStatus"] = "InActive"
-  user["userType"] = 'provider'
+  user["userType"] = 'provider_consume'
   user["userId"] = uuidv4();
   user["createdAt"] = new Date().toISOString();
   console.log("user is ", user);
