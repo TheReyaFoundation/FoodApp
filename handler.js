@@ -50,7 +50,7 @@ module.exports.createProvider = async (event, context) => {
   console.log("userItm is ", userItem);
 
 
-  if (userItem.Count > 0 && userItem.Items[0].userType === 'provider') {
+  if (userItem.Count > 0 && userItem.Items[0].userType === 'provider_consumer') {
     return createResponse(200, { "message": "User Already Registered" });
   }else if(userItem.Count > 0 && userItem.Items[0].userType === 'consumer'){
     return this.registerAsProvider(reqBody, uniqueCode)
@@ -65,7 +65,7 @@ module.exports.createProvider = async (event, context) => {
 
   user["referralCode"] = uniqueCode
   user["userStatus"] = "InActive"
-  user["userType"] = 'provider_consume'
+  user["userType"] = 'provider_consumer'
   user["userId"] = uuidv4();
   user["createdAt"] = new Date().toISOString();
   console.log("user is ", user);
