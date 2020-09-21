@@ -14,7 +14,7 @@ module.exports.registerUser = async (event,context) => {
   }
   if(userType==='admin'){
     return await this.createAdmin(event,context)
-  }else if(userType==='provider'){
+  }else if(userType==='provider_consumer'){
     return await this.createProvider(event, context)
   }else if(userType==='consumer'){
     return await this.createConsumer(event,context)
