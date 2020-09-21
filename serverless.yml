@@ -248,13 +248,13 @@ functions:
         path: deleteuser/{phoneNumber}
         method: delete
         cors: true      
-  getAllOrders:
-    handler: order/order.getAllOrdersAndEarning
-    events:
-    - http:
-        path: order/allorders
-        method: get
-        cors: true      
+  # getAllOrders:
+  #   handler: order/order.getAllOrdersAndEarning
+  #   events:
+  #   - http:
+  #       path: order/allorders
+  #       method: get
+  #       cors: true      
 
 resources:
   Resources:

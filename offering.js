@@ -66,7 +66,6 @@ module.exports.addOffering = async (event, context) => {
 
 
 module.exports.updateOffering = async (event, context) => {
-    console.log("sdfdskjfhksdhfkshfkjfhksdhfkfhksd");
     let reqBody = JSON.parse(event.body);
     let { phoneNumber, userId , productName,price } = reqBody;
     let { productOfferingId } = event.pathParameters

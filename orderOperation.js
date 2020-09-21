@@ -8,6 +8,7 @@ const dynamoOperations = require('./common/dynamo');
 const { v4: uuidv4 } = require('uuid');
 
 
+
 //request Body will be 
 // {"amount": 800, "currency": "INR","receipt": "Receipt no. 8","payment_capture": 1}
 
@@ -21,8 +22,8 @@ module.exports.createOrder = async (event, context) => {
         body: { amount: requestBody.amount, currency: requestBody.currency, payment_capture: 1 },
         json: true, // Automatically stringifies the body to JSON
         auth: {
-            user: 'rzp_test_bFTRMhLkag8wLo',
-            pass: 'CbzLawMtGpzlS96xoJ9cAtTs',
+            user: process.env.RAZORPAY_KEY_ID,
+            pass: process.env.RAZORPAY_SECRET_KEY
         }
     };
 
@@ -61,8 +62,8 @@ module.exports.fetchOrder = async (event, context) => {
         //body: JSON.parse(event.body),
         json: true, // Automatically stringifies the body to JSON
         auth: {
-            user: 'rzp_test_bFTRMhLkag8wLo',
-            pass: 'CbzLawMtGpzlS96xoJ9cAtTs',
+            user: process.env.RAZORPAY_KEY_ID,
+            pass: process.env.RAZORPAY_SECRET_KEY
         }
     };
 
@@ -92,8 +93,8 @@ module.exports.fetchPaymentsforOrder = async (event, context) => {
         //body: JSON.parse(event.body),
         json: true, // Automatically stringifies the body to JSON
         auth: {
-            user: 'rzp_test_bFTRMhLkag8wLo',
-            pass: 'CbzLawMtGpzlS96xoJ9cAtTs',
+            user: process.env.RAZORPAY_KEY_ID,
+            pass: process.env.RAZORPAY_SECRET_KEY
         }
     };
 
@@ -158,8 +159,8 @@ function fetchPaymentById(paymentId) {
         //body: JSON.parse(event.body),
         json: true, // Automatically stringifies the body to JSON
         auth: {
-            user: 'rzp_test_bFTRMhLkag8wLo',
-            pass: 'CbzLawMtGpzlS96xoJ9cAtTs',
+            user: process.env.RAZORPAY_KEY_ID,
+            pass: process.env.RAZORPAY_SECRET_KEY,
         }
     };
 
@@ -187,8 +188,8 @@ module.exports.fetchCardDetailsforPayment = async (event, context) => {
         //body: JSON.parse(event.body),
         json: true, // Automatically stringifies the body to JSON
         auth: {
-            user: 'rzp_test_bFTRMhLkag8wLo',
-            pass: 'CbzLawMtGpzlS96xoJ9cAtTs',
+            user: process.env.RAZORPAY_KEY_ID,
+            pass: process.env.RAZORPAY_SECRET_KEY,
         }
     };
 
@@ -214,7 +215,7 @@ module.exports.webhookNotification = async (event, context) => {
     console.log("razorPaysignature", razorPaySignature);
     console.log("webhookNotification", JSON.parse(event.body));
     // verfiy if the webhook  coming from correct resource
-    let webHookSecretKey = "secret-123";
+    let webHookSecretKey = process.env.WEBHOOK_SECRET;
     let body = event.body // raw webhook request body
     console.log("body is ", body);
 
@@ -270,8 +271,8 @@ module.exports.capturePayment = async (event, context) => {
         body: JSON.parse(event.body),
         json: true, // Automatically stringifies the body to JSON
         auth: {
-            user: 'rzp_test_bFTRMhLkag8wLo',
-            pass: 'CbzLawMtGpzlS96xoJ9cAtTs',
+            user: process.env.RAZORPAY_KEY_ID,
+            pass: process.env.RAZORPAY_SECRET_KEY,
         }
     };
 
