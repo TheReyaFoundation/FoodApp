@@ -1,5 +1,5 @@
 
-
+require('dotenv').config()
 var rp = require('request-promise');
 var sha256 = require('js-sha256');
 const { createResponse } = require('./common/helper');
@@ -14,6 +14,8 @@ const { v4: uuidv4 } = require('uuid');
 
 // This is used to create an OrderId
 module.exports.createOrder = async (event, context) => {
+    console.log("inside create order");
+    console.log("process.env" , process.env);
     console.log("createOrder", JSON.parse(event.body));
     let requestBody = JSON.parse(event.body)
     var options = {
@@ -26,6 +28,8 @@ module.exports.createOrder = async (event, context) => {
             pass: process.env.RAZORPAY_SECRET_KEY
         }
     };
+
+    console.log("options are " , options)
 
     response = rp(options)
         .then(async function (parsedBody) {
