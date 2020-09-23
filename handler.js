@@ -496,14 +496,16 @@ module.exports.checkIfWithInRange = async (event, context) => {
   getAllProviders = await getAllProviders.concat(getAllProviderConsumers.Items)
   var productAddressesWhichExistsInRange = [];
   for (const allProvider of getAllProviders) {
-    console.log("all provier is ", allProvider.addresses);
+    //console.log("all provier is " , allProvider.userId);
+    
     // check Provider Pickup Address exists or not
     if (allProvider.addresses) {
+      console.log("id"  , allProvider.userId)
       for (providerAddress of allProvider.addresses) {
         productLatLng = providerAddress.pickupLocation;
         console.log("product lat long user lat long ", productLatLng, userLatLng, km);
         let productOfferingItemInRange = await arePointsInRange(productLatLng, userLatLng, km);
-        console.log(productOfferingItemInRange);
+        console.log("Is in range " ,productOfferingItemInRange);
         // Check if the Product Offering in the customer range 
         if (productOfferingItemInRange) {
           console.log("addressId", providerAddress.address_id);
@@ -518,8 +520,13 @@ module.exports.checkIfWithInRange = async (event, context) => {
     let productsOfferingByAddressId = await dynamoOperations.findAllProductsOfferings(productAddressWhichExistsInRange);
     console.log("allProducts ", productsOfferingByAddressId.Items);
     for (allProduct of productsOfferingByAddressId.Items) {
+      userId  =  allProduct.userId;
+      let userItem = await dynamoOperations.findUserById(userId);
+      console.log("userItem", userItem);
+      if (userItem.Count > 0) { 
       allProductList.push(allProduct);
-    }
+      }
+    } 
   }
   return createResponse(200, allProductList);
 }
