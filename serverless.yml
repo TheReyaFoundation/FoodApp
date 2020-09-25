@@ -225,7 +225,7 @@ functions:
     events:
       - http:
           path: /order/userOrderId/{userOrderId}
-          method: get
+          method: post
           cors: true
   getObjectPresignedUrl:
     handler: s3PresignedUrls.getObjectUrl
