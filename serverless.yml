@@ -517,6 +517,8 @@ resources:
             AttributeType: "S"
           - AttributeName: "orderId"
             AttributeType: "S"
+          - AttributeName: "userOrderId"
+            AttributeType: "S"  
         KeySchema:
           - AttributeName: "orderId"
             KeyType: "HASH"
@@ -536,7 +538,19 @@ resources:
               ProjectionType: "ALL" 
             ProvisionedThroughput: 
               ReadCapacityUnits: 1
-              WriteCapacityUnits: 1  
+              WriteCapacityUnits: 1
+              
+          - 
+            IndexName: "userOrderId-index"
+            KeySchema: 
+              - 
+                AttributeName: "userOrderId"
+                KeyType: "HASH"
+            Projection:
+              ProjectionType: "ALL" 
+            ProvisionedThroughput: 
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1    
         TableName:  ${self:custom.settings.PROVIDER_ORDERS_TABLE}
 
     PaymentTable:
