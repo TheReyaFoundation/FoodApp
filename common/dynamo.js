@@ -289,14 +289,14 @@ function getUserOrders(userId){
     return dynamodb.query(params).promise()
 }
 
-function getUserOrderByUserOrderId(userOrderId){
+function getUserOrderByUserOrderId(userOrderId , providerId){
     var params = {
-        TableName: OrderTable,
+        TableName: providerOrdersTable,
         IndexName: 'userOrderId-index',
         KeyConditionExpression: 'userOrderId = :userOrderId',
-        FilterExpression : 'orderStatus <> :orderStatus',
+        FilterExpression : 'providerId = :providerId',
         ExpressionAttributeValues: {
-            ':orderStatus': 'canceled',
+            ':providerId'  : providerId,
             ':userOrderId' : userOrderId
         }
     };

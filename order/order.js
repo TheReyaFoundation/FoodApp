@@ -30,6 +30,9 @@ module.exports.placeOrder = async (reqBody) => {
             providersProducts['productOfferingIds'] = products[key];
             providersProducts['orderId'] = order["orderId"];
             providersProducts['userId'] =  userId;
+            providersProducts['userOrderId'] = order['userOrderId'];
+            providersProducts['razorPayOrderID'] = razorpayOrderId;
+            providersProducts['orderStatus'] = "created";
             providersProducts['createdAt'] =  new Date().toISOString().substr(0,10);
             dynamoOperations.saveProviderOrders(providersProducts);
         });
@@ -127,14 +130,14 @@ module.exports.getOrderById = async (event, context) => {
 }
 
 module.exports.getUserOrderByUserOrderId = async (event, context) => {
-    //let reqBody = JSON.parse(event.body);
+    let reqBody = JSON.parse(event.body);
     let { userOrderId } = event.pathParameters;
-    //const {productOfferingIds, userId, productOfferingUserIds } = reqBody
-    if (!userOrderId) {
-        return createResponse(400, { "message": "userId or productOfferingIds  Missing" });
+    const { providerId } = reqBody
+    if (!userOrderId && !providerId) {
+        return createResponse(400, { "message": "userId or providerId  Missing" });
     }
     try {
-        let orderResponse = await dynamoOperations.getUserOrderByUserOrderId(userOrderId);
+        let orderResponse = await dynamoOperations.getUserOrderByUserOrderId(userOrderId , providerId);
         console.log("get chef orders:", orderResponse);
 
         return createResponse(200, {"message": "get order successful", orders: orderResponse.Items});
