@@ -546,6 +546,9 @@ resources:
               - 
                 AttributeName: "userOrderId"
                 KeyType: "HASH"
+              - 
+                AttributeName: "providerId"
+                KeyType: "RANGE"  
             Projection:
               ProjectionType: "ALL" 
             ProvisionedThroughput: 
