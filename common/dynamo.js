@@ -238,12 +238,18 @@ function saveOrder(order){
     return dynamodb.put(params).promise()
 }
 
-function updateOrder(order){
+function updateOrder(userOrderId , providerId , orderStatus){
     const params = {
-        TableName: OrderTable,
-        Key: order.Key,
-        UpdateExpression:order.UpdateExpression,
-        ExpressionAttributeValues:order.ExpressionAttributeValues,
+        TableName: providerOrdersTable,
+        IndexName: 'userOrderId-index',
+        Key: {
+            "userOrderId" : "yFhqfXdjpVEahF_redro",
+            "providerId" : "acb8ec19-1964-43f7-a597-602ea7571202"
+        },
+        UpdateExpression:'set orderStatus = :orderStatus',
+        ExpressionAttributeValues:{
+            ':orderStatus': orderStatus
+        },
         ReturnValues:"ALL_NEW"
     };
 
@@ -293,14 +299,12 @@ function getUserOrderByUserOrderId(userOrderId , providerId){
     var params = {
         TableName: providerOrdersTable,
         IndexName: 'userOrderId-index',
-        KeyConditionExpression: 'userOrderId = :userOrderId',
-        FilterExpression : 'providerId = :providerId',
+        KeyConditionExpression: 'userOrderId = :userOrderId and providerId = :providerId ',
         ExpressionAttributeValues: {
             ':providerId'  : providerId,
             ':userOrderId' : userOrderId
         }
     };
-
     return dynamodb.query(params).promise()
 }
 
@@ -472,6 +476,10 @@ function getAllOrdersListonlyByDate(createdAt){
 }
 
 
+
+
+
+
 module.exports = {
     saveUser,
     updateUser,
@@ -508,5 +516,5 @@ module.exports = {
     deleteUserByPhoneNumber,
     getAllOrders,
     getAllOrdersListonlyByDate,
-    getAllOrdersListBasedonDateRange
+    getAllOrdersListBasedonDateRange,
 }
