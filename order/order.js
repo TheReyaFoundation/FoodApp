@@ -46,7 +46,7 @@ module.exports.placeOrder = async (reqBody) => {
 module.exports.updateOrder = async (event, context) => {
     let reqBody = JSON.parse(event.body);
     const { providerId , userOrderId , orderStatus } = reqBody;
-    if (!userOrderId  && !providerId && orderStatus) {
+    if (!userOrderId  && !providerId && !orderStatus) {
         return createResponse(400, { "message": "OrderId  or providerId   or orderStatus  is Missing" });
     }
     try {
@@ -55,7 +55,7 @@ module.exports.updateOrder = async (event, context) => {
         console.log("orderItem", orderItem)
         if (orderItem.Count > 0) {
             console.log("insideeee ");
-            let orderResponse = await dynamoOperations.updateOrder(userOrderId , providerId , "picked");
+            let orderResponse = await dynamoOperations.updateOrder(orderItem.Items[0].orderId , providerId , orderStatus);
             console.log("Update Order orderId:", orderResponse);
 
             return createResponse(200, {"message": "order updated successfully", order: orderResponse.Attributes});

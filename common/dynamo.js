@@ -241,14 +241,13 @@ function saveOrder(order){
 function updateOrder(userOrderId , providerId , orderStatus){
     const params = {
         TableName: providerOrdersTable,
-        IndexName: 'userOrderId-index',
         Key: {
-            "userOrderId" : "yFhqfXdjpVEahF_redro",
-            "providerId" : "acb8ec19-1964-43f7-a597-602ea7571202"
+            "orderId" : userOrderId,
+            "providerId" : providerId
         },
         UpdateExpression:'set orderStatus = :orderStatus',
         ExpressionAttributeValues:{
-            ':orderStatus': orderStatus
+            ':orderStatus': orderStatus,
         },
         ReturnValues:"ALL_NEW"
     };
