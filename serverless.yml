@@ -17,7 +17,7 @@ provider:
   name: aws
   runtime: nodejs12.x
   versionFunctions: false
-  region:  ap-south-1
+  region:  us-east-1
   environment: ${self:custom.settings}
   iamRoleStatements:
    - Effect: "Allow"
@@ -59,6 +59,7 @@ functions:
           path: /registerUser
           method: post
           cors: true
+          private: true
   getUserByPhoneNumer:
     handler: handler.getUserByPhoneNumber
     events:
@@ -66,6 +67,7 @@ functions:
         path: /users/{phoneNumber}
         method: get
         cors: true
+        private: true
   updateUser:
     handler: handler.updateUser
     events:
@@ -73,6 +75,7 @@ functions:
         path: /user/{userId}
         method: put
         cors: true
+        private: true
   updateUserType:
     handler: handler.updateUserType
     events:
@@ -80,6 +83,7 @@ functions:
         path: /userType/{userId}
         method: put
         cors: true
+        private: true
   joinProvider:
     handler: handler.joinProvider
     events:
@@ -87,6 +91,7 @@ functions:
           path: /joinProvider/{userId}
           method: put
           cors: true
+          private: true
   checkIfWithInRange:
     handler: handler.checkIfWithInRange
     events:
@@ -94,6 +99,7 @@ functions:
           path: /checkIfWithInRange
           method: post
           cors: true
+          private: true
   sendOTP:
     handler: otp/otpOperation.sendOTP
     events:
@@ -101,6 +107,7 @@ functions:
         path: /send_otp
         method: post
         cors: true
+        private: true
   loginUser:
     handler: handler.loginUser
     events:
@@ -108,6 +115,7 @@ functions:
         path: /login
         method: post
         cors: true
+        private: true
   getAllProviders:
     handler: handler.getAllProviders
     events:
@@ -115,6 +123,7 @@ functions:
         path: /getAllProviders
         method: get
         cors: true
+        private: true
   getUsersByTypeAndStatus:
     handler: handler.getUsersByTypeAndStatus
     events:
@@ -122,6 +131,7 @@ functions:
           path: /getUsersByTypeAndStatus/{userType}/{userStatus}
           method: get
           cors: true
+          private: true
   addOffering:
     handler: offering.addOffering
     events:
@@ -129,6 +139,7 @@ functions:
         path: /addOffering
         method: post
         cors: true
+        private: true
   updateOffering:
     handler: offering.updateOffering
     events:
@@ -136,6 +147,7 @@ functions:
         path: /updateOffering/{productOfferingId}
         method: post
         cors: true
+        private: true
   getOffering:
     handler: offering.getOffering
     events:
@@ -143,6 +155,7 @@ functions:
           path: /getOffering/{productOfferingId}
           method: get
           cors: true
+          private: true
   getOfferingByUserId:
     handler: offering.getOfferingByUserId
     events:
@@ -150,6 +163,7 @@ functions:
         path: /getUserOfferings/{userId}
         method: get
         cors: true
+        private: true
   getOfferingTemplatesForProvider:
     handler: offering.getTemplatesByProvider
     events:
@@ -157,6 +171,7 @@ functions:
           path: /offering/getProviderOfferingTemplates/{providerId}
           method: get
           cors: true
+          private: true
   createOrder:
     handler: orderOperation.createOrder
     events:
@@ -164,6 +179,7 @@ functions:
         path: /order/
         method: post
         cors: true
+        private: true
   payment:
     handler: orderOperation.checkPayment
     events:
@@ -171,6 +187,7 @@ functions:
         path: /capturePayment/
         method: post
         cors: true
+        private: true
   fetchPaymentforOrder:
     handler: orderOperation.fetchPaymentsforOrder
     events:
@@ -178,6 +195,7 @@ functions:
         path: /payments/{orderId}
         method: get
         cors: true
+        private: true
   fetchPaymentbyPaymentId:
     handler: orderOperation.fetchPaymentById
     events:
@@ -185,6 +203,7 @@ functions:
         path: /payment/{paymentId}
         method: get
         cors: true
+        private: true
   webhookNotification:
     handler: orderOperation.webhookNotification
     events:
@@ -192,6 +211,7 @@ functions:
         path: /webhook/
         method: post
         cors: true
+        private: true
   capturePayment:
     handler: orderOperation.capturePayment
     events:
@@ -199,6 +219,7 @@ functions:
         path: /capturePayment/{paymentId}
         method: post  
         cors: true
+        private: true
   updateOrder:
     handler: order/order.updateOrder
     events:
@@ -206,6 +227,7 @@ functions:
           path: /order/updateOrder/{orderId}
           method: put
           cors: true
+          private: true
   getProviderOrders:
     handler: order/order.getOrderByUsertype
     events:
@@ -213,6 +235,7 @@ functions:
           path: /order/getOrderByUsertype/{userType}
           method: put
           cors: true
+          private: true
   getOrderById:
     handler: order/order.getOrderById
     events:
@@ -220,6 +243,7 @@ functions:
           path: /order/{orderId}
           method: get
           cors: true
+          private: true
   getByUserOrderId:
     handler: order/order.getUserOrderByUserOrderId
     events:
@@ -227,6 +251,7 @@ functions:
           path: /order/userOrderId/{userOrderId}
           method: post
           cors: true
+          private: true
   getObjectPresignedUrl:
     handler: s3PresignedUrls.getObjectUrl
     events:
@@ -234,6 +259,7 @@ functions:
           path: /s3/getPresignedUrl/
           method: post
           cors: true
+          private: true
   ProviderOrdersList:
     handler: order/order.getProviderOrderList
     events:
@@ -241,20 +267,23 @@ functions:
         path: order/providerorderlist/{providerId}
         method: get
         cors: true
+        private: true
   DeleteUserByPhoneNumber:
     handler: handler.deleteUserByPhoneNumber
     events:
     - http:
         path: deleteuser/{phoneNumber}
         method: delete
-        cors: true      
+        cors: true     
+        private: true 
   # getAllOrders:
   #   handler: order/order.getAllOrdersAndEarning
   #   events:
   #   - http:
   #       path: order/allorders
   #       method: get
-  #       cors: true      
+  #       cors: true 
+  #       private: true       
 
 resources:
   Resources:
