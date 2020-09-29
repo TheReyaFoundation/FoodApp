@@ -211,7 +211,6 @@ functions:
         path: /webhook/
         method: post
         cors: true
-        private: true
   capturePayment:
     handler: orderOperation.capturePayment
     events:

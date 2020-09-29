@@ -266,6 +266,40 @@ const findOrderById = orderId => {
     return dynamodb.query(params).promise();
 }
 
+
+const findOrderByRazorPayOrderId = razorpayOrderId => {
+    var params = {
+        TableName: OrderTable,
+        IndexName: 'razorpayOrderId-index',
+        KeyConditionExpression: 'razorpayOrderId = :razorpayOrderId',
+        ExpressionAttributeValues: {
+            ':razorpayOrderId': razorpayOrderId
+        }
+    };
+    return dynamodb.query(params).promise();
+}
+
+function updateOrderStatusInOrdersTable(orderId , orderStatus){
+    const params = {
+        TableName: OrderTable,
+        Key: {
+            "orderId" : orderId
+        },
+        UpdateExpression:'set  #status = :status , orderStatus = :orderStatus',
+        ExpressionAttributeValues:{
+            ':orderStatus': orderStatus,
+            ':status'  : orderStatus
+        },
+        ExpressionAttributeNames: {
+            '#status': 'status'
+        },
+          
+        ReturnValues:"ALL_NEW"
+    };
+
+    return dynamodb.update(params).promise()
+}
+
 function getProviderOrders(chefId){
     var params = {
         TableName: OrderTable,
@@ -354,6 +388,27 @@ const changePaymentStatusToCapture = (paymentId) => {
    
      return paymentStatusChangeRecord;
    }
+
+
+   const changePaymentStatusToFail = (paymentId) => {
+    let paymentStatusChangeRecord = {
+       TableName: paymentTable,
+       Key: {
+        paymentId
+        },
+       UpdateExpression: 'set #status = :status , captured = :captured',
+       ExpressionAttributeValues: {
+         ':status': 'failed',
+         ':captured' : 'false'
+       },
+       ExpressionAttributeNames: {
+        '#status': 'status'
+      },
+       ReturnValues: 'UPDATED_NEW'
+     };
+   
+     return paymentStatusChangeRecord;
+   }   
 
 
 
@@ -516,4 +571,7 @@ module.exports = {
     getAllOrders,
     getAllOrdersListonlyByDate,
     getAllOrdersListBasedonDateRange,
+    changePaymentStatusToFail,
+    findOrderByRazorPayOrderId,
+    updateOrderStatusInOrdersTable
 }

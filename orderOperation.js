@@ -127,9 +127,9 @@ module.exports.checkPayment = async (event, context) => {
 
         console.log("details are", razorpay_order_id, razorpay_payment_id, razorpay_signature);
 
-        let secret = "CbzLawMtGpzlS96xoJ9cAtTs"
+        let secret = "VZ2v50wlMCr3deDBdWPnPycp";
         let generated_signature = sha256.hmac(secret, razorpay_order_id + "|" + razorpay_payment_id);
-        console.log("signature is ", generated_signature);
+        console.log("signature is", generated_signature);
         if (generated_signature == razorpay_signature) {
             //payment is successful
             //change the status from authorized to capture
@@ -214,6 +214,8 @@ module.exports.fetchCardDetailsforPayment = async (event, context) => {
 
 // Webhook Notification events  
 module.exports.webhookNotification = async (event, context) => {
+    let paymentId;
+    let razorpayOrderId;
     const ipaddresses = event.headers['X-Forwarded-For'] || event.headers['x-forwarded-for'] || '127.0.0.1';
     const razorPaySignature = event.headers['X-Razorpay-Signature'];
     console.log("razorPaysignature", razorPaySignature);
@@ -229,33 +231,65 @@ module.exports.webhookNotification = async (event, context) => {
     let expected_signature = sha256.hmac(webHookSecretKey, body);
     console.log("expected signature is ", expected_signature);
     if (expected_signature !== received_signature) {
-        return createResponse(400, { message: "Not validate webhook" });
+        return createResponse(400, { message: "Not validate webhook"});
     } else {
         let webhookBody = JSON.parse(event.body);
         console.log("body is ", webhookBody, webhookBody.event);
         let { id, amount, currency, method, email, contact, order_id, captured } = webhookBody.payload.payment.entity;
         console.log("amount", id, amount, currency, method, email, contact, order_id, captured);
         console.log("order_id", order_id);
+        let paymentDetails = await dynamoOperations.fetchPaymentByRazorPayPaymentId(id);
         if (webhookBody.event === "payment.captured") {
+            let orderStatus = "captured";
             //check the status of the payment in db 
-            console.log("insde captured");
-            let paymentDetails = await dynamoOperations.fetchPaymentByRazorPayPaymentId(id);
-            console.log("paymentDetails are ", paymentDetails);
+            console.log("inside captured");
+            console.log("paymentDetails are ", paymentDetails.Items[0]);
+            razorpayOrderId =  paymentDetails.Items[0].order_id;
             if (paymentDetails.Count > 0) {
                 paymentDetails = paymentDetails.Items[0];
-                let paymentId = paymentDetails.paymentId;
+                paymentId = paymentDetails.paymentId;
                 if (paymentDetails.status !== "captured") {
                     // update the payment details in db
                     //set the  status to captured  ,  captured to true  
                     let record = dynamoOperations.changePaymentStatusToCapture(paymentId);
                     console.log("record id ", record);
                     await dynamoOperations.updateRecord(record);
+                    //get orderStatus and update order status in orders table
+                    let orderDetails = await dynamoOperations.findOrderByRazorPayOrderId(razorpayOrderId);
+                    console.log("orderDetails are " , orderDetails.Items[0]);
+                    let orderId = orderDetails.Items[0].orderId;
+                    console.log("orderId" , orderId);
+                    await dynamoOperations.updateOrderStatusInOrdersTable(orderId , orderStatus);
+
+                    // update orderStatus in Table 
                 }else{
-                    // do nothing
+                    console.log("update ordertatus");
+                    let orderDetails = await dynamoOperations.findOrderByRazorPayOrderId(razorpayOrderId);
+                    let orderId = orderDetails.Items[0].orderId;
+                   await dynamoOperations.updateOrderStatusInOrdersTable(orderId ,orderStatus);
+                      
                 }
             }
-        } else { // Payment Failed event 
-            console.log("insde failed");
+        } else { 
+            // Payment Failed event 
+             // update the order status as failed in db
+            let orderStatus = "failed";
+            console.log("insde failed" , paymentId , razorpayOrderId , id);
+            let paymentDetails = await dynamoOperations.fetchPaymentByRazorPayPaymentId(id);
+            paymentDetails = paymentDetails.Items[0];
+
+            paymentId = paymentDetails.paymentId;
+            razorpayOrderId =  paymentDetails.order_id;
+            console.log("payment detail " , paymentDetails);
+            let record = dynamoOperations.changePaymentStatusToFail(paymentId);
+            console.log("record is " , record);
+            await dynamoOperations.updateRecord(record);
+           
+            // update orderStatus to failed in Orders Table
+            let orderDetails = await dynamoOperations.findOrderByRazorPayOrderId(razorpayOrderId);
+            let orderId = orderDetails.Items[0].orderId;
+            await dynamoOperations.updateOrderStatusInOrdersTable(orderId ,orderStatus);
+
         }
 
         return createResponse(200, { message: "webhook coming from valid source" });
