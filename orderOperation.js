@@ -38,6 +38,7 @@ module.exports.createOrder = async (event, context) => {
             requestBody["razorpayOrderId"] = parsedBody.id
             requestBody["status"] = parsedBody.status;
             requestBody["currency"] = parsedBody.currency;
+            requestBody["amount"] = parsedBody.amount/100; // The amount comes in paise 1 rs = 100 paise
             console.log("request body is ", requestBody);
             let getOrderDetails = await placeOrder(requestBody);
             console.log("getOrderDetails are ", getOrderDetails);
@@ -140,6 +141,7 @@ module.exports.checkPayment = async (event, context) => {
             paymentDetails.paymentDetails["userId"] = userId;
             paymentDetails.paymentDetails["paymentId"] = uuidv4();
             paymentDetails.paymentDetails["razorPayPaymentId"] = paymentDetails.paymentDetails.id;
+            paymentDetails.paymentDetails["amount"] = paymentDetails.paymentDetails.amount/100; 
             delete paymentDetails['message'];
             console.log("paymentDetais ", paymentDetails.paymentDetails);
             let updatedRecord = await dynamoOperations.savePaymentDetails(paymentDetails.paymentDetails);
@@ -277,7 +279,7 @@ module.exports.webhookNotification = async (event, context) => {
             console.log("insde failed" , paymentId , razorpayOrderId , id);
             let paymentDetails = await dynamoOperations.fetchPaymentByRazorPayPaymentId(id);
             paymentDetails = paymentDetails.Items[0];
-
+            console.log("paymenDetails" , paymentDetails);
             paymentId = paymentDetails.paymentId;
             razorpayOrderId =  paymentDetails.order_id;
             console.log("payment detail " , paymentDetails);
