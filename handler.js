@@ -327,16 +327,29 @@ module.exports.createConsumer = async (event, context) => {
     user[key] = reqBody[key];
   });
 
+  user["joinedProviderIds"] = [];
+  user["joinedConsumerIds"] = [];
+  let userId = uuidv4();
   if(referredByUser){
-    user["referredById"] = referredByUser.userId
-    user["joinedProviderIds"] = [referredByUser.userId]
+    user["referredById"] = referredByUser.Items[0].userId
+    user["joinedProviderIds"] = [referredByUser.Items[0].userId]
+    let queryExpPro = "set joinedConsumerIds=:joinedConsumerIds"
+    let paramsPro = {
+      Key:{
+        "userId": referredByUser.Items[0].userId,
+      },
+      UpdateExpression: queryExpPro,
+      ExpressionAttributeValues:{},
+    };
+    let joinedConsumerIds = referredByUser.Items[0].joinedConsumerIds?referredByUser.Items[0].joinedConsumerIds:[]
+    joinedConsumerIds.includes(userId)?joinedConsumerIds:joinedConsumerIds.push(userId)
+    paramsPro.ExpressionAttributeValues[":joinedConsumerIds"] = joinedConsumerIds
+    let updatedRecordPro = await dynamoOperations.updateUser(paramsPro);
   }
   user["userType"] = 'consumer'
   user["userStatus"] = "Active"
-  user["userId"] = uuidv4();
+  user["userId"] = userId
   user["createdAt"] = new Date().toISOString();
-  user["joinedProviderIds"] = [];
-  user["joinedConsumerIds"] = [];
 
 
 
