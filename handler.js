@@ -68,6 +68,8 @@ module.exports.createProvider = async (event, context) => {
   user["userType"] = 'provider_consumer'
   user["userId"] = uuidv4();
   user["createdAt"] = new Date().toISOString();
+  user["joinedProviderIds"] = [];
+  user["joinedConsumerIds"] = [];
   console.log("user is ", user);
 
 
@@ -242,8 +244,12 @@ module.exports.joinProvider = async (event, context) => {
   const {providerId, consumerId, phoneNumber} = reqBody
   console.log("event is ", userId);
   let userItem = await dynamoOperations.findUserById(userId);
-  if(userItem.Count>0){
+  let providerItem = await dynamoOperations.findUserById(providerId);
+  //console.log("userItem", userItem)
+  //console.log("providerItem", providerItem)
+  if(userItem.Count>0 && providerItem.Count>0){
     let queryExp = "set joinedProviderIds=:joinedProviderIds"
+    let queryExpPro = "set joinedConsumerIds=:joinedConsumerIds"
     let params = {
       Key:{
         "userId": userId,
@@ -251,10 +257,22 @@ module.exports.joinProvider = async (event, context) => {
       UpdateExpression: queryExp,
       ExpressionAttributeValues:{},
     };
-    let joinedProviderIds = userItem[0].joinedProviderIds
-    params.ExpressionAttributeValues[":joinedProviderIds"] = joinedProviderIds?joinedProviderIds.push(providerId):[providerId]
+    let paramsPro = {
+      Key:{
+        "userId": providerId,
+      },
+      UpdateExpression: queryExpPro,
+      ExpressionAttributeValues:{},
+    };
+    let joinedProviderIds = userItem.Items[0].joinedProviderIds?userItem.Items[0].joinedProviderIds:[]
+    let joinedConsumerIds = providerItem.Items[0].joinedConsumerIds?providerItem.Items[0].joinedConsumerIds:[]
+    joinedProviderIds.includes(providerId)?joinedProviderIds:joinedProviderIds.push(providerId)
+    joinedConsumerIds.includes(userId)?joinedConsumerIds:joinedConsumerIds.push(userId)
+    params.ExpressionAttributeValues[":joinedProviderIds"] = joinedProviderIds
+    paramsPro.ExpressionAttributeValues[":joinedConsumerIds"] = joinedConsumerIds
     let updatedRecord = await dynamoOperations.updateUser(params);
-    console.log("Updated user:", updatedRecord);
+    let updatedRecordPro = await dynamoOperations.updateUser(paramsPro);
+    //console.log("Updated user:", updatedRecord);
     return createResponse(200, { "message": "user updated Successfully",user:updatedRecord.Attributes });
   }else{
     return createResponse(400, { "message": "user Does not exists" });
@@ -317,6 +335,8 @@ module.exports.createConsumer = async (event, context) => {
   user["userStatus"] = "Active"
   user["userId"] = uuidv4();
   user["createdAt"] = new Date().toISOString();
+  user["joinedProviderIds"] = [];
+  user["joinedConsumerIds"] = [];
 
 
 
@@ -472,6 +492,8 @@ module.exports.createAdmin = async (event, context) => {
   user["userType"] = 'admin'
   user["userId"] = uuidv4();
   user["createdAt"] = new Date().toISOString();
+  user["joinedProviderIds"] = [];
+  user["joinedConsumerIds"] = [];
   console.log("user is ", user);
 
 
