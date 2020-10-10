@@ -57,21 +57,42 @@ module.exports.createProvider = async (event, context) => {
   }
 
 
+  const{referredBy} = reqBody
+  let referredByUser
+  if(referredBy) {
+    referredByUser = await dynamoOperations.findUserByReferralCode(referredBy)
+  }
   let user = {};
+  let userId = uuidv4();
   Object.keys(reqBody).map((key, index, array) => {
     console.log("key is ", key, reqBody[key]);
     user[key] = reqBody[key];
   });
 
-  user["referralCode"] = uniqueCode
-  user["userStatus"] = "InActive"
-  user["userType"] = 'provider_consumer'
-  user["userId"] = uuidv4();
-  user["createdAt"] = new Date().toISOString();
-  user["joinedProviderIds"] = [];
-  user["joinedConsumerIds"] = [];
   console.log("user is ", user);
-
+    if(referredByUser){
+      user["referredById"] = referredByUser.Items[0].userId
+      user["joinedProviderIds"] = [referredByUser.Items[0].userId]
+      let queryExpPro = "set joinedConsumerIds=:joinedConsumerIds"
+      let paramsPro = {
+        Key:{
+          "userId": referredByUser.Items[0].userId,
+        },
+        UpdateExpression: queryExpPro,
+        ExpressionAttributeValues:{},
+      };
+      let joinedProviderIds = referredByUser.Items[0].joinedProviderIds?referredByUser.Items[0].joinedProviderIds:[]
+      joinedProviderIds.includes(userId)?joinedProviderIds:joinedProviderIds.push(userId)
+      paramsPro.ExpressionAttributeValues[":joinedProviderIds"] = joinedProviderIds
+      let updatedRecordPro = await dynamoOperations.updateUser(paramsPro);
+    }
+    user["referralCode"] = uniqueCode
+    user["userStatus"] = "InActive"
+    user["userType"] = 'provider_consumer'
+    user["userId"] = userId;
+    user["createdAt"] = new Date().toISOString();
+    user["joinedProviderIds"] = [];
+    user["joinedConsumerIds"] = referredByUser?[referredByUser.Items[0].userId]:[];
 
   let updatedRecord = await dynamoOperations.saveUser(user);
   console.log("Updated user userId:", user, updatedRecord);
@@ -314,10 +335,10 @@ module.exports.createConsumer = async (event, context) => {
     return createResponse(400, { "message": "User Already Registered" });
   }
 
-  const{referralCodes} = reqBody
+  const{referredBy} = reqBody
   let referredByUser
-  if(referralCodes && referralCodes[0]) {
-    referredByUser = await dynamoOperations.findUserByReferralCode(referralCodes[0])
+  if(referredBy) {
+    referredByUser = await dynamoOperations.findUserByReferralCode(referredBy)
   }
 
 
@@ -327,8 +348,7 @@ module.exports.createConsumer = async (event, context) => {
     user[key] = reqBody[key];
   });
 
-  user["joinedProviderIds"] = [];
-  user["joinedConsumerIds"] = [];
+
   let userId = uuidv4();
   if(referredByUser){
     user["referredById"] = referredByUser.Items[0].userId
@@ -346,6 +366,8 @@ module.exports.createConsumer = async (event, context) => {
     paramsPro.ExpressionAttributeValues[":joinedConsumerIds"] = joinedConsumerIds
     let updatedRecordPro = await dynamoOperations.updateUser(paramsPro);
   }
+  user["joinedProviderIds"] = referredByUser && (referredByUser.Items[0].userType==='provider'||referredByUser.Items[0].userType==='provider_consumer')?[referredByUser.Items[0].userId]:[];
+  user["joinedConsumerIds"] = referredByUser && referredByUser.Items[0].userType==='consumer'?[referredByUser.Items[0].userId]:[];
   user["userType"] = 'consumer'
   user["userStatus"] = "Active"
   user["userId"] = userId
