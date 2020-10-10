@@ -73,7 +73,7 @@ module.exports.createProvider = async (event, context) => {
     if(referredByUser){
       user["referredById"] = referredByUser.Items[0].userId
       user["joinedProviderIds"] = [referredByUser.Items[0].userId]
-      let queryExpPro = "set joinedConsumerIds=:joinedConsumerIds"
+      let queryExpPro = "set joinedProviderIds=:joinedProviderIds"
       let paramsPro = {
         Key:{
           "userId": referredByUser.Items[0].userId,

@@ -97,7 +97,7 @@ const findUsersByTypeAndStatus = (userType,userStatus) => {
 const findUserByReferralCode = referralCode => {
     let params = {
         TableName: usersTable,
-        IndexName: 'referralCode-Index',
+        IndexName: 'referralCode-index',
         KeyConditionExpression: "referralCode = :referralCode",
         ExpressionAttributeValues: {
             ":referralCode": referralCode
