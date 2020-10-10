@@ -154,6 +154,22 @@ module.exports.getUserByPhoneNumber = async (event, context) => {
 
 }
 
+//Get user by Id
+module.exports.getUserById = async (event, context) => {
+  let { userId } = event.pathParameters;
+  console.log("event is ", userId);
+  let userItem = await dynamoOperations.findUserById(userId);
+  console.log("user is ", userItem);
+  userItem = userItem.Items[0];
+
+  if (userItem) {
+    return createResponse(200, { "User": userItem });
+  } else {
+    return createResponse(400, { "message": "user Does not exists" });
+  }
+
+}
+
 
 // Update a User 
 module.exports.updateUser = async (event, context) => {
