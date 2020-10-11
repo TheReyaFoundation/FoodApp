@@ -635,3 +635,9 @@ module.exports.deleteUserByPhoneNumber = async (event, context) => {
   }
 
 }
+
+
+
+module.exports.getCommission = async (event, context) => {
+  return createResponse(200, { "GSTCommisionPercentage" : 5   , "CommissionPercentage" : 20 });
+}
