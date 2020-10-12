@@ -14,7 +14,7 @@ const dynamoOperations = require('../common/dynamo');
 module.exports.sendOTP = async (event, context) => {
     let providerName = "msg91";
     let reqBody = JSON.parse(event.body);
-    let { phoneNumber } = reqBody;
+    let { phoneNumber , autoReadHash } = reqBody;
     console.log("event is ", reqBody);
     let checkPhoneNumber = isPhoneNumberValid(phoneNumber);
     if (checkPhoneNumber && checkPhoneNumber.code == "PHONE_NOT_VALID") {
@@ -28,7 +28,7 @@ module.exports.sendOTP = async (event, context) => {
         let otpToSend = otpGenerator.generate(4, { digits: true, upperCase: false, specialChars: false, alphabets: false });
         console.log("otptosEND",otpToSend);
         let appName = "FoodApp"
-        let messageToSend = `<#> Your ${appName} Verification Code is ${otpToSend}.`;
+        let messageToSend = `<#> Your ${appName} Verification Code is ${otpToSend}  ${autoReadHash}.`;
         let token = jwt.sign({ otp: otpToSend }, tokenSecret, { expiresIn: 3000 });
         try {
             let otpRes = await new Promise((resolve, reject) => {
