@@ -354,6 +354,10 @@ module.exports.createConsumer = async (event, context) => {
   if (userItem.Count > 0) {
     return createResponse(400, { "message": "User Already Registered" });
   }
+  let uniqueCode = randomString(6, '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ')
+  let last4 = phoneNumber.substring(phoneNumber.length - 4, phoneNumber.length);
+  uniqueCode += last4.split("").reverse().join("")
+  console.log("uniqueCode", uniqueCode)
 
   const{referredBy} = reqBody
   let referredByUser
@@ -386,6 +390,7 @@ module.exports.createConsumer = async (event, context) => {
     paramsPro.ExpressionAttributeValues[":joinedConsumerIds"] = joinedConsumerIds
     let updatedRecordPro = await dynamoOperations.updateUser(paramsPro);
   }
+  user["referralCode"] = uniqueCode
   user["joinedProviderIds"] = referredByUser && (referredByUser.Items[0].userType==='provider'||referredByUser.Items[0].userType==='provider_consumer')?[referredByUser.Items[0].userId]:[];
   user["joinedConsumerIds"] = referredByUser && referredByUser.Items[0].userType==='consumer'?[referredByUser.Items[0].userId]:[];
   user["userType"] = 'consumer'
@@ -536,13 +541,17 @@ module.exports.createAdmin = async (event, context) => {
     return createResponse(400, { "message": "User Already Registered" });
   }
 
-
+  let uniqueCode = randomString(6, '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ')
+  let last4 = phoneNumber.substring(phoneNumber.length - 4, phoneNumber.length);
+  uniqueCode += last4.split("").reverse().join("")
+  console.log("uniqueCode", uniqueCode)
   let user = {};
   Object.keys(reqBody).map((key, index, array) => {
     console.log("key is ", key, reqBody[key]);
     user[key] = reqBody[key];
   });
 
+  user["referralCode"] = uniqueCode
   user["userStatus"] = "Active"
   user["userType"] = 'admin'
   user["userId"] = uuidv4();
