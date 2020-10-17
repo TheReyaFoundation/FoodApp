@@ -2,6 +2,7 @@ const { v4: uuidv4 } = require('uuid');
 const dynamoOperations = require('./common/dynamo');
 const { createResponse, isPhoneNumberValid, randomString, arePointsInRange } = require('./common/helper');
 const { verifyOTP } = require('./otp/otpOperation');
+const  referralEarnings  = require('./order/referralEarnings');
 //let userToValidate;
 
 
@@ -648,5 +649,10 @@ module.exports.deleteUserByPhoneNumber = async (event, context) => {
 
 
 module.exports.getCommission = async (event, context) => {
-  return createResponse(200, { "GSTPercentage" : 5   , "CommissionPercentage" : 20 });
+  let reqBody = JSON.parse(event.body);
+  if(reqBody.reqType==='commission') {
+    return createResponse(200, {"GSTPercentage": 5, "CommissionPercentage": 20});
+  }else{
+    referralEarnings.getUserEarningsByDateAndUser(event,context)
+  }
 }

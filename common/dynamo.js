@@ -7,6 +7,7 @@ const OrderTable =   "Orders";
 const paymentTable = "Payment";
 const providerOrdersTable = "ProviderOrders";
 const ProductOfferingsTemplateTable = "ProductOfferingsTemplate";
+const ReferralEarningsTable = "ReferralEarnings";
 
 const saveUser = profile => {
     const params = {
@@ -530,7 +531,41 @@ function getAllOrdersListonlyByDate(createdAt){
 }
 
 
+function saveReferralEarnings(referralEarnings){
+    let params = {
+        TableName:ReferralEarningsTable,
+        Item: referralEarnings
+    }
 
+    return dynamodb.put(params).promise()
+}
+
+function getReferralEarningsByUser(userId){
+    let params = {
+        TableName:ReferralEarningsTable,
+        Key: {
+            userId:userId
+        }
+    }
+
+    return dynamodb.query(params).promise()
+}
+
+function getReferralEarningsByDate(startDate, endDate, userId){
+    var params = {
+        TableName: ReferralEarningsTable,
+        Key: {
+            userId:userId
+        },
+        FilterExpression : 'commissionDate between :startDate and :endDate',
+        ExpressionAttributeValues: {
+            ':startDate' : startDate,
+            ':endDate'  : endDate
+        }
+    };
+
+    return dynamodb.query(params).promise()
+}
 
 
 
@@ -573,5 +608,8 @@ module.exports = {
     getAllOrdersListBasedonDateRange,
     changePaymentStatusToFail,
     findOrderByRazorPayOrderId,
-    updateOrderStatusInOrdersTable
+    updateOrderStatusInOrdersTable,
+    saveReferralEarnings,
+    getReferralEarningsByUser,
+    getReferralEarningsByDate
 }
