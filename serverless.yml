@@ -9,6 +9,7 @@ custom:
     PAYMENT_TABLE : "Payment"
     PROVIDER_ORDERS_TABLE : "ProviderOrders"
     PRODUCT_OFFERING_TEMPLATE_TABLE : ProductOfferingsTemplate
+    REFERRAL_EARNINGS : "ReferralEarnings"
 
 plugins:
       - serverless-offline    
@@ -283,14 +284,14 @@ functions:
   #       method: get
   #       cors: true 
   #       private: true       
-  getAllCommission:
-    handler: handler.getCommission
-    events:
-    - http:
-        path: /commission
-        method: get
-        cors: true 
-        private: true       
+  #getAllCommission:
+   # handler: handler.getCommission
+    #events:
+    #- http:
+     #   path: /commission
+      #  method: put
+       # cors: true
+        #private: true
 
 resources:
   Resources:
@@ -698,5 +699,58 @@ resources:
             ProvisionedThroughput: 
               ReadCapacityUnits: 1
               WriteCapacityUnits: 1
-        TableName:  ${self:custom.settings.PRODUCT_OFFERING_TEMPLATE_TABLE}    
-    
+        TableName:  ${self:custom.settings.PRODUCT_OFFERING_TEMPLATE_TABLE}
+
+    REFERRALEARNINGTABLE:
+      Type: "AWS::DynamoDB::Table"
+      Properties:
+        AttributeDefinitions:
+          - AttributeName: "userId"
+            AttributeType: "S"
+          - AttributeName: "orderId"
+            AttributeType: "S"
+          - AttributeName: "commissionDate"
+            AttributeType: "S"
+          - AttributeName: "commissionForUserId"
+            AttributeType: "S"
+          - AttributeName: "commissionForUserType"
+            AttributeType: "S"
+        KeySchema:
+          - AttributeName: "userId"
+            KeyType: "HASH"
+        ProvisionedThroughput:
+          ReadCapacityUnits: 1
+          WriteCapacityUnits: 1
+        GlobalSecondaryIndexes:
+          - IndexName: "commissionDate-userId-index"
+            KeySchema:
+              - AttributeName: "userId"
+                KeyType: "HASH"
+              - AttributeName: "commissionDate"
+                KeyType: "RANGE"
+            Projection:
+              ProjectionType: "ALL"
+            ProvisionedThroughput:
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1
+          - IndexName: "commissionForUserId-commissionForUserType-index"
+            KeySchema:
+              - AttributeName: "commissionForUserId"
+                KeyType: "HASH"
+              - AttributeName: "commissionForUserType"
+                KeyType: "RANGE"
+            Projection:
+              ProjectionType: "ALL"
+            ProvisionedThroughput:
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1
+          - IndexName: "orderId-index"
+            KeySchema:
+              - AttributeName: "orderId"
+                KeyType: "HASH"
+            Projection:
+              ProjectionType: "ALL"
+            ProvisionedThroughput:
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1
+        TableName:  ${self:custom.settings.REFERRAL_EARNINGS}
