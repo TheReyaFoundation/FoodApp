@@ -557,13 +557,15 @@ function getReferralEarningsByDate(startDate, endDate, userId){
         Key: {
             userId:userId
         },
+        KeyConditionExpression:'userId = :userId',
         FilterExpression : 'commissionDate between :startDate and :endDate',
         ExpressionAttributeValues: {
+            ':userId':userId,
             ':startDate' : startDate,
             ':endDate'  : endDate
         }
     };
-
+    //console.log("referral params", params)
     return dynamodb.query(params).promise()
 }
 

@@ -653,6 +653,6 @@ module.exports.getCommission = async (event, context) => {
   if(reqBody.reqType==='commission') {
     return createResponse(200, {"GSTPercentage": 5, "CommissionPercentage": 20});
   }else{
-    referralEarnings.getUserEarningsByDateAndUser(event,context)
+    return referralEarnings.getUserEarningsByDateAndUser(event,context)
   }
 }

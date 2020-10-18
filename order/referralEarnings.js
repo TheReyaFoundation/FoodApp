@@ -21,8 +21,9 @@ module.exports.getUserEarnings = async (event, context) => {
 
 
 module.exports.getUserEarningsByDateAndUser = async (event, context) => {
-    console.log("inside getUserEarnings ");
+    //console.log("inside getUserEarnings ");
     let reqBody = JSON.parse(event.body);
+    console.log("reqBody",reqBody)
     const {startDate, endDate, userId} = reqBody
     if (!userId) {
         return createResponse(400, { "message": "userId or providerId  Missing" });
