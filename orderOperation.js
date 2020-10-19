@@ -159,12 +159,12 @@ module.exports.checkPayment = async (event, context) => {
 
                 let totalQuantityLeftBeforeOrder =  productOfferingItem.Items[0].servingCount;
                 let totalQuantityLeftAfterOrder =   productOfferingItem.Items[0].servingCount - productOfferingOrderCount;
-                console.log("totalQUntity left before order and after order"  ,totalQuantityLeftBeforeOrder , totalQuantityLeftAfterOrder);
+                console.log("totalQuantity left before order and after order"  ,totalQuantityLeftBeforeOrder , totalQuantityLeftAfterOrder);
+                
                 // update productOffering table add total quantity sold 
                 // update productOffering table reduce the quantity  of the product
                 
-                let record = dynamoOperations.updateQunatityofProductOffering(productOfferingId,totalQuantityLeftAfterOrder,totalQuantitySoldAfterOrder);
-                console.log("record is " , record);
+                dynamoOperations.updateQunatityofProductOffering(productOfferingId,totalQuantityLeftAfterOrder,totalQuantitySoldAfterOrder);
                 });
             });
             return createResponse(200, { "message": "Success", paymentDetails: paymentDetails.paymentDetails });
