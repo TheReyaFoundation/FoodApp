@@ -123,8 +123,8 @@ module.exports.fetchPaymentsforOrder = async (event, context) => {
 // This is used to check whether the payment is authentic and then save order details in table
 module.exports.checkPayment = async (event, context) => {
     try {
-        console.log("event is ", event, event.body);
-        const { razorpay_order_id, razorpay_payment_id, razorpay_signature, userId } = JSON.parse(event.body);
+        console.log("event is ",event , event.body);
+        const { razorpay_order_id, razorpay_payment_id, razorpay_signature, userId , products } = JSON.parse(event.body);
 
         console.log("details are", razorpay_order_id, razorpay_payment_id, razorpay_signature);
 
@@ -132,8 +132,8 @@ module.exports.checkPayment = async (event, context) => {
         let generated_signature = sha256.hmac(secret, razorpay_order_id + "|" + razorpay_payment_id);
         console.log("signature is", generated_signature);
         if (generated_signature == razorpay_signature) {
-            //payment is successful
-            //change the status from authorized to capture
+            // payment is successful
+            // change the status from authorized to capture
             let paymentDetails = await fetchPaymentById(razorpay_payment_id);
             paymentDetails = JSON.parse(paymentDetails.body);
             console.log("paymentDetails", paymentDetails);
@@ -144,18 +144,37 @@ module.exports.checkPayment = async (event, context) => {
             paymentDetails.paymentDetails["amount"] = paymentDetails.paymentDetails.amount/100; 
             delete paymentDetails['message'];
             console.log("paymentDetais ", paymentDetails.paymentDetails);
-            let updatedRecord = await dynamoOperations.savePaymentDetails(paymentDetails.paymentDetails);
+            await dynamoOperations.savePaymentDetails(paymentDetails.paymentDetails);
+
+            Object.keys(products).map(async (key) => {
+                console.log("key is " , key);
+                Object.keys(products[key]).map(async (productOfferingId) => {
+                console.log("key1" , productOfferingId);  
+                let productOfferingOrderCount =  products[key][productOfferingId]['count']; 
+                console.log("productOfferingOrderCount" , productOfferingOrderCount);
+                let productOfferingItem = await dynamoOperations.findProductsOfferingById(productOfferingId);
+                console.log("productOfferingItem" , productOfferingItem);
+                let totalQuantitySoldBeforeOrder =   productOfferingItem.Items[0].totalQuantitySold || 0;
+                let totalQuantitySoldAfterOrder =  totalQuantitySoldBeforeOrder + productOfferingOrderCount;
+
+                let totalQuantityLeftBeforeOrder =  productOfferingItem.Items[0].servingCount;
+                let totalQuantityLeftAfterOrder =   productOfferingItem.Items[0].servingCount - productOfferingOrderCount;
+                console.log("totalQuantity left before order and after order"  ,totalQuantityLeftBeforeOrder , totalQuantityLeftAfterOrder);
+                
+                // update productOffering table add total quantity sold 
+                // update productOffering table reduce the quantity  of the product
+                
+                dynamoOperations.updateQunatityofProductOffering(productOfferingId,totalQuantityLeftAfterOrder,totalQuantitySoldAfterOrder);
+                });
+            });
             return createResponse(200, { "message": "Success", paymentDetails: paymentDetails.paymentDetails });
         } else {
             return createResponse(400, { "message": "payment received is not from an authentic source" });
         }
-    } catch (err) {
+    }catch (err){ 
         return createResponse(400, { "message": err });
     }
-
 }
-
-
 
 // Used to fetch payment by paymentId 
 function fetchPaymentById(paymentId) {
