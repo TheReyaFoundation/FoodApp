@@ -31,8 +31,32 @@ module.exports.getUserEarningsByDateAndUser = async (event, context) => {
     try {
         let earnings = await dynamoOperations.getReferralEarningsByDate(startDate, endDate, userId);
         console.log("get user referral earnings:", earnings);
+        let earningsResponse = {}
+        let makeEarningsResponse = {}
+        let totalReferralEarning = 0
+        let totalReferralPaid = 0
+        let referredUsers = []
+        let index = 0
+        for(let Item in earnings.Items){
+            totalReferralEarning = totalReferralEarning + Item.commission
+            if(makeEarningsResponse[Item.commissionForUserId]){
+                let i = makeEarningsResponse[Item.commissionForUserId]
+                earningsResponse['referredUsers'][i]['totalReferralAmount'] = earningsResponse['referredUsers'][i]['totalReferralAmount'] + Item.commission
+            }else{
+                makeEarningsResponse[Item.commissionForUserId] = index
+                earningsResponse['referredUsers'][index] = {
+                    userName: Item.commissionForUserName,
+                    userType: Item.commissionForUserType,
+                    userId: Item.commissionForUserId,
+                    totalReferralAmount: Item.commission,
+                }
+                index++
+            }
+        }
+        earningsResponse['totalReferralEarning'] = totalReferralEarning
+        earningsResponse['totalReferralPaid'] = totalReferralPaid
 
-        return createResponse(200, {"message": "get earnings successful", earnings: earnings.Items});
+        return createResponse(200, {"message": "get earnings successful", earnings: earningsResponse});
     }catch(e){
         return createResponse(500, { "message": e, error:true });
     }

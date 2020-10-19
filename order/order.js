@@ -23,22 +23,24 @@ module.exports.placeOrder = async (reqBody) => {
         console.log("id",razorpayOrderId)
         order['userOrderId'] = razorpayOrderId.split("").reverse().join("");
         console.log("order is " , order);
-        let consumerUser = dynamoOperations.findUserById(userId)
+        let consumerUser = await dynamoOperations.findUserById(userId)
         let userCommissionDetails = {}
         let totalPrice = 0
         userCommissionDetails['commissionForUserId'] = userId
-        userCommissionDetails['commissionForUserType'] = 'consumer'
-        userCommissionDetails['userId'] = (await consumerUser).Items[0].referredById
+        userCommissionDetails['commissionForUserType'] = consumerUser.Items[0].userType
+        userCommissionDetails['commissionForUserName'] = consumerUser.Items[0].userName
+        userCommissionDetails['userId'] = consumerUser.Items[0].referredById
         Object.keys(products).map(async (key, index, array) => {
             let providersProducts = {}
             let providerCommissionDetails = {}
             let totalProviderPrice = 0
-            let providerUser = dynamoOperations.findUserById(key)
+            let providerUser = await dynamoOperations.findUserById(key)
             //console.log("key is ", key, reqBody[key]);
             providersProducts['providerId'] = key;
-            providerCommissionDetails['userId'] = (await providerUser).Items[0].referredById;
+            providerCommissionDetails['userId'] = providerUser.Items[0].referredById;
             providerCommissionDetails['commissionForUserId'] = key;
-            providerCommissionDetails['commissionForUserType'] = 'provider_consumer';
+            providerCommissionDetails['commissionForUserType'] = providerUser.Items[0].userType;
+            providerCommissionDetails['commissionForUserName'] = providerUser.Items[0].userName;
             providersProducts['productOfferingIds'] = products[key];
             Object.keys(products[key]).map((key1, index, array) => {
                 //providerCommissionDetails['offeringIds'] = providerCommissionDetails['offeringIds']?providerCommissionDetails['offeringIds']:[]
