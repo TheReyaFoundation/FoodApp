@@ -570,6 +570,24 @@ function getReferralEarningsByDate(startDate, endDate, userId){
 }
 
 
+const updateQunatityofProductOffering = (productOfferingId , servingCount,totalQuantitySold) => {
+    const params = {
+    TableName: productOfferingsTable,
+        Key: {
+          "productOfferingId" : productOfferingId
+        },
+        UpdateExpression: 'set servingCount = :servingCount , totalQuantitySold = :totalQuantitySold',
+        ExpressionAttributeValues: {
+         ':servingCount': servingCount,
+         ':totalQuantitySold' : totalQuantitySold
+        },
+       ReturnValues: 'UPDATED_NEW'
+     };
+   
+     return dynamodb.update(params).promise()
+}
+
+
 
 module.exports = {
     saveUser,
@@ -613,5 +631,6 @@ module.exports = {
     updateOrderStatusInOrdersTable,
     saveReferralEarnings,
     getReferralEarningsByUser,
-    getReferralEarningsByDate
+    getReferralEarningsByDate,
+    updateQunatityofProductOffering
 }
