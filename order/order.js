@@ -20,28 +20,28 @@ module.exports.placeOrder = async (reqBody) => {
         order["orderStatus"] = status;
         order["orderId"] = uuidv4();
         order['userId'] = userId;
-        console.log("id",razorpayOrderId)
+        //console.log("id",razorpayOrderId)
         order['userOrderId'] = razorpayOrderId.split("").reverse().join("");
-        console.log("order is " , order);
+        //console.log("order is " , order);
         let consumerUser = await dynamoOperations.findUserById(userId)
         let userCommissionDetails = {}
         let totalPrice = 0
-        userCommissionDetails['commissionForUserId'] = userId
-        userCommissionDetails['commissionForUserType'] = consumerUser.Items[0].userType
-        userCommissionDetails['commissionForUserName'] = consumerUser.Items[0].userName
-        userCommissionDetails['userId'] = consumerUser.Items[0].referredById
-        Object.keys(products).map(async (key, index, array) => {
+        if(consumerUser.Items[0].referredById) {
+            userCommissionDetails['commissionForUserId'] = userId
+            userCommissionDetails['commissionForUserType'] = consumerUser.Items[0].userType
+            userCommissionDetails['commissionForUserName'] = consumerUser.Items[0].fullName
+            //console.log("consumerUser.Items[0]", consumerUser.Items[0])
+            userCommissionDetails['userId'] = consumerUser.Items[0].referredById
+        }
+        let providerCommissionDetailsList = []
+        let providersProductsList = []
+        await Promise.all(Object.keys(products).map(async (key, index, array) => {
             let providersProducts = {}
             let providerCommissionDetails = {}
             let totalProviderPrice = 0
             let providerUser = await dynamoOperations.findUserById(key)
             //console.log("key is ", key, reqBody[key]);
             providersProducts['providerId'] = key;
-            providerCommissionDetails['userId'] = providerUser.Items[0].referredById;
-            providerCommissionDetails['commissionForUserId'] = key;
-            providerCommissionDetails['commissionForUserType'] = providerUser.Items[0].userType;
-            providerCommissionDetails['commissionForUserName'] = providerUser.Items[0].userName;
-            providersProducts['productOfferingIds'] = products[key];
             Object.keys(products[key]).map((key1, index, array) => {
                 //providerCommissionDetails['offeringIds'] = providerCommissionDetails['offeringIds']?providerCommissionDetails['offeringIds']:[]
                 //providerCommissionDetails['offeringIds'].push(key1)
@@ -49,24 +49,47 @@ module.exports.placeOrder = async (reqBody) => {
                 totalProviderPrice = totalProviderPrice + products[key][key1]['price']
                 totalPrice = totalPrice + products[key][key1]['price']
             })
-            providerCommissionDetails['totalPrice'] = totalProviderPrice
-            providerCommissionDetails['commission'] = (totalProviderPrice/100)*6
-            providerCommissionDetails['commissionDate'] = new Date().toISOString().substr(0,10)
-            providerCommissionDetails['orderId'] = order["orderId"];
+            if(providerUser.Items[0].referredById) {
+                providerCommissionDetails['userId'] = providerUser.Items[0].referredById;
+                console.log("providerUser.Items[0]", providerUser.Items[0])
+                providerCommissionDetails['commissionForUserId'] = key;
+                providerCommissionDetails['commissionForUserType'] = providerUser.Items[0].userType;
+                providerCommissionDetails['commissionForUserName'] = providerUser.Items[0].fullName;
+                providerCommissionDetails['totalPrice'] = totalProviderPrice
+                providerCommissionDetails['commission'] = ((totalProviderPrice / 100) * 6).toFixed(2)
+                providerCommissionDetails['commissionDate'] = new Date().toISOString().substr(0, 10)
+                providerCommissionDetails['orderId'] = order["orderId"];
+                providerCommissionDetails['referralEarningId'] = uuidv4()
+            }
+            providersProducts['productOfferingIds'] = products[key];
             providersProducts['orderId'] = order["orderId"];
             providersProducts['userId'] =  userId;
             providersProducts['userOrderId'] = order['userOrderId'];
             providersProducts['razorPayOrderID'] = razorpayOrderId;
             providersProducts['orderStatus'] = "created";
             providersProducts['createdAt'] =  new Date().toISOString().substr(0,10);
-            dynamoOperations.saveReferralEarnings(providerCommissionDetails);
-            dynamoOperations.saveProviderOrders(providersProducts);
+            if(providerUser.Items[0].referredById) {
+                providerCommissionDetailsList.push(providerCommissionDetails)
+                //dynamoOperations.saveReferralEarnings(providerCommissionDetails);
+            }
+            providersProductsList.push(providersProducts)
+            //dynamoOperations.saveProviderOrders(providersProducts);
+        }));
+        providerCommissionDetailsList.forEach((providerCommissionDetailsListItem) =>{
+            dynamoOperations.saveReferralEarnings(providerCommissionDetailsListItem);
+        })
+        providersProductsList.forEach((providersProductsItem)=>{
+            //console.log("providersProductsList", providersProductsItem)
+            dynamoOperations.saveProviderOrders(providersProductsItem);
         });
-        userCommissionDetails['totalPrice'] = totalPrice
-        userCommissionDetails['commission'] = (totalPrice/100)*3
-        userCommissionDetails['commissionDate'] = new Date().toISOString().substr(0,10)
-        userCommissionDetails['orderId'] = order["orderId"];
-        dynamoOperations.saveReferralEarnings(userCommissionDetails);
+        if(consumerUser.Items[0].referredById) {
+            userCommissionDetails['totalPrice'] = totalPrice
+            userCommissionDetails['commission'] = ((totalPrice / 100) * 3).toFixed(2)
+            userCommissionDetails['commissionDate'] = new Date().toISOString().substr(0, 10)
+            userCommissionDetails['orderId'] = order["orderId"];
+            userCommissionDetails['referralEarningId'] = uuidv4()
+            dynamoOperations.saveReferralEarnings(userCommissionDetails);
+        }
         //return true ;
         return  order;
     }catch(e){

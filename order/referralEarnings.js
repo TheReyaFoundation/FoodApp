@@ -35,26 +35,29 @@ module.exports.getUserEarningsByDateAndUser = async (event, context) => {
         let makeEarningsResponse = {}
         let totalReferralEarning = 0
         let totalReferralPaid = 0
-        let referredUsers = []
+        let totalReferralEarningTillDate = 0
+        earningsResponse['referredUsers'] = []
         let index = 0
-        for(let Item in earnings.Items){
-            totalReferralEarning = totalReferralEarning + Item.commission
+        earnings.Items.forEach((Item) =>{
+            totalReferralEarning = +totalReferralEarning + +parseFloat(Item.commission)
             if(makeEarningsResponse[Item.commissionForUserId]){
                 let i = makeEarningsResponse[Item.commissionForUserId]
-                earningsResponse['referredUsers'][i]['totalReferralAmount'] = earningsResponse['referredUsers'][i]['totalReferralAmount'] + Item.commission
+                earningsResponse['referredUsers'][i]['totalReferralAmount'] = +earningsResponse['referredUsers'][i]['totalReferralAmount'] + +Item.commission
             }else{
+                console.log("else",Item)
                 makeEarningsResponse[Item.commissionForUserId] = index
-                earningsResponse['referredUsers'][index] = {
+                earningsResponse['referredUsers'] = [{
                     userName: Item.commissionForUserName,
                     userType: Item.commissionForUserType,
                     userId: Item.commissionForUserId,
                     totalReferralAmount: Item.commission,
-                }
+                }]
                 index++
             }
-        }
+        })
         earningsResponse['totalReferralEarning'] = totalReferralEarning
         earningsResponse['totalReferralPaid'] = totalReferralPaid
+        earningsResponse['totalReferralEarningTillDate'] = totalReferralEarningTillDate
 
         return createResponse(200, {"message": "get earnings successful", earnings: earningsResponse});
     }catch(e){

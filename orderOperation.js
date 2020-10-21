@@ -15,7 +15,7 @@ const { v4: uuidv4 } = require('uuid');
 // This is used to create an OrderId
 module.exports.createOrder = async (event, context) => {
     console.log("inside create order");
-    console.log("process.env" , process.env);
+    //console.log("process.env" , process.env);
     console.log("createOrder", JSON.parse(event.body));
     let requestBody = JSON.parse(event.body)
     var options = {
@@ -29,11 +29,11 @@ module.exports.createOrder = async (event, context) => {
         }
     };
 
-    console.log("options are " , options)
+    //console.log("options are " , options)
 
     response = rp(options)
         .then(async function (parsedBody) {
-            console.log("parseBody ys ", parsedBody);
+            //console.log("parseBody ys ", parsedBody);
 
             requestBody["razorpayOrderId"] = parsedBody.id
             requestBody["status"] = parsedBody.status;
@@ -41,8 +41,8 @@ module.exports.createOrder = async (event, context) => {
             requestBody["amount"] = parsedBody.amount/100; // The amount comes in paise 1 rs = 100 paise
             console.log("request body is ", requestBody);
             let getOrderDetails = await placeOrder(requestBody);
-            console.log("getOrderDetails are ", getOrderDetails);
             getOrderDetails["createdAt"] = new Date().toISOString().substr(0,10);
+            console.log("getOrderDetails are ", getOrderDetails);
             let orderResponse = await dynamoOperations.saveOrder(getOrderDetails);
             console.log("Placed Order orderId:", orderResponse);
             // POST succeeded...

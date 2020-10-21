@@ -707,6 +707,7 @@ resources:
       Type: "AWS::DynamoDB::Table"
       Properties:
         AttributeDefinitions:
+          - AttributeName: "referralEarningId"
           - AttributeName: "userId"
             AttributeType: "S"
           - AttributeName: "orderId"
@@ -718,7 +719,7 @@ resources:
           - AttributeName: "commissionForUserType"
             AttributeType: "S"
         KeySchema:
-          - AttributeName: "userId"
+          - AttributeName: "referralEarningId"
             KeyType: "HASH"
         ProvisionedThroughput:
           ReadCapacityUnits: 1
@@ -730,6 +731,15 @@ resources:
                 KeyType: "HASH"
               - AttributeName: "commissionDate"
                 KeyType: "RANGE"
+            Projection:
+              ProjectionType: "ALL"
+            ProvisionedThroughput:
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1
+          - IndexName: "userId-index"
+            KeySchema:
+              - AttributeName: "userId"
+                KeyType: "HASH"
             Projection:
               ProjectionType: "ALL"
             ProvisionedThroughput:
