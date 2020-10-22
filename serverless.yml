@@ -9,7 +9,7 @@ custom:
     PAYMENT_TABLE : "Payment"
     PROVIDER_ORDERS_TABLE : "ProviderOrders"
     PRODUCT_OFFERING_TEMPLATE_TABLE : ProductOfferingsTemplate
-    REFERRAL_EARNINGS : "ReferralEarnings"
+    REFERRAL_EARNING_TABLE : "ReferralEarning"
 
 plugins:
       - serverless-offline    

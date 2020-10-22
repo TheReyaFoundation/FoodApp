@@ -7,7 +7,7 @@ const OrderTable =   "Orders";
 const paymentTable = "Payment";
 const providerOrdersTable = "ProviderOrders";
 const ProductOfferingsTemplateTable = "ProductOfferingsTemplate";
-const ReferralEarningsTable = "ReferralEarnings";
+const ReferralEarningsTable = "ReferralEarning";
 
 const saveUser = profile => {
     const params = {
