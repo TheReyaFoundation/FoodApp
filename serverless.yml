@@ -708,6 +708,7 @@ resources:
       Properties:
         AttributeDefinitions:
           - AttributeName: "referralEarningId"
+            AttributeType: "S"
           - AttributeName: "userId"
             AttributeType: "S"
           - AttributeName: "orderId"
