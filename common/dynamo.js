@@ -554,9 +554,7 @@ function getReferralEarningsByUser(userId){
 function getReferralEarningsByDate(startDate, endDate, userId){
     var params = {
         TableName: ReferralEarningsTable,
-        Key: {
-            userId:userId
-        },
+        IndexName: "userId-index",
         KeyConditionExpression:'userId = :userId',
         FilterExpression : 'commissionDate between :startDate and :endDate',
         ExpressionAttributeValues: {
