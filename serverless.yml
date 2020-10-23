@@ -730,6 +730,11 @@ resources:
             KeySchema:
               - AttributeName: "userId"
                 KeyType: "HASH"
+            Projection:
+              ProjectionType: "ALL"
+            ProvisionedThroughput:
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1
           - IndexName: "commissionDate-userId-index"
             KeySchema:
               - AttributeName: "userId"
