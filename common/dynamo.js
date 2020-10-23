@@ -40,6 +40,18 @@ const findUserByPhoneNumber = phoneNumber => {
     return dynamodb.query(params).promise();
 }
 
+const findUsersByReferredById = userId => {
+    let params = {
+        TableName: usersTable,
+        IndexName: 'referredById-index',
+        KeyConditionExpression: "referredById = :referredById",
+        ExpressionAttributeValues: {
+            ":referredById": userId
+        }
+    };
+    return dynamodb.query(params).promise();
+}
+
 const findUserByPhoneNumberAndType = (phoneNumber,userType) => {
     let params = {
         TableName: usersTable,
@@ -630,5 +642,6 @@ module.exports = {
     saveReferralEarnings,
     getReferralEarningsByUser,
     getReferralEarningsByDate,
-    updateQunatityofProductOffering
+    updateQunatityofProductOffering,
+    findUsersByReferredById
 }

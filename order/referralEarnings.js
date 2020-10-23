@@ -30,6 +30,7 @@ module.exports.getUserEarningsByDateAndUser = async (event, context) => {
     }
     try {
         let earnings = await dynamoOperations.getReferralEarningsByDate(startDate, endDate, userId);
+        let allReferrals = await dynamoOperations.findUsersByReferredById(userId);
         console.log("get user referral earnings:", earnings);
         let earningsResponse = {}
         let makeEarningsResponse = {}
@@ -58,6 +59,7 @@ module.exports.getUserEarningsByDateAndUser = async (event, context) => {
         earningsResponse['totalReferralEarning'] = totalReferralEarning
         earningsResponse['totalReferralPaid'] = totalReferralPaid
         earningsResponse['totalReferralEarningTillDate'] = totalReferralEarningTillDate
+        earningsResponse['allReferrals'] = allReferrals.Items
 
         return createResponse(200, {"message": "get earnings successful", earnings: earningsResponse});
     }catch(e){
