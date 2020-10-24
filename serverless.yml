@@ -802,14 +802,14 @@ resources:
         GlobalSecondaryIndexes:
           - IndexName: "providerId-index"
             KeySchema:
-              - AttributeName: "userId"
+              - AttributeName: "providerId"
                 KeyType: "HASH"
             Projection:
               ProjectionType: "ALL"
             ProvisionedThroughput:
               ReadCapacityUnits: 1
               WriteCapacityUnits: 1
-          - IndexName: "orderId-providerId-index"
+          - IndexName: "providerId-orderId-index"
             KeySchema:
               - AttributeName: "providerId"
                 KeyType: "HASH"
