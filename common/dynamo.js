@@ -629,6 +629,22 @@ const updateQunatityofProductOffering = (productOfferingId , servingCount,totalQ
      return dynamodb.update(params).promise()
 }
 
+const updatePickedQunatityofProductOffering = (productOfferingId , pickedQuantity) => {
+    const params = {
+        TableName: productOfferingsTable,
+        Key: {
+            "productOfferingId" : productOfferingId
+        },
+        UpdateExpression: 'set pickedQuantity = :pickedQuantity',
+        ExpressionAttributeValues: {
+            ':pickedQuantity': pickedQuantity
+        },
+        ReturnValues: 'UPDATED_NEW'
+    };
+
+    return dynamodb.update(params).promise()
+}
+
 
 
 module.exports = {
@@ -677,5 +693,6 @@ module.exports = {
     updateQunatityofProductOffering,
     findUsersByReferredById,
     getProviderOrder,
-    updateProviderOrderPaidStatus
+    updateProviderOrderPaidStatus,
+    updatePickedQunatityofProductOffering
 }

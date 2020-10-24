@@ -107,6 +107,15 @@ module.exports.updateOrder = async (event, context) => {
         if (orderItem.Count > 0) {
             console.log("insideeee ");
             let orderResponse = await dynamoOperations.updateOrder(orderItem.Items[0].orderId , providerId , orderStatus);
+            let providerOrder = orderItem.Items[0]
+            Object.keys(providerOrder.productOfferingIds).map((productOfferingIdsList, index, array) => {
+                //console.log(" get productOfferingId " , productOfferingIdsList);
+                //console.log(" get productOffering details from Id " , providerOrderList.productOfferingIds[productOfferingIdsList]);
+                let count  =  providerOrder.productOfferingIds[productOfferingIdsList].count;
+                //let price =   providerOrder.productOfferingIds[productOfferingIdsList].price;
+
+                dynamoOperations.updatePickedQunatityofProductOffering(productOfferingIdsList, count)
+            });
             console.log("Update Order orderId:", orderResponse);
 
             return createResponse(200, {"message": "order updated successfully", order: orderResponse.Attributes});
