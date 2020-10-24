@@ -3,6 +3,7 @@ const dynamoOperations = require('./common/dynamo');
 const { createResponse, isPhoneNumberValid, randomString, arePointsInRange } = require('./common/helper');
 const { verifyOTP } = require('./otp/otpOperation');
 const  referralEarnings  = require('./order/referralEarnings');
+const  orderEarnings  = require('./order/orderEarnings');
 //let userToValidate;
 
 
@@ -652,7 +653,11 @@ module.exports.getCommission = async (event, context) => {
   let reqBody = JSON.parse(event.body);
   if(reqBody.reqType==='commission') {
     return createResponse(200, {"GSTPercentage": 5, "CommissionPercentage": 20});
-  }else{
+  }else if(reqBody.reqType==='referralEarnings'){
     return referralEarnings.getUserEarningsByDateAndUser(event,context)
+  }else if(reqBody.reqType==='updateEarings'){
+    return orderEarnings.updateOrderEarnings(event,context)
+  }else if(reqBody.reqType==='getOrderEarings'){
+    return orderEarnings.getEarningsAndPaid(event,context)
   }
 }

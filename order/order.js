@@ -43,9 +43,6 @@ module.exports.placeOrder = async (reqBody) => {
             //console.log("key is ", key, reqBody[key]);
             providersProducts['providerId'] = key;
             Object.keys(products[key]).map((key1, index, array) => {
-                //providerCommissionDetails['offeringIds'] = providerCommissionDetails['offeringIds']?providerCommissionDetails['offeringIds']:[]
-                //providerCommissionDetails['offeringIds'].push(key1)
-                //providerCommissionDetails['price'] = products[key][key1]['price']
                 totalProviderPrice = totalProviderPrice + products[key][key1]['price']
                 totalPrice = totalPrice + products[key][key1]['price']
             })

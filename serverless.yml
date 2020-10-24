@@ -10,6 +10,7 @@ custom:
     PROVIDER_ORDERS_TABLE : "ProviderOrders"
     PRODUCT_OFFERING_TEMPLATE_TABLE : ProductOfferingsTemplate
     REFERRAL_EARNING_TABLE : "ReferralEarning"
+    ORDER_EARNING_TABLE : "OrderEarning"
 
 plugins:
       - serverless-offline    
@@ -776,3 +777,83 @@ resources:
               ReadCapacityUnits: 1
               WriteCapacityUnits: 1
         TableName:  ${self:custom.settings.REFERRAL_EARNING_TABLE}
+    ORDEREARNINGTABLE:
+      Type: "AWS::DynamoDB::Table"
+      Properties:
+        AttributeDefinitions:
+          - AttributeName: "orderEarningId"
+            AttributeType: "S"
+          - AttributeName: "providerId"
+            AttributeType: "S"
+          - AttributeName: "orderId"
+            AttributeType: "S"
+          - AttributeName: "paidDate"
+            AttributeType: "S"
+          - AttributeName: "totalEarning"
+            AttributeType: "S"
+          - AttributeName: "totalPaid"
+            AttributeType: "S"
+        KeySchema:
+          - AttributeName: "orderEarningId"
+            KeyType: "HASH"
+        ProvisionedThroughput:
+          ReadCapacityUnits: 1
+          WriteCapacityUnits: 1
+        GlobalSecondaryIndexes:
+          - IndexName: "providerId-index"
+            KeySchema:
+              - AttributeName: "userId"
+                KeyType: "HASH"
+            Projection:
+              ProjectionType: "ALL"
+            ProvisionedThroughput:
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1
+          - IndexName: "orderId-providerId-index"
+            KeySchema:
+              - AttributeName: "providerId"
+                KeyType: "HASH"
+              - AttributeName: "orderId"
+                KeyType: "RANGE"
+            Projection:
+              ProjectionType: "ALL"
+            ProvisionedThroughput:
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1
+          - IndexName: "paidDate-index"
+            KeySchema:
+              - AttributeName: "paidDate"
+                KeyType: "HASH"
+            Projection:
+              ProjectionType: "ALL"
+            ProvisionedThroughput:
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1
+          - IndexName: "totalEarning-index"
+            KeySchema:
+              - AttributeName: "totalEarning"
+                KeyType: "HASH"
+            Projection:
+              ProjectionType: "ALL"
+            ProvisionedThroughput:
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1
+          - IndexName: "totalPaid-index"
+            KeySchema:
+              - AttributeName: "totalPaid"
+                KeyType: "HASH"
+            Projection:
+              ProjectionType: "ALL"
+            ProvisionedThroughput:
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1
+          - IndexName: "orderId-index"
+            KeySchema:
+              - AttributeName: "orderId"
+                KeyType: "HASH"
+            Projection:
+              ProjectionType: "ALL"
+            ProvisionedThroughput:
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1
+        TableName:  ${self:custom.settings.ORDERL_EARNING_TABLE}
