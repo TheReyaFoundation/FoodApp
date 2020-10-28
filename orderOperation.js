@@ -144,7 +144,7 @@ module.exports.checkPayment = async (event, context) => {
             paymentDetails.paymentDetails["amount"] = paymentDetails.paymentDetails.amount/100; 
             delete paymentDetails['message'];
             console.log("paymentDetais ", paymentDetails.paymentDetails);
-            await dynamoOperations.savePaymentDetails(paymentDetails.paymentDetails);
+            dynamoOperations.savePaymentDetails(paymentDetails.paymentDetails);
 
             Object.keys(products).map(async (key) => {
                 console.log("key is " , key);
@@ -172,6 +172,7 @@ module.exports.checkPayment = async (event, context) => {
             return createResponse(400, { "message": "payment received is not from an authentic source" });
         }
     }catch (err){ 
+        console.log("error is"  , err);
         return createResponse(400, { "message": err });
     }
 }
