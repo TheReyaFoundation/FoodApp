@@ -48,6 +48,8 @@ provider:
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.PAYMENT_TABLE}/index/*"
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.REFERRAL_EARNING_TABLE}"
       - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.REFERRAL_EARNING_TABLE}/index/*"
+      - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.ORDER_EARNING_TABLE}"
+      - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.settings.ORDER_EARNING_TABLE}/index/*"
    - Effect: "Allow"
      Action:
         - s3:PutObject
@@ -874,4 +876,4 @@ resources:
             ProvisionedThroughput:
               ReadCapacityUnits: 1
               WriteCapacityUnits: 1
-        TableName:  ${self:custom.settings.ORDERL_EARNING_TABLE}
+        TableName:  ${self:custom.settings.ORDER_EARNING_TABLE}
