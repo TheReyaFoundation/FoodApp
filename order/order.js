@@ -108,10 +108,26 @@ module.exports.updateOrder = async (event, context) => {
             console.log("insideeee ");
             let orderResponse = await dynamoOperations.updateOrder(orderItem.Items[0].orderId , providerId , orderStatus);
             let providerOrder = orderItem.Items[0]
-            Object.keys(providerOrder.productOfferingIds).map((productOfferingIdsList, index, array) => {
-                //console.log(" get productOfferingId " , productOfferingIdsList);
+            let allProviderOrder = await dynamoOperations.getAllOrderByOrderId(providerOrder.orderId)
+            //let orderItems = (await allProviderOrder).Items
+            let notPicked = false
+            for(let providerOrder1 of allProviderOrder.Items){
+                if(providerOrder1.orderStatus!=='picked'){
+                    notPicked = true;
+                    break;
+                }
+            }
+            if(notPicked){
+                dynamoOperations.updateOrderStatusInOrdersTable(providerOrder.orderId, 'partialPicked')
+            }else{
+                dynamoOperations.updateOrderStatusInOrdersTable(providerOrder.orderId, 'picked')
+            }
+            Object.keys(providerOrder.productOfferingIds).map(async (productOfferingIdsList, index, array) => {
+                console.log(" get productOfferingId " , productOfferingIdsList);
                 //console.log(" get productOffering details from Id " , providerOrderList.productOfferingIds[productOfferingIdsList]);
-                let count  =  providerOrder.productOfferingIds[productOfferingIdsList].count;
+                let productOfferingItem = await dynamoOperations.findProductsOfferingById(productOfferingId);
+                let alreadyPicked = productOfferingItem.Items[0].pickedQuantity || 0
+                let count  =  alreadyPicked + providerOrder.productOfferingIds[productOfferingIdsList].count;
                 //let price =   providerOrder.productOfferingIds[productOfferingIdsList].price;
 
                 dynamoOperations.updatePickedQunatityofProductOffering(productOfferingIdsList, count)

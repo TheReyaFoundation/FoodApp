@@ -341,6 +341,30 @@ function getUserOrders(userId){
     return dynamodb.query(params).promise()
 }
 
+function getAllUserOrderByUserOrderId(userOrderId){
+    var params = {
+        TableName: providerOrdersTable,
+        IndexName: 'userOrder-index',
+        KeyConditionExpression: 'userOrderId = :userOrderId ',
+        ExpressionAttributeValues: {
+            ':userOrderId' : userOrderId
+        }
+    };
+    return dynamodb.query(params).promise()
+}
+
+function getAllOrderByOrderId(orderId){
+    var params = {
+        TableName: providerOrdersTable,
+        IndexName: 'orderId-index',
+        KeyConditionExpression: 'orderId = :orderId ',
+        ExpressionAttributeValues: {
+            ':orderId' : orderId
+        }
+    };
+    return dynamodb.query(params).promise()
+}
+
 function getUserOrderByUserOrderId(userOrderId , providerId){
     var params = {
         TableName: providerOrdersTable,
@@ -670,6 +694,8 @@ module.exports = {
     updateOrder,
     findOrderById,
     getUserOrderByUserOrderId,
+    getAllUserOrderByUserOrderId,
+    getAllOrderByOrderId,
     savePaymentDetails,
     fetchPaymentByRazorPayPaymentId,
     changePaymentStatusToCapture,

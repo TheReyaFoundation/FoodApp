@@ -33,6 +33,7 @@ module.exports.addOffering = async (event, context) => {
         });
         productOffering["productStatus"] = "new"
         productOffering["totalQuantitySold"] = 0;
+        productOffering["pickedQuantity"] = 0;
         console.log("productoffering is"  ,productOffering);
 
         let productOfferTemplateByName = await dynamoOperations.findProductOfferingTemplateByName(productName,userId);
