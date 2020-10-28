@@ -144,31 +144,33 @@ module.exports.checkPayment = async (event, context) => {
             paymentDetails.paymentDetails["amount"] = paymentDetails.paymentDetails.amount/100; 
             delete paymentDetails['message'];
             console.log("paymentDetais ", paymentDetails.paymentDetails);
-            dynamoOperations.savePaymentDetails(paymentDetails.paymentDetails);
+            await dynamoOperations.savePaymentDetails(paymentDetails.paymentDetails);
 
-            Object.keys(products).map(async (key) => {
+            let offeringArray = []
+            await Promise.all(Object.keys(products).map(async (key) => {
                 console.log("key is " , key);
                 Object.keys(products[key]).map(async (productOfferingId) => {
+                let offeringStore = {}
                 console.log("key1" , productOfferingId);  
-                let productOfferingOrderCount =  products[key][productOfferingId]['count']; 
+                let productOfferingOrderCount =  products[key][productOfferingId]['count'];
                 console.log("productOfferingOrderCount" , productOfferingOrderCount);
-                let productOfferingItem = await dynamoOperations.findProductsOfferingById(productOfferingId);
+                offeringStore['offeringId'] = productOfferingId
+                offeringStore['count'] = productOfferingOrderCount
+                offeringArray.push(offeringStore)
+                });
+            }));
+            for(let offering of offeringArray){
+                let productOfferingItem = await dynamoOperations.findProductsOfferingById(offering.offeringId);
                 console.log("productOfferingItem" , productOfferingItem);
                 let totalQuantitySoldBeforeOrder =   productOfferingItem.Items[0].totalQuantitySold || 0;
-                let totalQuantitySoldAfterOrder =  totalQuantitySoldBeforeOrder + productOfferingOrderCount;
-
+                let totalQuantitySoldAfterOrder =  totalQuantitySoldBeforeOrder + offering.count;
                 let totalQuantityLeftBeforeOrder =  productOfferingItem.Items[0].servingCount;
-                let totalQuantityLeftAfterOrder =   productOfferingItem.Items[0].servingCount - productOfferingOrderCount;
+                let totalQuantityLeftAfterOrder =   productOfferingItem.Items[0].servingCount - offering.count;
                 console.log("totalQuantity left before order and after order"  ,totalQuantityLeftBeforeOrder , totalQuantityLeftAfterOrder);
-                
-                // update productOffering table add total quantity sold 
-                // update productOffering table reduce the quantity  of the product
-                
-                dynamoOperations.updateQunatityofProductOffering(productOfferingId,totalQuantityLeftAfterOrder,totalQuantitySoldAfterOrder);
-                });
-            });
-            return createResponse(200, { "message": "Success", paymentDetails: paymentDetails.paymentDetails });
-        } else {
+                await dynamoOperations.updateQunatityofProductOffering(offering.offeringId,totalQuantityLeftAfterOrder,totalQuantitySoldAfterOrder);
+            }
+             return createResponse(200, { "message": "Success", paymentDetails: paymentDetails.paymentDetails });
+        }else {
             return createResponse(400, { "message": "payment received is not from an authentic source" });
         }
     }catch (err){ 

@@ -125,7 +125,7 @@ module.exports.updateOrder = async (event, context) => {
             Object.keys(providerOrder.productOfferingIds).map(async (productOfferingIdsList, index, array) => {
                 console.log(" get productOfferingId " , productOfferingIdsList);
                 //console.log(" get productOffering details from Id " , providerOrderList.productOfferingIds[productOfferingIdsList]);
-                let productOfferingItem = await dynamoOperations.findProductsOfferingById(productOfferingId);
+                let productOfferingItem = await dynamoOperations.findProductsOfferingById(productOfferingIdsList);
                 let alreadyPicked = productOfferingItem.Items[0].pickedQuantity || 0
                 let count  =  alreadyPicked + providerOrder.productOfferingIds[productOfferingIdsList].count;
                 //let price =   providerOrder.productOfferingIds[productOfferingIdsList].price;
