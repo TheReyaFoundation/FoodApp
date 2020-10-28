@@ -596,6 +596,15 @@ resources:
             ProvisionedThroughput: 
               ReadCapacityUnits: 1
               WriteCapacityUnits: 1
+          - IndexName: "userOrder-index"
+            KeySchema:
+              - AttributeName: "userOrderId"
+                KeyType: "HASH"
+            Projection:
+              ProjectionType: "ALL"
+            ProvisionedThroughput:
+              ReadCapacityUnits: 1
+              WriteCapacityUnits: 1
           - IndexName: "orderId-index"
             KeySchema:
               - AttributeName: "orderId"
