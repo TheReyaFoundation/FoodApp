@@ -291,27 +291,28 @@ module.exports.webhookNotification = async (event, context) => {
                       
                 }
             }
-        } else { 
-            // Payment Failed event 
-             // update the order status as failed in db
-            let orderStatus = "failed";
-            console.log("insde failed" , paymentId , razorpayOrderId , id);
-            let paymentDetails = await dynamoOperations.fetchPaymentByRazorPayPaymentId(id);
-            paymentDetails = paymentDetails.Items[0];
-            console.log("paymenDetails" , paymentDetails);
-            paymentId = paymentDetails.paymentId;
-            razorpayOrderId =  paymentDetails.order_id;
-            console.log("payment detail " , paymentDetails);
-            let record = dynamoOperations.changePaymentStatusToFail(paymentId);
-            console.log("record is " , record);
-            await dynamoOperations.updateRecord(record);
+        } 
+        // else { 
+        //     // Payment Failed event 
+        //      // update the order status as failed in db
+        //     let orderStatus = "failed";
+        //     console.log("insde failed" , paymentId , razorpayOrderId , id);
+        //     let paymentDetails = await dynamoOperations.fetchPaymentByRazorPayPaymentId(id);
+        //     paymentDetails = paymentDetails.Items[0];
+        //     console.log("paymenDetails" , paymentDetails);
+        //     paymentId = paymentDetails.paymentId;
+        //     razorpayOrderId =  paymentDetails.order_id;
+        //     console.log("payment detail " , paymentDetails);
+        //     let record = dynamoOperations.changePaymentStatusToFail(paymentId);
+        //     console.log("record is " , record);
+        //     await dynamoOperations.updateRecord(record);
            
-            // update orderStatus to failed in Orders Table
-            let orderDetails = await dynamoOperations.findOrderByRazorPayOrderId(razorpayOrderId);
-            let orderId = orderDetails.Items[0].orderId;
-            await dynamoOperations.updateOrderStatusInOrdersTable(orderId ,orderStatus);
+        //     // update orderStatus to failed in Orders Table
+        //     let orderDetails = await dynamoOperations.findOrderByRazorPayOrderId(razorpayOrderId);
+        //     let orderId = orderDetails.Items[0].orderId;
+        //     await dynamoOperations.updateOrderStatusInOrdersTable(orderId ,orderStatus);
 
-        }
+        // }
 
         return createResponse(200, { message: "webhook coming from valid source" });
     }
