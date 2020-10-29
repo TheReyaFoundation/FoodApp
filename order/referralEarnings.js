@@ -41,19 +41,22 @@ module.exports.getUserEarningsByDateAndUser = async (event, context) => {
         let index = 0
         if(earnings && earnings.Count>0) {
             earnings.Items.forEach((Item) => {
+                console.log("makeEarningsResponse",makeEarningsResponse[Item.commissionForUserId])
                 totalReferralEarning = +totalReferralEarning + +parseFloat(Item.commission)
-                if (makeEarningsResponse[Item.commissionForUserId]) {
+                if (makeEarningsResponse[Item.commissionForUserId]!=undefined) {
                     let i = makeEarningsResponse[Item.commissionForUserId]
-                    earningsResponse['referredUsers'][i]['totalReferralAmount'] = +earningsResponse['referredUsers'][i]['totalReferralAmount'] + +Item.commission
+                    console.log('i', i)
+                    console.log(earningsResponse['referredUsers'][i])
+                    earningsResponse['referredUsers'][i].totalReferralAmount = +earningsResponse['referredUsers'][i].totalReferralAmount + +Item.commission
                 } else {
                     console.log("else", Item)
                     makeEarningsResponse[Item.commissionForUserId] = index
-                    earningsResponse['referredUsers'] = [{
+                    earningsResponse['referredUsers'][index] = {
                         userName: Item.commissionForUserName,
                         userType: Item.commissionForUserType,
                         userId: Item.commissionForUserId,
                         totalReferralAmount: Item.commission,
-                    }]
+                    }
                     index++
                 }
             })
