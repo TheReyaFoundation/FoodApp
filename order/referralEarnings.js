@@ -47,7 +47,7 @@ module.exports.getUserEarningsByDateAndUser = async (event, context) => {
                     let i = makeEarningsResponse[Item.commissionForUserId]
                     console.log('i', i)
                     console.log(earningsResponse['referredUsers'][i])
-                    earningsResponse['referredUsers'][i].totalReferralAmount = +earningsResponse['referredUsers'][i].totalReferralAmount + +Item.commission
+                    earningsResponse['referredUsers'][i].totalReferralAmount = (+earningsResponse['referredUsers'][i].totalReferralAmount + +Item.commission).toFixed(2)
                 } else {
                     console.log("else", Item)
                     makeEarningsResponse[Item.commissionForUserId] = index
@@ -61,9 +61,9 @@ module.exports.getUserEarningsByDateAndUser = async (event, context) => {
                 }
             })
         }
-        earningsResponse['totalReferralEarning'] = totalReferralEarning
-        earningsResponse['totalReferralPaid'] = totalReferralPaid
-        earningsResponse['totalReferralEarningTillDate'] = totalReferralEarningTillDate
+        earningsResponse['totalReferralEarning'] = totalReferralEarning.toFixed(2)
+        earningsResponse['totalReferralPaid'] = totalReferralPaid.toFixed(2)
+        earningsResponse['totalReferralEarningTillDate'] = totalReferralEarningTillDate.toFixed(2)
         earningsResponse['allReferrals'] = allReferrals.Items
 
         return createResponse(200, {"message": "get earnings successful", earnings: earningsResponse});

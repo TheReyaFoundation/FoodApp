@@ -122,16 +122,25 @@ module.exports.updateOrder = async (event, context) => {
             }else{
                 await dynamoOperations.updateOrderStatusInOrdersTable(providerOrder.orderId, 'picked')
             }
-            Object.keys(providerOrder.productOfferingIds).map(async (productOfferingIdsList, index, array) => {
+            console.log("providerOrder.productOfferingIds",providerOrder.productOfferingIds)
+            let pickedOfferingsArray = []
+            await Promise.all(Object.keys(providerOrder.productOfferingIds).map(async (productOfferingIdsList, index, array) => {
+                let pickedOfferings = {}
                 console.log(" get productOfferingId " , productOfferingIdsList);
                 //console.log(" get productOffering details from Id " , providerOrderList.productOfferingIds[productOfferingIdsList]);
-                let productOfferingItem = await dynamoOperations.findProductsOfferingById(productOfferingIdsList);
+                pickedOfferings['offeringId'] = productOfferingIdsList
+                pickedOfferings['count'] = providerOrder.productOfferingIds[productOfferingIdsList].count
+                pickedOfferingsArray.push(pickedOfferings)
+            }));
+            for(let offering of pickedOfferingsArray){
+                let productOfferingItem = await dynamoOperations.findProductsOfferingById(offering.offeringId);
                 let alreadyPicked = productOfferingItem.Items[0].pickedQuantity || 0
-                let count  =  alreadyPicked + providerOrder.productOfferingIds[productOfferingIdsList].count;
+                let count  =  alreadyPicked + offering.count;
+                console.log("count alreadyPicked", count + "  "+alreadyPicked)
                 //let price =   providerOrder.productOfferingIds[productOfferingIdsList].price;
 
-                await dynamoOperations.updatePickedQunatityofProductOffering(productOfferingIdsList, count)
-            });
+                await dynamoOperations.updatePickedQunatityofProductOffering(offering.offeringId, count)
+            }
             console.log("Update Order orderId:", orderResponse);
 
             return createResponse(200, {"message": "order updated successfully", order: orderResponse.Attributes});
