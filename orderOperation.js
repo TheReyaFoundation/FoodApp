@@ -268,9 +268,9 @@ module.exports.webhookNotification = async (event, context) => {
             //check the status of the payment in db 
             console.log("inside captured");
             console.log("paymentDetails are ", paymentDetails.Items[0]);
-            razorpayOrderId =  paymentDetails.Items[0].order_id;
             if (paymentDetails.Count > 0) {
                 paymentDetails = paymentDetails.Items[0];
+                razorpayOrderId =  paymentDetails.order_id;
                 paymentId = paymentDetails.paymentId;
                 if (paymentDetails.status !== "captured") {
                     // update the payment details in db
@@ -284,6 +284,12 @@ module.exports.webhookNotification = async (event, context) => {
                     let orderId = orderDetails.Items[0].orderId;
                     console.log("orderId" , orderId);
                     await dynamoOperations.updateOrderStatusInOrdersTable(orderId , orderStatus);
+                    let allProviderOrder = await dynamoOperations.getAllOrderByOrderId(orderId)
+                    for(let providerOrder1 of allProviderOrder.Items){
+                        if(providerOrder1.orderStatus!=='picked'){
+                            await dynamoOperations.updateOrder(orderId , providerOrder1.providerId , orderStatus);
+                        }
+                    }
 
                     // update orderStatus in Table 
                 }else{
@@ -291,6 +297,12 @@ module.exports.webhookNotification = async (event, context) => {
                     let orderDetails = await dynamoOperations.findOrderByRazorPayOrderId(razorpayOrderId);
                     let orderId = orderDetails.Items[0].orderId;
                    await dynamoOperations.updateOrderStatusInOrdersTable(orderId ,orderStatus);
+                    let allProviderOrder = await dynamoOperations.getAllOrderByOrderId(orderId)
+                    for(let providerOrder1 of allProviderOrder.Items){
+                        if(providerOrder1.orderStatus!=='picked'){
+                            await dynamoOperations.updateOrder(orderId , providerOrder1.providerId , orderStatus);
+                        }
+                    }
                       
                 }
             }

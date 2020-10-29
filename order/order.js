@@ -238,7 +238,7 @@ module.exports.getProviderOrderList = async (event, context) => {
     let totalCountOfOfferSoldForfProviderArray = [];
     let totalOrderCount = 0;
     for (const providerOrderList of providerOrderLists.Items) {
-        if(providerOrderList.orderStatus!='created' && providerOrderList.orderStatus!='failed') {
+        if(providerOrderList.orderStatus!='created' && providerOrderList.orderStatus!='failed' && providerOrderList.orderStatus!='captured') {
             totalOrderCount = totalOrderCount+1
             console.log("providerOrderListttt", providerOrderList);
             console.log("productOfferingDetail", providerOrderList.productOfferingIds);
