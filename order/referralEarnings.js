@@ -39,23 +39,25 @@ module.exports.getUserEarningsByDateAndUser = async (event, context) => {
         let totalReferralEarningTillDate = 0
         earningsResponse['referredUsers'] = []
         let index = 0
-        earnings.Items.forEach((Item) =>{
-            totalReferralEarning = +totalReferralEarning + +parseFloat(Item.commission)
-            if(makeEarningsResponse[Item.commissionForUserId]){
-                let i = makeEarningsResponse[Item.commissionForUserId]
-                earningsResponse['referredUsers'][i]['totalReferralAmount'] = +earningsResponse['referredUsers'][i]['totalReferralAmount'] + +Item.commission
-            }else{
-                console.log("else",Item)
-                makeEarningsResponse[Item.commissionForUserId] = index
-                earningsResponse['referredUsers'] = [{
-                    userName: Item.commissionForUserName,
-                    userType: Item.commissionForUserType,
-                    userId: Item.commissionForUserId,
-                    totalReferralAmount: Item.commission,
-                }]
-                index++
-            }
-        })
+        if(earnings && earnings.Count>0) {
+            earnings.Items.forEach((Item) => {
+                totalReferralEarning = +totalReferralEarning + +parseFloat(Item.commission)
+                if (makeEarningsResponse[Item.commissionForUserId]) {
+                    let i = makeEarningsResponse[Item.commissionForUserId]
+                    earningsResponse['referredUsers'][i]['totalReferralAmount'] = +earningsResponse['referredUsers'][i]['totalReferralAmount'] + +Item.commission
+                } else {
+                    console.log("else", Item)
+                    makeEarningsResponse[Item.commissionForUserId] = index
+                    earningsResponse['referredUsers'] = [{
+                        userName: Item.commissionForUserName,
+                        userType: Item.commissionForUserType,
+                        userId: Item.commissionForUserId,
+                        totalReferralAmount: Item.commission,
+                    }]
+                    index++
+                }
+            })
+        }
         earningsResponse['totalReferralEarning'] = totalReferralEarning
         earningsResponse['totalReferralPaid'] = totalReferralPaid
         earningsResponse['totalReferralEarningTillDate'] = totalReferralEarningTillDate
