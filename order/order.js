@@ -118,9 +118,9 @@ module.exports.updateOrder = async (event, context) => {
                 }
             }
             if(notPicked){
-                dynamoOperations.updateOrderStatusInOrdersTable(providerOrder.orderId, 'partialPicked')
+                await dynamoOperations.updateOrderStatusInOrdersTable(providerOrder.orderId, 'partialPicked')
             }else{
-                dynamoOperations.updateOrderStatusInOrdersTable(providerOrder.orderId, 'picked')
+                await dynamoOperations.updateOrderStatusInOrdersTable(providerOrder.orderId, 'picked')
             }
             Object.keys(providerOrder.productOfferingIds).map(async (productOfferingIdsList, index, array) => {
                 console.log(" get productOfferingId " , productOfferingIdsList);
@@ -130,7 +130,7 @@ module.exports.updateOrder = async (event, context) => {
                 let count  =  alreadyPicked + providerOrder.productOfferingIds[productOfferingIdsList].count;
                 //let price =   providerOrder.productOfferingIds[productOfferingIdsList].price;
 
-                dynamoOperations.updatePickedQunatityofProductOffering(productOfferingIdsList, count)
+                await dynamoOperations.updatePickedQunatityofProductOffering(productOfferingIdsList, count)
             });
             console.log("Update Order orderId:", orderResponse);
 
