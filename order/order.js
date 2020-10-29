@@ -236,20 +236,25 @@ module.exports.getProviderOrderList = async (event, context) => {
 
     let totalEarningOfProviderArray = [];
     let totalCountOfOfferSoldForfProviderArray = [];
+    let totalOrderCount = 0;
     for (const providerOrderList of providerOrderLists.Items) {
-        console.log("providerOrderListttt" , providerOrderList);
-        console.log("productOfferingDetail" , providerOrderList.productOfferingIds);
-        Object.keys(providerOrderList.productOfferingIds).map((productOfferingIdsList, index, array) => {
-        console.log(" get productOfferingId " , productOfferingIdsList);
-        console.log(" get productOffering details from Id " , providerOrderList.productOfferingIds[productOfferingIdsList]);
-        let count  =  providerOrderList.productOfferingIds[productOfferingIdsList].count;
-        let price =   providerOrderList.productOfferingIds[productOfferingIdsList].price;
+        if(providerOrderList.orderStatus!='created' && providerOrderList.orderStatus!='failed') {
+            totalOrderCount = totalOrderCount+1
+            console.log("providerOrderListttt", providerOrderList);
+            console.log("productOfferingDetail", providerOrderList.productOfferingIds);
+            Object.keys(providerOrderList.productOfferingIds).map((productOfferingIdsList, index, array) => {
+                console.log(" get productOfferingId ", productOfferingIdsList);
+                console.log(" get productOffering details from Id ", providerOrderList.productOfferingIds[productOfferingIdsList]);
+                let count = providerOrderList.productOfferingIds[productOfferingIdsList].count;
+                let price = providerOrderList.productOfferingIds[productOfferingIdsList].price;
 
-        totalEarningOfProviderArray.push(price); 
-        totalCountOfOfferSoldForfProviderArray.push(count);
-    });
+                totalEarningOfProviderArray.push(price);
+                totalCountOfOfferSoldForfProviderArray.push(count);
+
+            });
+        }
 }
-    console.log("Total Orders Provider has got" , providerOrderLists.Count);
+    console.log("Total Orders Provider has got" , totalOrderCount);
     let totalEarningOfProvider = totalEarningOfProviderArray.reduce(function(a, b){return a + b;}, 0);
     let totalCountOfOfferSoldForfProvider = totalCountOfOfferSoldForfProviderArray.reduce(function(a, b){return a + b;}, 0);
     console.log("Total earning  the provider has done for all orders" , totalEarningOfProvider)
@@ -259,7 +264,7 @@ module.exports.getProviderOrderList = async (event, context) => {
             "providerOrderLists": providerOrderLists ,
             "totalEarningOfProvider" : totalEarningOfProvider,
             "totalCountOfProductOfferingSoldByfProvider" : totalCountOfOfferSoldForfProvider,
-            "totalProviderOrdersCount"  :  providerOrderLists.Count
+            "totalProviderOrdersCount"  :  totalOrderCount
         });
 
 }
