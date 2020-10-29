@@ -167,7 +167,7 @@ module.exports.checkPayment = async (event, context) => {
                 let totalQuantityLeftBeforeOrder =  productOfferingItem.Items[0].servingCount;
                 let totalQuantityLeftAfterOrder =   productOfferingItem.Items[0].servingCount - offering.count;
                 console.log("totalQuantity left before order and after order"  ,totalQuantityLeftBeforeOrder , totalQuantityLeftAfterOrder);
-                await dynamoOperations.updateQunatityofProductOffering(offering.offeringId,totalQuantityLeftAfterOrder,totalQuantitySoldAfterOrder);
+                await dynamoOperations.updateQunatityofProductOffering(offering.offeringId,totalQuantityLeftBeforeOrder,totalQuantitySoldAfterOrder);
             }
              return createResponse(200, { "message": "Success", paymentDetails: paymentDetails.paymentDetails });
         }else {
