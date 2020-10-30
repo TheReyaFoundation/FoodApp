@@ -251,7 +251,7 @@ module.exports.webhookNotification = async (event, context) => {
 
     let expected_signature = sha256.hmac(webHookSecretKey, body);
     console.log("expected signature is ", expected_signature);
-    if (expected_signature == received_signature) {
+    if (expected_signature !== received_signature) {
         return createResponse(400, { message: "Not validate webhook"});
     }else {
         let webhookBody = JSON.parse(event.body);
