@@ -238,9 +238,6 @@ module.exports.fetchCardDetailsforPayment = async (event, context) => {
 
 // Webhook Notification events  
 module.exports.webhookNotification = async (event, context) => {
-    let paymentId;
-    let razorpayOrderId;
-    const ipaddresses = event.headers['X-Forwarded-For'] || event.headers['x-forwarded-for'] || '127.0.0.1';
     const razorPaySignature = event.headers['X-Razorpay-Signature'];
     console.log("razorPaysignature", razorPaySignature);
     console.log("webhookNotification", JSON.parse(event.body));
@@ -254,86 +251,36 @@ module.exports.webhookNotification = async (event, context) => {
 
     let expected_signature = sha256.hmac(webHookSecretKey, body);
     console.log("expected signature is ", expected_signature);
-    if (expected_signature !== received_signature) {
+    if (expected_signature == received_signature) {
         return createResponse(400, { message: "Not validate webhook"});
-    } else {
+    }else {
         let webhookBody = JSON.parse(event.body);
         console.log("body is ", webhookBody, webhookBody.event);
         let { id, amount, currency, method, email, contact, order_id, captured } = webhookBody.payload.payment.entity;
         console.log("amount", id, amount, currency, method, email, contact, order_id, captured);
-        console.log("order_id", order_id);
-        let paymentDetails = await dynamoOperations.fetchPaymentByRazorPayPaymentId(id);
         if (webhookBody.event === "payment.captured") {
             let orderStatus = "captured";
             //check the status of the payment in db 
             console.log("inside captured");
-            console.log("paymentDetails are ", paymentDetails.Items[0]);
-            if (paymentDetails.Count > 0) {
-                paymentDetails = paymentDetails.Items[0];
-                razorpayOrderId =  paymentDetails.order_id;
-                paymentId = paymentDetails.paymentId;
-                if (paymentDetails.status !== "captured") {
-                    // update the payment details in db
-                    //set the  status to captured  ,  captured to true  
-                    let record = dynamoOperations.changePaymentStatusToCapture(paymentId);
-                    console.log("record id ", record);
-                    await dynamoOperations.updateRecord(record);
-                    //get orderStatus and update order status in orders table
-                    let orderDetails = await dynamoOperations.findOrderByRazorPayOrderId(razorpayOrderId);
-                    console.log("orderDetails are " , orderDetails.Items[0]);
-                    let orderId = orderDetails.Items[0].orderId;
-                    console.log("orderId" , orderId);
-                    await dynamoOperations.updateOrderStatusInOrdersTable(orderId , orderStatus);
-                    let allProviderOrder = await dynamoOperations.getAllOrderByOrderId(orderId)
-                    for(let providerOrder1 of allProviderOrder.Items){
-                        if(providerOrder1.orderStatus!=='picked'){
-                            await dynamoOperations.updateOrder(orderId , providerOrder1.providerId , orderStatus);
-                        }
-                    }
-
-                    // update orderStatus in Table 
-                }else{
-                    console.log("update ordertatus");
-                    let orderDetails = await dynamoOperations.findOrderByRazorPayOrderId(razorpayOrderId);
-                    let orderId = orderDetails.Items[0].orderId;
-                   await dynamoOperations.updateOrderStatusInOrdersTable(orderId ,orderStatus);
-                    let allProviderOrder = await dynamoOperations.getAllOrderByOrderId(orderId)
-                    for(let providerOrder1 of allProviderOrder.Items){
-                        if(providerOrder1.orderStatus!=='picked'){
-                            await dynamoOperations.updateOrder(orderId , providerOrder1.providerId , orderStatus);
-                        }
-                    }
-                      
+           //get orderStatus and update order status in orders table
+            let orderDetails = await dynamoOperations.findOrderByRazorPayOrderId(order_id);
+            console.log("orderDetails are " , orderDetails.Items[0]);
+            let orderId = orderDetails.Items[0].orderId;
+            console.log("orderId" , orderId);
+            await dynamoOperations.updateOrderStatusInOrdersTable(orderId , orderStatus);
+            let allProviderOrder = await dynamoOperations.getAllOrderByOrderId(orderId)
+            for(let providerOrder1 of allProviderOrder.Items){
+                if(providerOrder1.orderStatus!=='picked'){
+                    await dynamoOperations.updateOrder(orderId , providerOrder1.providerId , orderStatus);
                 }
             }
-        } 
-        // else { 
-        //     // Payment Failed event 
-        //      // update the order status as failed in db
-        //     let orderStatus = "failed";
-        //     console.log("insde failed" , paymentId , razorpayOrderId , id);
-        //     let paymentDetails = await dynamoOperations.fetchPaymentByRazorPayPaymentId(id);
-        //     paymentDetails = paymentDetails.Items[0];
-        //     console.log("paymenDetails" , paymentDetails);
-        //     paymentId = paymentDetails.paymentId;
-        //     razorpayOrderId =  paymentDetails.order_id;
-        //     console.log("payment detail " , paymentDetails);
-        //     let record = dynamoOperations.changePaymentStatusToFail(paymentId);
-        //     console.log("record is " , record);
-        //     await dynamoOperations.updateRecord(record);
-           
-        //     // update orderStatus to failed in Orders Table
-        //     let orderDetails = await dynamoOperations.findOrderByRazorPayOrderId(razorpayOrderId);
-        //     let orderId = orderDetails.Items[0].orderId;
-        //     await dynamoOperations.updateOrderStatusInOrdersTable(orderId ,orderStatus);
-
-        // }
-
-        return createResponse(200, { message: "webhook coming from valid source" });
-    }
-
-
+        }
+    } 
+    return createResponse(200, { message: "webhook coming from valid source" });
 }
+
+
+
 
 
 // Used to change the status from of payment authorized to captured
