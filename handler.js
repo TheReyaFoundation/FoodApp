@@ -660,7 +660,7 @@ module.exports.getCommission = async (event, context) => {
   }else if(reqBody.reqType==='getOrderEarings'){
     return orderEarnings.getEarningsAndPaid(event,context)
   }
-  else if(reqBody.reqType==='getMembers'){
+  else if(reqBody.reqType==='getReferredUsers'){
     let userId  = reqBody.userId;
     if(!userId){
       return createResponse(400, { "message": "userId Missing in the request Body"}); 
@@ -670,6 +670,24 @@ module.exports.getCommission = async (event, context) => {
       return createResponse(200, listOfMenbers.Items); 
     }else {
       return createResponse(400, { "message": "No Referrers found"}); 
+    }
+  }
+  else if(reqBody.reqType==='getMembers'){
+    let listOfMemberArray = [];
+    let userId  = reqBody.userId;
+    if(!userId){
+      return createResponse(400, { "message": "userId Missing in the request Body"}); 
+    } 
+    let listOfMember = await dynamoOperations.findUserById(userId);
+    if(listOfMember.Items[0] && listOfMember.Items[0].joinedConsumerIds){
+        let membersLists = listOfMember.Items[0].joinedConsumerIds;
+        for(let membersList of membersLists){
+          let listOfMember = await dynamoOperations.findUserById(membersList);
+          listOfMemberArray.push(listOfMember.Items[0]);
+        }
+        return createResponse(200, listOfMemberArray );  
+    }else {
+      return createResponse(400, { "message": "No User found or No members found associated with the user"}); 
     }
   }
 }
