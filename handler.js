@@ -554,7 +554,7 @@ module.exports.createAdmin = async (event, context) => {
   });
 
   user["referralCode"] = uniqueCode
-  user["userStatus"] = "Active"
+  user["userStatus"] = "InActive"
   user["userType"] = 'admin'
   user["userId"] = uuidv4();
   user["createdAt"] = new Date().toISOString();
@@ -659,5 +659,17 @@ module.exports.getCommission = async (event, context) => {
     return orderEarnings.updateOrderEarnings(event,context)
   }else if(reqBody.reqType==='getOrderEarings'){
     return orderEarnings.getEarningsAndPaid(event,context)
+  }
+  else if(reqBody.reqType==='getMembers'){
+    let userId  = reqBody.userId;
+    if(!userId){
+      return createResponse(400, { "message": "userId Missing in the request Body"}); 
+    } 
+    let listOfMenbers = await dynamoOperations.findUsersByReferredById(userId);
+    if(listOfMenbers.Count>0){
+      return createResponse(200, listOfMenbers.Items); 
+    }else {
+      return createResponse(400, { "message": "No Referrers found"}); 
+    }
   }
 }
