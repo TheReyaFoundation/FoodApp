@@ -89,7 +89,7 @@ module.exports.createProvider = async (event, context) => {
       let updatedRecordPro = await dynamoOperations.updateUser(paramsPro);
     }
     user["referralCode"] = uniqueCode
-    user["userStatus"] = "InActive"
+    user["userStatus"] = "Active"
     user["userType"] = 'provider_consumer'
     user["userId"] = userId;
     user["createdAt"] = new Date().toISOString();
