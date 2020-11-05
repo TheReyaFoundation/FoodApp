@@ -330,7 +330,7 @@ resources:
         - AttributeName: userId
           KeyType: HASH
         ProvisionedThroughput:
-          ReadCapacityUnits: 1
+          ReadCapacityUnits: 5
           WriteCapacityUnits: 1
         GlobalSecondaryIndexes: 
           - 
@@ -342,7 +342,7 @@ resources:
             Projection:
               ProjectionType: "ALL"
             ProvisionedThroughput: 
-             ReadCapacityUnits: 1
+             ReadCapacityUnits: 5
              WriteCapacityUnits: 1
           - 
             IndexName: "userStatus-Index"
@@ -353,7 +353,7 @@ resources:
             Projection:
               ProjectionType: "ALL"
             ProvisionedThroughput: 
-             ReadCapacityUnits: 1
+             ReadCapacityUnits: 5
              WriteCapacityUnits: 1
           - 
             IndexName: "userType-Index"
@@ -364,7 +364,7 @@ resources:
             Projection:
               ProjectionType: "ALL"
             ProvisionedThroughput: 
-             ReadCapacityUnits: 1
+             ReadCapacityUnits: 5
              WriteCapacityUnits: 1
           - IndexName: "referredById-index"
             KeySchema:
@@ -373,7 +373,7 @@ resources:
             Projection:
               ProjectionType: "ALL"
             ProvisionedThroughput:
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
           - IndexName: "referralCode-index"
             KeySchema:
@@ -382,7 +382,7 @@ resources:
             Projection:
               ProjectionType: "ALL"
             ProvisionedThroughput:
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
         TableName: ${self:custom.settings.USERS_TABLE}
       
@@ -404,7 +404,7 @@ resources:
           - AttributeName: "productOfferingId"
             KeyType: "HASH"
         ProvisionedThroughput:
-          ReadCapacityUnits: 1
+          ReadCapacityUnits: 5
           WriteCapacityUnits: 1
         GlobalSecondaryIndexes: 
           - 
@@ -419,7 +419,7 @@ resources:
             Projection:
               ProjectionType: "ALL" 
             ProvisionedThroughput: 
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
           - 
             IndexName: "productStatus-index"
@@ -430,7 +430,7 @@ resources:
             Projection:
               ProjectionType: "ALL" 
             ProvisionedThroughput: 
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
           - 
             IndexName: "pickUpLocationId-index"
@@ -441,7 +441,7 @@ resources:
             Projection:
               ProjectionType: "ALL" 
             ProvisionedThroughput: 
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1           
         TableName:  ${self:custom.settings.PRODUCT_OFFERING_TABLE}
 
@@ -455,7 +455,7 @@ resources:
           - AttributeName: "phoneNumber"
             KeyType: "HASH"
         ProvisionedThroughput:
-          ReadCapacityUnits: 1
+          ReadCapacityUnits: 5
           WriteCapacityUnits: 1
         TableName:  ${self:custom.settings.OTP_TABLE}
 
@@ -477,7 +477,7 @@ resources:
           - AttributeName: "orderId"
             KeyType: "HASH"
         ProvisionedThroughput:
-          ReadCapacityUnits: 1
+          ReadCapacityUnits: 5
           WriteCapacityUnits: 1
         GlobalSecondaryIndexes:
           - IndexName: "orderId-userId-index"
@@ -489,7 +489,7 @@ resources:
             Projection:
               ProjectionType: "ALL"
             ProvisionedThroughput:
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
           - IndexName: "orderId-orderStatus-index"
             KeySchema:
@@ -500,7 +500,7 @@ resources:
             Projection:
               ProjectionType: "ALL"
             ProvisionedThroughput:
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
           - IndexName: "userId-orderStatus-index"
             KeySchema:
@@ -511,7 +511,7 @@ resources:
             Projection:
               ProjectionType: "ALL"
             ProvisionedThroughput:
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
           - IndexName: "userId-index"
             KeySchema:
@@ -520,7 +520,7 @@ resources:
             Projection:
               ProjectionType: "ALL"
             ProvisionedThroughput:
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
           - IndexName: "orderStatus-index"
             KeySchema:
@@ -529,7 +529,7 @@ resources:
             Projection:
               ProjectionType: "ALL"
             ProvisionedThroughput:
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
           - IndexName: "razorpayOrderId-index"
             KeySchema:
@@ -538,7 +538,7 @@ resources:
             Projection:
               ProjectionType: "ALL"
             ProvisionedThroughput:
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
           - IndexName: "userOrderId-index"
             KeySchema:
@@ -547,7 +547,7 @@ resources:
             Projection:
               ProjectionType: "ALL"
             ProvisionedThroughput:
-                ReadCapacityUnits: 1
+                ReadCapacityUnits: 5
                 WriteCapacityUnits: 1
         TableName:  ${self:custom.settings.ORDER_TABLE}
 
@@ -567,7 +567,7 @@ resources:
           - AttributeName: "providerId"
             KeyType: "RANGE"
         ProvisionedThroughput:
-          ReadCapacityUnits: 1
+          ReadCapacityUnits: 5
           WriteCapacityUnits: 1
         GlobalSecondaryIndexes: 
           - 
@@ -579,7 +579,7 @@ resources:
             Projection:
               ProjectionType: "ALL" 
             ProvisionedThroughput: 
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
               
           - 
@@ -594,7 +594,7 @@ resources:
             Projection:
               ProjectionType: "ALL" 
             ProvisionedThroughput: 
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
           - IndexName: "userOrder-index"
             KeySchema:
@@ -603,7 +603,7 @@ resources:
             Projection:
               ProjectionType: "ALL"
             ProvisionedThroughput:
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
           - IndexName: "orderId-index"
             KeySchema:
@@ -612,7 +612,7 @@ resources:
             Projection:
               ProjectionType: "ALL"
             ProvisionedThroughput:
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
         TableName:  ${self:custom.settings.PROVIDER_ORDERS_TABLE}
 
@@ -630,7 +630,7 @@ resources:
           - AttributeName: "paymentId"
             KeyType: "HASH"
         ProvisionedThroughput:
-          ReadCapacityUnits: 1
+          ReadCapacityUnits: 5
           WriteCapacityUnits: 1
         GlobalSecondaryIndexes: 
           - 
@@ -643,7 +643,7 @@ resources:
             Projection:
               ProjectionType: "ALL" 
             ProvisionedThroughput: 
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
           - 
             IndexName: "razorPayPaymentId-index"
@@ -654,7 +654,7 @@ resources:
             Projection:
               ProjectionType: "ALL" 
             ProvisionedThroughput: 
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
           - 
             IndexName: "userId-index"
@@ -665,7 +665,7 @@ resources:
             Projection:
               ProjectionType: "ALL" 
             ProvisionedThroughput: 
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1           
         TableName:  ${self:custom.settings.PAYMENT_TABLE}
 
@@ -685,7 +685,7 @@ resources:
           - AttributeName: "productOfferTemplateId"
             KeyType: "HASH"
         ProvisionedThroughput:
-          ReadCapacityUnits: 1
+          ReadCapacityUnits: 5
           WriteCapacityUnits: 1
         GlobalSecondaryIndexes: 
           - 
@@ -698,7 +698,7 @@ resources:
             Projection:
               ProjectionType: "ALL" 
             ProvisionedThroughput: 
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
           - 
             IndexName: "productOfferingId-index"
@@ -709,7 +709,7 @@ resources:
             Projection:
               ProjectionType: "ALL" 
             ProvisionedThroughput: 
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
           - 
             IndexName: "productName-index"
@@ -720,7 +720,7 @@ resources:
             Projection:
               ProjectionType: "ALL" 
             ProvisionedThroughput: 
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
         TableName:  ${self:custom.settings.PRODUCT_OFFERING_TEMPLATE_TABLE}
 
@@ -744,7 +744,7 @@ resources:
           - AttributeName: "referralEarningId"
             KeyType: "HASH"
         ProvisionedThroughput:
-          ReadCapacityUnits: 1
+          ReadCapacityUnits: 5
           WriteCapacityUnits: 1
         GlobalSecondaryIndexes:
           - IndexName: "userId-index"
@@ -754,7 +754,7 @@ resources:
             Projection:
               ProjectionType: "ALL"
             ProvisionedThroughput:
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
           - IndexName: "commissionDate-userId-index"
             KeySchema:
@@ -765,7 +765,7 @@ resources:
             Projection:
               ProjectionType: "ALL"
             ProvisionedThroughput:
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
           - IndexName: "userId-index"
             KeySchema:
@@ -774,7 +774,7 @@ resources:
             Projection:
               ProjectionType: "ALL"
             ProvisionedThroughput:
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
           - IndexName: "commissionForUserId-commissionForUserType-index"
             KeySchema:
@@ -785,7 +785,7 @@ resources:
             Projection:
               ProjectionType: "ALL"
             ProvisionedThroughput:
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
           - IndexName: "orderId-index"
             KeySchema:
@@ -794,7 +794,7 @@ resources:
             Projection:
               ProjectionType: "ALL"
             ProvisionedThroughput:
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
         TableName:  ${self:custom.settings.REFERRAL_EARNING_TABLE}
     ORDEREARNINGTABLE:
@@ -817,7 +817,7 @@ resources:
           - AttributeName: "orderEarningId"
             KeyType: "HASH"
         ProvisionedThroughput:
-          ReadCapacityUnits: 1
+          ReadCapacityUnits: 5
           WriteCapacityUnits: 1
         GlobalSecondaryIndexes:
           - IndexName: "providerId-index"
@@ -827,7 +827,7 @@ resources:
             Projection:
               ProjectionType: "ALL"
             ProvisionedThroughput:
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
           - IndexName: "providerId-orderId-index"
             KeySchema:
@@ -838,7 +838,7 @@ resources:
             Projection:
               ProjectionType: "ALL"
             ProvisionedThroughput:
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
           - IndexName: "paidDate-index"
             KeySchema:
@@ -847,7 +847,7 @@ resources:
             Projection:
               ProjectionType: "ALL"
             ProvisionedThroughput:
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
           - IndexName: "totalEarning-index"
             KeySchema:
@@ -856,7 +856,7 @@ resources:
             Projection:
               ProjectionType: "ALL"
             ProvisionedThroughput:
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
           - IndexName: "totalPaid-index"
             KeySchema:
@@ -865,7 +865,7 @@ resources:
             Projection:
               ProjectionType: "ALL"
             ProvisionedThroughput:
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
           - IndexName: "orderId-index"
             KeySchema:
@@ -874,6 +874,6 @@ resources:
             Projection:
               ProjectionType: "ALL"
             ProvisionedThroughput:
-              ReadCapacityUnits: 1
+              ReadCapacityUnits: 5
               WriteCapacityUnits: 1
         TableName:  ${self:custom.settings.ORDER_EARNING_TABLE}
