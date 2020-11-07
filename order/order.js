@@ -56,6 +56,7 @@ module.exports.placeOrder = async (reqBody) => {
                 providerCommissionDetails['commission'] = ((totalProviderPrice / 100) * 6).toFixed(2)
                 providerCommissionDetails['commissionDate'] = new Date().toISOString().substr(0, 10)
                 providerCommissionDetails['orderId'] = order["orderId"];
+                providerCommissionDetails['orderStatus'] = "created";
                 providerCommissionDetails['referralEarningId'] = uuidv4()
             }
             providersProducts['productOfferingIds'] = products[key];
@@ -84,6 +85,7 @@ module.exports.placeOrder = async (reqBody) => {
             userCommissionDetails['commission'] = ((totalPrice / 100) * 3).toFixed(2)
             userCommissionDetails['commissionDate'] = new Date().toISOString().substr(0, 10)
             userCommissionDetails['orderId'] = order["orderId"];
+            userCommissionDetails['orderStatus'] = "created";
             userCommissionDetails['referralEarningId'] = uuidv4()
             dynamoOperations.saveReferralEarnings(userCommissionDetails);
         }
@@ -119,8 +121,20 @@ module.exports.updateOrder = async (event, context) => {
             }
             if(notPicked){
                 await dynamoOperations.updateOrderStatusInOrdersTable(providerOrder.orderId, 'partialPicked')
+                let allReferralOrder = await dynamoOperations.getAllOrderByOrderId(providerOrder.orderId)
+                for(let referralOrder of allReferralOrder.Items){
+                    if(referralOrder.orderStatus && referralOrder.orderStatus!=='picked'){
+                        await dynamoOperations.updateReferralOrderStatus(providerOrder.orderId , referralOrder.referralEarningId , 'partialPicked');
+                    }
+                }
             }else{
                 await dynamoOperations.updateOrderStatusInOrdersTable(providerOrder.orderId, 'picked')
+                let allReferralOrder = await dynamoOperations.getAllOrderByOrderId(providerOrder.orderId)
+                for(let referralOrder of allReferralOrder.Items){
+                    if(referralOrder.orderStatus && referralOrder.orderStatus!=='picked'){
+                        await dynamoOperations.updateReferralOrderStatus(providerOrder.orderId , referralOrder.referralEarningId , 'picked');
+                    }
+                }
             }
             console.log("providerOrder.productOfferingIds",providerOrder.productOfferingIds)
             let pickedOfferingsArray = []

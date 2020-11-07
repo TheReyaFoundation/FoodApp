@@ -606,6 +606,22 @@ function saveReferralEarnings(referralEarnings){
     return dynamodb.put(params).promise()
 }
 
+function updateReferralOrderStatus(userOrderId , referralEarningId , orderStatus){
+    const params = {
+        TableName: ReferralEarningsTable,
+        Key: {
+            "referralEarningId" : referralEarningId,
+        },
+        UpdateExpression:'set orderStatus = :orderStatus',
+        ExpressionAttributeValues:{
+            ':orderStatus': orderStatus,
+        },
+        ReturnValues:"ALL_NEW"
+    };
+
+    return dynamodb.update(params).promise()
+}
+
 function getReferralEarningsByUser(userId){
     var params = {
         TableName: ReferralEarningsTable,
@@ -632,6 +648,18 @@ function getReferralEarningsByDate(startDate, endDate, userId){
         }
     };
     //console.log("referral params", params)
+    return dynamodb.query(params).promise()
+}
+
+function getReferralByOrderId(orderId){
+    var params = {
+        TableName: ReferralEarningsTable,
+        IndexName: 'orderId-index',
+        KeyConditionExpression: 'orderId = :orderId ',
+        ExpressionAttributeValues: {
+            ':orderId' : orderId
+        }
+    };
     return dynamodb.query(params).promise()
 }
 
@@ -716,6 +744,8 @@ module.exports = {
     saveReferralEarnings,
     getReferralEarningsByUser,
     getReferralEarningsByDate,
+    getReferralByOrderId,
+    updateReferralOrderStatus,
     updateQunatityofProductOffering,
     findUsersByReferredById,
     getProviderOrder,

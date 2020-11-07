@@ -41,23 +41,25 @@ module.exports.getUserEarningsByDateAndUser = async (event, context) => {
         let index = 0
         if(earnings && earnings.Count>0) {
             earnings.Items.forEach((Item) => {
-                console.log("makeEarningsResponse",makeEarningsResponse[Item.commissionForUserId])
-                totalReferralEarning = +totalReferralEarning + +parseFloat(Item.commission)
-                if (makeEarningsResponse[Item.commissionForUserId]!=undefined) {
-                    let i = makeEarningsResponse[Item.commissionForUserId]
-                    console.log('i', i)
-                    console.log(earningsResponse['referredUsers'][i])
-                    earningsResponse['referredUsers'][i].totalReferralAmount = (+earningsResponse['referredUsers'][i].totalReferralAmount + +Item.commission).toFixed(2)
-                } else {
-                    console.log("else", Item)
-                    makeEarningsResponse[Item.commissionForUserId] = index
-                    earningsResponse['referredUsers'][index] = {
-                        userName: Item.commissionForUserName,
-                        userType: Item.commissionForUserType,
-                        userId: Item.commissionForUserId,
-                        totalReferralAmount: Item.commission,
+                if(Item.orderStatus!='created' && Item.orderStatus!='failed' && Item.orderStatus!='captured') {
+                    console.log("makeEarningsResponse", makeEarningsResponse[Item.commissionForUserId])
+                    totalReferralEarning = +totalReferralEarning + +parseFloat(Item.commission)
+                    if (makeEarningsResponse[Item.commissionForUserId] != undefined) {
+                        let i = makeEarningsResponse[Item.commissionForUserId]
+                        console.log('i', i)
+                        console.log(earningsResponse['referredUsers'][i])
+                        earningsResponse['referredUsers'][i].totalReferralAmount = (+earningsResponse['referredUsers'][i].totalReferralAmount + +Item.commission).toFixed(2)
+                    } else {
+                        console.log("else", Item)
+                        makeEarningsResponse[Item.commissionForUserId] = index
+                        earningsResponse['referredUsers'][index] = {
+                            userName: Item.commissionForUserName,
+                            userType: Item.commissionForUserType,
+                            userId: Item.commissionForUserId,
+                            totalReferralAmount: Item.commission,
+                        }
+                        index++
                     }
-                    index++
                 }
             })
         }
