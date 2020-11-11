@@ -689,5 +689,7 @@ module.exports.getCommission = async (event, context) => {
     }else {
       return createResponse(400, { "message": "No User found or No members found associated with the user"}); 
     }
+  }else if(reqBody.reqType === "getAllChefsEarningDetails"){
+    orderEarnings.getAllChefsEarningDetails(event);
   }
 }

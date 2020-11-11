@@ -1,7 +1,8 @@
 const { v4: uuidv4 } = require('uuid');
 const dynamoOperations = require('../common/dynamo');
 const { createResponse } = require('../common/helper')
-
+const {getProviderOrderList} = require('../order/order');
+const  referralEarnings  = require('../order/referralEarnings');
 
 module.exports.updateOrderEarnings = async (event, context) => {
     //console.log("inside getUserEarnings ");
@@ -85,4 +86,66 @@ module.exports.getEarningsAndPaid = async (event, context) => {
         "totalProviderOrdersCount"  :  providerOrderLists.Count
     });
 
+}
+
+
+
+module.exports.getAllChefsEarningDetails = async (event,context) =>{
+    try {
+    //console.log("event is ",event);
+    let getAllChefsIdsArray = [];
+    let getAllChefOrderDetails = [];
+    let userType = "provider_consumer";
+    let getAllChefs = await dynamoOperations.findUsersByType(userType);
+    console.log("getAllChefs",getAllChefs);
+    
+    for(singleChef of getAllChefs.Items){
+        //console.log("single cheg" , singleChef);
+        getAllChefsIdsArray.push(singleChef.userId);
+    }
+    //console.log("dsfsdfhsdkjfh" , getAllChefsIdsArray);
+    getAllChefsIdsArray = getAllChefsIdsArray.slice(5,15);
+    console.log("getAllChefsIdsArray",getAllChefsIdsArray);
+    for(chefId of getAllChefsIdsArray){
+        console.log("chefId"  ,  chefId);
+        providerOrderLists = await dynamoOperations.getProviderOrdersList(chefId); //Fetch data from ProviderOrders Table 
+        console.log("providerOrderList2", providerOrderLists);
+        if(providerOrderLists && providerOrderLists.Count > 0){
+        let newEvent = {
+            "pathParameters" : {
+            "providerId" :  chefId
+            }
+        }  
+        let result   = await getProviderOrderList(newEvent);  // This will fetch all order details for the chef  
+        console.log("result is ",result);
+        let chefAllOrderDetails = JSON.parse(result.body);
+        console.log("chefAllOrderDetails", chefAllOrderDetails);
+        console.log("chefAllOrderDetails earning" , chefAllOrderDetails.totalEarningOfProvider);
+        let chefInfo =  await dynamoOperations.findUserById(chefId);
+        let newEvent1 = JSON.stringify(
+            {
+                "startDate" : "2020-07-28", 
+                "endDate"  :  new Date().toJSON(), 
+                "userId" : chefId
+            }
+        )
+        newEvent1 = {
+            body : newEvent1
+        }
+        let getUserReferralEarning = await referralEarnings.getUserEarningsByDateAndUser(newEvent1);
+        console.log("dfdsfsdfffhf" , getUserReferralEarning);
+        getUserReferralEarning = JSON.parse(getUserReferralEarning.body);
+        console.log("getUserReferralEarning"  ,getUserReferralEarning.earnings);
+        chefAllOrderDetails = Object.assign( chefInfo.Items[0] , chefAllOrderDetails.totalEarningOfProvider);
+        chefAllOrderDetails = Object.assign(chefAllOrderDetails , getUserReferralEarning.earnings);
+        console.log("sdfjsdjkfhskdfh" , chefAllOrderDetails);
+        getAllChefOrderDetails.push(chefAllOrderDetails);
+        }
+        
+    }
+    console.log("getAllChefOrderDetailssss", getAllChefOrderDetails);
+    return getAllChefOrderDetails;
+}catch(error){
+    console.log("eror ir ",error);
+}
 }
