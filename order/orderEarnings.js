@@ -97,16 +97,16 @@ module.exports.getAllChefsEarningDetails = async (event,context) =>{
     let getAllChefOrderDetails = [];
     let userType = "provider_consumer";
     let getAllChefs = await dynamoOperations.findUsersByType(userType);
-    console.log("getAllChefs",getAllChefs);
+    //console.log("getAllChefs",getAllChefs);
     
-    for(singleChef of getAllChefs.Items){
+    for(let singleChef of getAllChefs.Items){
         //console.log("single cheg" , singleChef);
         getAllChefsIdsArray.push(singleChef.userId);
     }
     //console.log("dsfsdfhsdkjfh" , getAllChefsIdsArray);
     getAllChefsIdsArray = getAllChefsIdsArray.slice(5,15);
-    console.log("getAllChefsIdsArray",getAllChefsIdsArray);
-    for(chefId of getAllChefsIdsArray){
+    //console.log("getAllChefsIdsArray",getAllChefsIdsArray);
+    for(let chefId of getAllChefsIdsArray){
         console.log("chefId"  ,  chefId);
         providerOrderLists = await dynamoOperations.getProviderOrdersList(chefId); //Fetch data from ProviderOrders Table 
         console.log("providerOrderList2", providerOrderLists);
@@ -117,9 +117,9 @@ module.exports.getAllChefsEarningDetails = async (event,context) =>{
             }
         }  
         let result   = await getProviderOrderList(newEvent);  // This will fetch all order details for the chef  
-        console.log("result is ",result);
+        //console.log("result is ",result);
         let chefAllOrderDetails = JSON.parse(result.body);
-        console.log("chefAllOrderDetails", chefAllOrderDetails);
+        //console.log("chefAllOrderDetails", chefAllOrderDetails);
         console.log("chefAllOrderDetails earning" , chefAllOrderDetails.totalEarningOfProvider);
         let chefInfo =  await dynamoOperations.findUserById(chefId);
         let newEvent1 = JSON.stringify(
@@ -133,18 +133,18 @@ module.exports.getAllChefsEarningDetails = async (event,context) =>{
             body : newEvent1
         }
         let getUserReferralEarning = await referralEarnings.getUserEarningsByDateAndUser(newEvent1);
-        console.log("dfdsfsdfffhf" , getUserReferralEarning);
+        //console.log("dfdsfsdfffhf" , getUserReferralEarning);
         getUserReferralEarning = JSON.parse(getUserReferralEarning.body);
         console.log("getUserReferralEarning"  ,getUserReferralEarning.earnings);
         chefAllOrderDetails = Object.assign( chefInfo.Items[0] , chefAllOrderDetails.totalEarningOfProvider);
         chefAllOrderDetails = Object.assign(chefAllOrderDetails , getUserReferralEarning.earnings);
-        console.log("sdfjsdjkfhskdfh" , chefAllOrderDetails);
+        //console.log("sdfjsdjkfhskdfh" , chefAllOrderDetails);
         getAllChefOrderDetails.push(chefAllOrderDetails);
         }
         
     }
-    console.log("getAllChefOrderDetailssss", getAllChefOrderDetails);
-    return getAllChefOrderDetails;
+    //console.log("getAllChefOrderDetailssss", getAllChefOrderDetails);
+    return createResponse(200, {"getAllChefOrderDetails": getAllChefOrderDetails});;
 }catch(error){
     console.log("eror ir ",error);
 }
