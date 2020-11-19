@@ -47,7 +47,7 @@ module.exports.createOrder = async (event, context) => {
             if(requestBody.paymentMode === "COD"){
                 getOrderDetails["orderStatus"] = "COD";  
             }
-            //let orderResponse = await dynamoOperations.saveOrder(getOrderDetails);
+            let orderResponse = await dynamoOperations.saveOrder(getOrderDetails);
             console.log("Placed Order orderId:", orderResponse);
             // POST succeeded...
             return createResponse(200, { "orderDetails": getOrderDetails });
