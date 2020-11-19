@@ -103,13 +103,11 @@ module.exports.getAllChefsEarningDetails = async (event,context) =>{
         //console.log("single cheg" , singleChef);
         getAllChefsIdsArray.push(singleChef.userId);
     }
-    //console.log("dsfsdfhsdkjfh" , getAllChefsIdsArray);
-    getAllChefsIdsArray = getAllChefsIdsArray.slice(5,15);
-    //console.log("getAllChefsIdsArray",getAllChefsIdsArray);
+    
+    //getAllChefsIdsArray = getAllChefsIdsArray.slice(5,15);
     for(let chefId of getAllChefsIdsArray){
-        console.log("chefId"  ,  chefId);
         providerOrderLists = await dynamoOperations.getProviderOrdersList(chefId); //Fetch data from ProviderOrders Table 
-        console.log("providerOrderList2", providerOrderLists);
+        //console.log("providerOrderList2", providerOrderLists);
         if(providerOrderLists && providerOrderLists.Count > 0){
         let newEvent = {
             "pathParameters" : {
@@ -133,12 +131,12 @@ module.exports.getAllChefsEarningDetails = async (event,context) =>{
             body : newEvent1
         }
         let getUserReferralEarning = await referralEarnings.getUserEarningsByDateAndUser(newEvent1);
-        //console.log("dfdsfsdfffhf" , getUserReferralEarning);
+        //console.log("getUserReferralEarning" , getUserReferralEarning);
         getUserReferralEarning = JSON.parse(getUserReferralEarning.body);
-        console.log("getUserReferralEarning"  ,getUserReferralEarning.earnings);
-        chefAllOrderDetails = Object.assign( chefInfo.Items[0] , chefAllOrderDetails.totalEarningOfProvider);
+        //console.log("getUserReferralEarning"  ,getUserReferralEarning.earnings);
+        chefAllOrderDetails = Object.assign( chefInfo.Items[0] , {"totalEarningsOfProvider" : chefAllOrderDetails.totalEarningOfProvider});
         chefAllOrderDetails = Object.assign(chefAllOrderDetails , getUserReferralEarning.earnings);
-        //console.log("sdfjsdjkfhskdfh" , chefAllOrderDetails);
+        //console.log("chefAllOrderDetails" , chefAllOrderDetails);
         getAllChefOrderDetails.push(chefAllOrderDetails);
         }
         

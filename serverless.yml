@@ -291,6 +291,7 @@ functions:
   #       private: true       
   getAllCommission:
     handler: handler.getCommission
+    timeout: 100
     events:
     - http:
         path: /commission
