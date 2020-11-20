@@ -64,7 +64,7 @@ module.exports.placeOrder = async (reqBody) => {
             providersProducts['userId'] =  userId;
             providersProducts['userOrderId'] = order['userOrderId'];
             providersProducts['razorPayOrderID'] = razorpayOrderId;
-            providersProducts['orderStatus'] = "created";
+            providersProducts['orderStatus'] = status;
             providersProducts['createdAt'] =  new Date().toISOString().substr(0,10);
             if(providerUser.Items[0].referredById) {
                 providerCommissionDetailsList.push(providerCommissionDetails)
@@ -85,7 +85,7 @@ module.exports.placeOrder = async (reqBody) => {
             userCommissionDetails['commission'] = ((totalPrice / 100) * 3).toFixed(2)
             userCommissionDetails['commissionDate'] = new Date().toISOString().substr(0, 10)
             userCommissionDetails['orderId'] = order["orderId"];
-            userCommissionDetails['orderStatus'] = "created";
+            userCommissionDetails['orderStatus'] = status;
             userCommissionDetails['referralEarningId'] = uuidv4()
             dynamoOperations.saveReferralEarnings(userCommissionDetails);
         }

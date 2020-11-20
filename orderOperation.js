@@ -34,9 +34,12 @@ module.exports.createOrder = async (event, context) => {
     response = rp(options)
         .then(async function (parsedBody) {
             //console.log("parseBody ys ", parsedBody);
-
+            
             requestBody["razorpayOrderId"] = parsedBody.id
             requestBody["status"] = parsedBody.status;
+            if(requestBody.paymentMode === "COD"){
+                requestBody["status"] = "COD";       
+            }
             requestBody["currency"] = parsedBody.currency;
             requestBody["amount"] = parsedBody.amount/100; // The amount comes in paise 1 rs = 100 paise
             console.log("request body is ", requestBody);
