@@ -89,6 +89,34 @@ module.exports.placeOrder = async (reqBody) => {
             userCommissionDetails['referralEarningId'] = uuidv4()
             dynamoOperations.saveReferralEarnings(userCommissionDetails);
         }
+        if(status &&  status === "COD"){
+        console.log("order is placed using COD");    
+        let offeringArray = []
+        console.log("products are " , products);
+            await Promise.all(Object.keys(products).map(async (key) => {
+                console.log("key is " , key);
+                Object.keys(products[key]).map(async (productOfferingId) => {
+                let offeringStore = {}
+                console.log("key1" , productOfferingId);  
+                let productOfferingOrderCount =  products[key][productOfferingId]['count'];
+                console.log("productOfferingOrderCount" , productOfferingOrderCount);
+                offeringStore['offeringId'] = productOfferingId
+                offeringStore['count'] = productOfferingOrderCount
+                offeringArray.push(offeringStore)
+                });
+            }));
+            for(let offering of offeringArray){
+                let productOfferingItem = await dynamoOperations.findProductsOfferingById(offering.offeringId);
+                console.log("productOfferingItem" , productOfferingItem);
+                let totalQuantitySoldBeforeOrder =   productOfferingItem.Items[0].totalQuantitySold || 0;
+                let totalQuantitySoldAfterOrder =  totalQuantitySoldBeforeOrder + offering.count;
+                let totalQuantityLeftBeforeOrder =  productOfferingItem.Items[0].servingCount;
+                let totalQuantityLeftAfterOrder =   productOfferingItem.Items[0].servingCount - offering.count;
+                console.log("totalQuantity left before order and after order"  ,totalQuantityLeftBeforeOrder , totalQuantityLeftAfterOrder);
+                await dynamoOperations.updateQunatityofProductOffering(offering.offeringId,totalQuantityLeftBeforeOrder,totalQuantitySoldAfterOrder);
+            }
+        }    
+
         //return true ;
         return  order;
     }catch(e){
