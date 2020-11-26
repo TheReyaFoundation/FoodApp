@@ -149,7 +149,7 @@ module.exports.updateOrder = async (event, context) => {
             }
             if(notPicked){
                 await dynamoOperations.updateOrderStatusInOrdersTable(providerOrder.orderId, 'partialPicked')
-                let allReferralOrder = await dynamoOperations.getAllOrderByOrderId(providerOrder.orderId)
+                let allReferralOrder = await dynamoOperations.getReferralByOrderId(providerOrder.orderId)
                 for(let referralOrder of allReferralOrder.Items){
                     if(referralOrder.orderStatus && referralOrder.orderStatus!=='picked'){
                         await dynamoOperations.updateReferralOrderStatus(providerOrder.orderId , referralOrder.referralEarningId , 'partialPicked');
@@ -157,7 +157,7 @@ module.exports.updateOrder = async (event, context) => {
                 }
             }else{
                 await dynamoOperations.updateOrderStatusInOrdersTable(providerOrder.orderId, 'picked')
-                let allReferralOrder = await dynamoOperations.getAllOrderByOrderId(providerOrder.orderId)
+                let allReferralOrder = await dynamoOperations.getReferralByOrderId(providerOrder.orderId)
                 for(let referralOrder of allReferralOrder.Items){
                     if(referralOrder.orderStatus && referralOrder.orderStatus!=='picked'){
                         await dynamoOperations.updateReferralOrderStatus(providerOrder.orderId , referralOrder.referralEarningId , 'picked');
