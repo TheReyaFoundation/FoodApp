@@ -652,9 +652,11 @@ module.exports.deleteUserByPhoneNumber = async (event, context) => {
 module.exports.getCommission = async (event, context) => {
   let reqBody = JSON.parse(event.body);
   if(reqBody.reqType==='commission') {
-    return createResponse(200, {"GSTPercentage": 5, "CommissionPercentage": 20});
+    return createResponse(200, {"GSTPercentage": 5, "CommissionPercentage": 0});
   }else if(reqBody.reqType==='referralEarnings'){
-    return referralEarnings.getUserEarningsByDateAndUser(event,context)
+    //referral earning code comment 
+    //return referralEarnings.getUserEarningsByDateAndUser(event,context)
+    return createResponse(200, { "message": "No referral Earning"}); 
   }else if(reqBody.reqType==='updateEarings'){
     return orderEarnings.updateOrderEarnings(event,context)
   }else if(reqBody.reqType==='getOrderEarings'){
