@@ -655,9 +655,7 @@ module.exports.getCommission = async (event, context) => {
   if(reqBody.reqType==='commission') {
     return createResponse(200, {"GSTPercentage": 5, "CommissionPercentage": 0});
   }else if(reqBody.reqType==='referralEarnings'){
-    //referral earning code comment 
-    //return referralEarnings.getUserEarningsByDateAndUser(event,context)
-    return createResponse(200, { "message": "No referral Earning"}); 
+    return referralEarnings.getUserEarningsByDateAndUser(event,context)
   }else if(reqBody.reqType==='updateEarings'){
     return orderEarnings.updateOrderEarnings(event,context)
   }else if(reqBody.reqType==='getOrderEarings'){

@@ -283,13 +283,12 @@ module.exports.webhookNotification = async (event, context) => {
                 }
             }
             await dynamoOperations.updateOrderStatusInOrdersTable(orderId , orderStatus);
-            // Referral logic commented  
-            // let allReferralOrder = await dynamoOperations.getReferralByOrderId(orderId)
-            // for(let referralOrder of allReferralOrder.Items){
-            //     if(referralOrder.orderStatus && referralOrder.orderStatus!=='picked'){
-            //         await dynamoOperations.updateReferralOrderStatus(orderId , referralOrder.referralEarningId , orderStatus);
-            //     }
-            // }
+            let allReferralOrder = await dynamoOperations.getReferralByOrderId(orderId)
+            for(let referralOrder of allReferralOrder.Items){
+                if(referralOrder.orderStatus && referralOrder.orderStatus!=='picked'){
+                    await dynamoOperations.updateReferralOrderStatus(orderId , referralOrder.referralEarningId , orderStatus);
+                }
+            }
         }
     } 
     return createResponse(200, { message: "webhook coming from valid source" });

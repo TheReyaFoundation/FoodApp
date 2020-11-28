@@ -23,46 +23,42 @@ module.exports.placeOrder = async (reqBody) => {
         //console.log("id",razorpayOrderId)
         order['userOrderId'] = razorpayOrderId.split("").reverse().join("");
         //console.log("order is " , order);
-        // Referral logic commented  
-        //let consumerUser = await dynamoOperations.findUserById(userId)
-        //let userCommissionDetails = {}
+        let consumerUser = await dynamoOperations.findUserById(userId)
+        let userCommissionDetails = {}
         let totalPrice = 0
-        // Referral logic commented  
-        // if(consumerUser.Items[0].referredById) {
-        //     userCommissionDetails['commissionForUserId'] = userId
-        //     userCommissionDetails['commissionForUserType'] = consumerUser.Items[0].userType
-        //     userCommissionDetails['commissionForUserName'] = consumerUser.Items[0].fullName
-        //     //console.log("consumerUser.Items[0]", consumerUser.Items[0])
-        //     userCommissionDetails['userId'] = consumerUser.Items[0].referredById
-        // }
+        if(consumerUser.Items[0].referredById) {
+            userCommissionDetails['commissionForUserId'] = userId
+            userCommissionDetails['commissionForUserType'] = consumerUser.Items[0].userType
+            userCommissionDetails['commissionForUserName'] = consumerUser.Items[0].fullName
+            //console.log("consumerUser.Items[0]", consumerUser.Items[0])
+            userCommissionDetails['userId'] = consumerUser.Items[0].referredById
+        }
         let providerCommissionDetailsList = []
         let providersProductsList = []
         await Promise.all(Object.keys(products).map(async (key, index, array) => {
             let providersProducts = {}
             let providerCommissionDetails = {}
             let totalProviderPrice = 0
-            // Referral logic commented  
-            //let providerUser = await dynamoOperations.findUserById(key)
+            let providerUser = await dynamoOperations.findUserById(key)
             //console.log("key is ", key, reqBody[key]);
             providersProducts['providerId'] = key;
             Object.keys(products[key]).map((key1, index, array) => {
                 totalProviderPrice = totalProviderPrice + products[key][key1]['price']
                 totalPrice = totalPrice + products[key][key1]['price']
             })
-            // Referral logic commented  
-            // if(providerUser.Items[0].referredById) {
-            //     providerCommissionDetails['userId'] = providerUser.Items[0].referredById;
-            //     console.log("providerUser.Items[0]", providerUser.Items[0])
-            //     providerCommissionDetails['commissionForUserId'] = key;
-            //     providerCommissionDetails['commissionForUserType'] = providerUser.Items[0].userType;
-            //     providerCommissionDetails['commissionForUserName'] = providerUser.Items[0].fullName;
-            //     providerCommissionDetails['totalPrice'] = totalProviderPrice
-            //     providerCommissionDetails['commission'] = ((totalProviderPrice / 100) * 6).toFixed(2)
-            //     providerCommissionDetails['commissionDate'] = new Date().toISOString().substr(0, 10)
-            //     providerCommissionDetails['orderId'] = order["orderId"];
-            //     providerCommissionDetails['orderStatus'] = "created";
-            //     providerCommissionDetails['referralEarningId'] = uuidv4()
-            // }
+            if(providerUser.Items[0].referredById) {
+                providerCommissionDetails['userId'] = providerUser.Items[0].referredById;
+                console.log("providerUser.Items[0]", providerUser.Items[0])
+                providerCommissionDetails['commissionForUserId'] = key;
+                providerCommissionDetails['commissionForUserType'] = providerUser.Items[0].userType;
+                providerCommissionDetails['commissionForUserName'] = providerUser.Items[0].fullName;
+                providerCommissionDetails['totalPrice'] = totalProviderPrice
+                providerCommissionDetails['commission'] = ((totalProviderPrice / 100) * 2).toFixed(2)
+                providerCommissionDetails['commissionDate'] = new Date().toISOString().substr(0, 10)
+                providerCommissionDetails['orderId'] = order["orderId"];
+                providerCommissionDetails['orderStatus'] = "created";
+                providerCommissionDetails['referralEarningId'] = uuidv4()
+            }
             providersProducts['productOfferingIds'] = products[key];
             providersProducts['orderId'] = order["orderId"];
             providersProducts['userId'] =  userId;
@@ -70,30 +66,29 @@ module.exports.placeOrder = async (reqBody) => {
             providersProducts['razorPayOrderID'] = razorpayOrderId;
             providersProducts['orderStatus'] = status;
             providersProducts['createdAt'] =  new Date().toISOString().substr(0,10);
-            // Referral logic commented  
-            // if(providerUser.Items[0].referredById) {
-            //     providerCommissionDetailsList.push(providerCommissionDetails)
-            //     //dynamoOperations.saveReferralEarnings(providerCommissionDetails);
-            // }
+            if(providerUser.Items[0].referredById) {
+                providerCommissionDetailsList.push(providerCommissionDetails)
+                //dynamoOperations.saveReferralEarnings(providerCommissionDetails);
+            }
             providersProductsList.push(providersProducts)
             //dynamoOperations.saveProviderOrders(providersProducts);
         }));
-        // providerCommissionDetailsList.forEach((providerCommissionDetailsListItem) =>{
-        //     //dynamoOperations.saveReferralEarnings(providerCommissionDetailsListItem);
-        // })
+        providerCommissionDetailsList.forEach((providerCommissionDetailsListItem) =>{
+            dynamoOperations.saveReferralEarnings(providerCommissionDetailsListItem);
+        })
         providersProductsList.forEach((providersProductsItem)=>{
             //console.log("providersProductsList", providersProductsItem)
             dynamoOperations.saveProviderOrders(providersProductsItem);
         });
-        // if(consumerUser.Items[0].referredById) {
-        //     userCommissionDetails['totalPrice'] = totalPrice
-        //     userCommissionDetails['commission'] = ((totalPrice / 100) * 3).toFixed(2)
-        //     userCommissionDetails['commissionDate'] = new Date().toISOString().substr(0, 10)
-        //     userCommissionDetails['orderId'] = order["orderId"];
-        //     userCommissionDetails['orderStatus'] = status;
-        //     userCommissionDetails['referralEarningId'] = uuidv4()
-        //     dynamoOperations.saveReferralEarnings(userCommissionDetails);
-        // }
+        if(consumerUser.Items[0].referredById) {
+            userCommissionDetails['totalPrice'] = totalPrice
+            userCommissionDetails['commission'] = ((totalPrice / 100) * 2).toFixed(2)
+            userCommissionDetails['commissionDate'] = new Date().toISOString().substr(0, 10)
+            userCommissionDetails['orderId'] = order["orderId"];
+            userCommissionDetails['orderStatus'] = status;
+            userCommissionDetails['referralEarningId'] = uuidv4()
+            dynamoOperations.saveReferralEarnings(userCommissionDetails);
+        }
         if(status &&  status === "COD"){
         console.log("order is placed using COD");    
         let offeringArray = []
@@ -154,22 +149,20 @@ module.exports.updateOrder = async (event, context) => {
             }
             if(notPicked){
                 await dynamoOperations.updateOrderStatusInOrdersTable(providerOrder.orderId, 'partialPicked')
-                // Referral logic commented  
-                // let allReferralOrder = await dynamoOperations.getReferralByOrderId(providerOrder.orderId)
-                // for(let referralOrder of allReferralOrder.Items){
-                //     if(referralOrder.orderStatus && referralOrder.orderStatus!=='picked'){
-                //         await dynamoOperations.updateReferralOrderStatus(providerOrder.orderId , referralOrder.referralEarningId , 'partialPicked');
-                //     }
-                // }
+                let allReferralOrder = await dynamoOperations.getReferralByOrderId(providerOrder.orderId)
+                for(let referralOrder of allReferralOrder.Items){
+                    if(referralOrder.orderStatus && referralOrder.orderStatus!=='picked'){
+                        await dynamoOperations.updateReferralOrderStatus(providerOrder.orderId , referralOrder.referralEarningId , 'partialPicked');
+                    }
+                }
             }else{
                 await dynamoOperations.updateOrderStatusInOrdersTable(providerOrder.orderId, 'picked')
-                // Referral logic commented  
-                // let allReferralOrder = await dynamoOperations.getReferralByOrderId(providerOrder.orderId)
-                // for(let referralOrder of allReferralOrder.Items){
-                //     if(referralOrder.orderStatus && referralOrder.orderStatus!=='picked'){
-                //         await dynamoOperations.updateReferralOrderStatus(providerOrder.orderId , referralOrder.referralEarningId , 'picked');
-                //     }
-                // }
+                let allReferralOrder = await dynamoOperations.getReferralByOrderId(providerOrder.orderId)
+                for(let referralOrder of allReferralOrder.Items){
+                    if(referralOrder.orderStatus && referralOrder.orderStatus!=='picked'){
+                        await dynamoOperations.updateReferralOrderStatus(providerOrder.orderId , referralOrder.referralEarningId , 'picked');
+                    }
+                }
             }
             console.log("providerOrder.productOfferingIds",providerOrder.productOfferingIds)
             let pickedOfferingsArray = []
