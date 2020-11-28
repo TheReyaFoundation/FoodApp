@@ -610,18 +610,19 @@ module.exports.checkIfWithInRange = async (event, context) => {
       }
     }
   }
-  console.log(productAddressesWhichExistsInRange);
+  productAddressesWhichExistsInRange = [...new Set(productAddressesWhichExistsInRange)]; // Gives you iniques array . no duplicate items 
+  console.log("dfdsbfsdfdj" , productAddressesWhichExistsInRange);
   let allProductList = [];
   for (productAddressWhichExistsInRange of productAddressesWhichExistsInRange) {
     let productsOfferingByAddressId = await dynamoOperations.findAllProductsOfferings(productAddressWhichExistsInRange);
     console.log("allProducts ", productsOfferingByAddressId.Items);
     for (allProduct of productsOfferingByAddressId.Items) {
-      userId  =  allProduct.userId;
-      let userItem = await dynamoOperations.findUserById(userId);
-      console.log("userItem", userItem);
-      if (userItem.Count > 0) { 
+      //userId  =  allProduct.userId;
+      //let userItem = await dynamoOperations.findUserById(userId);
+      //console.log("userItem", userItem);
+      //if (userItem.Count > 0) { 
       allProductList.push(allProduct);
-      }
+      //}
     } 
   }
   return createResponse(200, allProductList);
