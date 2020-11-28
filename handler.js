@@ -653,7 +653,7 @@ module.exports.deleteUserByPhoneNumber = async (event, context) => {
 module.exports.getCommission = async (event, context) => {
   let reqBody = JSON.parse(event.body);
   if(reqBody.reqType==='commission') {
-    return createResponse(200, {"GSTPercentage": 5, "CommissionPercentage": 0});
+    return createResponse(200, {"GSTPercentage": 5, "CommissionPercentage": 5});
   }else if(reqBody.reqType==='referralEarnings'){
     return referralEarnings.getUserEarningsByDateAndUser(event,context)
   }else if(reqBody.reqType==='updateEarings'){
