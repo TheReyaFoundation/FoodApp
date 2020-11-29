@@ -120,6 +120,7 @@ module.exports.placeOrder = async (reqBody) => {
         //return true ;
         return  order;
     }catch(e){
+        console.log("error is " , e);
         return createResponse(500, { "message": e, error:true });
     }
 }
