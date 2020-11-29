@@ -16,12 +16,14 @@ const { v4: uuidv4 } = require('uuid');
 module.exports.createOrder = async (event, context) => {
     console.log("inside create order");
     //console.log("process.env" , process.env);
-    console.log("createOrder", JSON.parse(event.body));
+    console.log("createOrder", event.body , JSON.parse(event.body));
     let requestBody = JSON.parse(event.body)
+    console.log("requestBody is " , requestBody ,  requestBody.amount);
+
     var options = {
         method: 'POST',
         uri: 'https://api.razorpay.com/v1/orders',
-        body: { amount: requestBody.amount, currency: requestBody.currency, payment_capture: 1 },
+        body: { amount: parseInt(requestBody.amount), currency: requestBody.currency, payment_capture: 1 },
         json: true, // Automatically stringifies the body to JSON
         auth: {
             user: process.env.RAZORPAY_KEY_ID,
@@ -33,7 +35,7 @@ module.exports.createOrder = async (event, context) => {
 
     response = rp(options)
         .then(async function (parsedBody) {
-            //console.log("parseBody ys ", parsedBody);
+            console.log("parseBody ys ", parsedBody);
             
             requestBody["razorpayOrderId"] = parsedBody.id
             requestBody["status"] = parsedBody.status;
@@ -59,6 +61,7 @@ module.exports.createOrder = async (event, context) => {
         .catch(function (err) {
             //throw err;
             // POST failed...
+            console.log("error is " , err);
             return createResponse(400, { "message": err });
         });
     return response;
