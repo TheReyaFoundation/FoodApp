@@ -23,7 +23,7 @@ module.exports.createOrder = async (event, context) => {
     var options = {
         method: 'POST',
         uri: 'https://api.razorpay.com/v1/orders',
-        body: { amount: parseInt(requestBody.amount), currency: requestBody.currency, payment_capture: 1 },
+        body: { amount: parseFloat(requestBody.amount), currency: requestBody.currency, payment_capture: 1 },
         json: true, // Automatically stringifies the body to JSON
         auth: {
             user: process.env.RAZORPAY_KEY_ID,
