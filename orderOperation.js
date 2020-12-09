@@ -6,7 +6,7 @@ const { createResponse } = require('./common/helper');
 const { placeOrder } = require('./order/order');
 const dynamoOperations = require('./common/dynamo');
 const { v4: uuidv4 } = require('uuid');
-
+const pushMessage = require('./notification_service/pushNotification');
 
 
 //request Body will be 
@@ -16,9 +16,9 @@ const { v4: uuidv4 } = require('uuid');
 module.exports.createOrder = async (event, context) => {
     console.log("inside create order");
     //console.log("process.env" , process.env);
-    console.log("createOrder", event.body , JSON.parse(event.body));
+    console.log("createOrder", event.body, JSON.parse(event.body));
     let requestBody = JSON.parse(event.body)
-    console.log("requestBody is " , requestBody ,  requestBody.amount);
+    console.log("requestBody is ", requestBody, requestBody.amount);
 
     var options = {
         method: 'POST',
@@ -36,32 +36,37 @@ module.exports.createOrder = async (event, context) => {
     response = rp(options)
         .then(async function (parsedBody) {
             console.log("parseBody ys ", parsedBody);
-            
+
             requestBody["razorpayOrderId"] = parsedBody.id
             requestBody["status"] = parsedBody.status;
-            if(requestBody.paymentMode === "COD"){
-                requestBody["status"] = "COD";       
+            if (requestBody.paymentMode === "COD") {
+                requestBody["status"] = "COD";
             }
             requestBody["currency"] = parsedBody.currency;
-            requestBody["amount"] = parsedBody.amount/100; // The amount comes in paise 1 rs = 100 paise
+            requestBody["amount"] = parsedBody.amount / 100; // The amount comes in paise 1 rs = 100 paise
             console.log("request body is ", requestBody);
             let getOrderDetails = await placeOrder(requestBody);
-            getOrderDetails["createdAt"] = new Date().toISOString().substr(0,10);
+            getOrderDetails["createdAt"] = new Date().toISOString().substr(0, 10);
             console.log("getOrderDetails are ", getOrderDetails);
-            console.log("paymentMode" , requestBody.paymentMode);
-            if(requestBody.paymentMode === "COD"){
-                getOrderDetails["orderStatus"] = "COD";  
+            console.log("paymentMode", requestBody.paymentMode);
+            if (requestBody.paymentMode === "COD") {
+                getOrderDetails["orderStatus"] = "COD";
                 getOrderDetails["status"] = "COD";
             }
             let orderResponse = await dynamoOperations.saveOrder(getOrderDetails);
             console.log("Placed Order orderId:", orderResponse);
+
+            //Push notification
+            let messageBody= "Your order has been placed successfully."
+            let sendPushMessage = pushMessage.sendMessage(messageBody);
+
             // POST succeeded...
             return createResponse(200, { "orderDetails": getOrderDetails });
         })
         .catch(function (err) {
             //throw err;
             // POST failed...
-            console.log("error is " , err);
+            console.log("error is ", err);
             return createResponse(400, { "message": err });
         });
     return response;
@@ -134,8 +139,8 @@ module.exports.fetchPaymentsforOrder = async (event, context) => {
 // This is used to check whether the payment is authentic and then save order details in table
 module.exports.checkPayment = async (event, context) => {
     try {
-        console.log("event is ",event , event.body);
-        const { razorpay_order_id, razorpay_payment_id, razorpay_signature, userId , products } = JSON.parse(event.body);
+        console.log("event is ", event, event.body);
+        const { razorpay_order_id, razorpay_payment_id, razorpay_signature, userId, products } = JSON.parse(event.body);
 
         console.log("details are", razorpay_order_id, razorpay_payment_id, razorpay_signature);
 
@@ -152,40 +157,40 @@ module.exports.checkPayment = async (event, context) => {
             paymentDetails.paymentDetails["userId"] = userId;
             paymentDetails.paymentDetails["paymentId"] = uuidv4();
             paymentDetails.paymentDetails["razorPayPaymentId"] = paymentDetails.paymentDetails.id;
-            paymentDetails.paymentDetails["amount"] = paymentDetails.paymentDetails.amount/100; 
+            paymentDetails.paymentDetails["amount"] = paymentDetails.paymentDetails.amount / 100;
             delete paymentDetails['message'];
             console.log("paymentDetais ", paymentDetails.paymentDetails);
             await dynamoOperations.savePaymentDetails(paymentDetails.paymentDetails);
 
             let offeringArray = []
             await Promise.all(Object.keys(products).map(async (key) => {
-                console.log("key is " , key);
+                console.log("key is ", key);
                 Object.keys(products[key]).map(async (productOfferingId) => {
-                let offeringStore = {}
-                console.log("key1" , productOfferingId);  
-                let productOfferingOrderCount =  products[key][productOfferingId]['count'];
-                console.log("productOfferingOrderCount" , productOfferingOrderCount);
-                offeringStore['offeringId'] = productOfferingId
-                offeringStore['count'] = productOfferingOrderCount
-                offeringArray.push(offeringStore)
+                    let offeringStore = {}
+                    console.log("key1", productOfferingId);
+                    let productOfferingOrderCount = products[key][productOfferingId]['count'];
+                    console.log("productOfferingOrderCount", productOfferingOrderCount);
+                    offeringStore['offeringId'] = productOfferingId
+                    offeringStore['count'] = productOfferingOrderCount
+                    offeringArray.push(offeringStore)
                 });
             }));
-            for(let offering of offeringArray){
+            for (let offering of offeringArray) {
                 let productOfferingItem = await dynamoOperations.findProductsOfferingById(offering.offeringId);
-                console.log("productOfferingItem" , productOfferingItem);
-                let totalQuantitySoldBeforeOrder =   productOfferingItem.Items[0].totalQuantitySold || 0;
-                let totalQuantitySoldAfterOrder =  totalQuantitySoldBeforeOrder + offering.count;
-                let totalQuantityLeftBeforeOrder =  productOfferingItem.Items[0].servingCount;
-                let totalQuantityLeftAfterOrder =   productOfferingItem.Items[0].servingCount - offering.count;
-                console.log("totalQuantity left before order and after order"  ,totalQuantityLeftBeforeOrder , totalQuantityLeftAfterOrder);
-                await dynamoOperations.updateQunatityofProductOffering(offering.offeringId,totalQuantityLeftBeforeOrder,totalQuantitySoldAfterOrder);
+                console.log("productOfferingItem", productOfferingItem);
+                let totalQuantitySoldBeforeOrder = productOfferingItem.Items[0].totalQuantitySold || 0;
+                let totalQuantitySoldAfterOrder = totalQuantitySoldBeforeOrder + offering.count;
+                let totalQuantityLeftBeforeOrder = productOfferingItem.Items[0].servingCount;
+                let totalQuantityLeftAfterOrder = productOfferingItem.Items[0].servingCount - offering.count;
+                console.log("totalQuantity left before order and after order", totalQuantityLeftBeforeOrder, totalQuantityLeftAfterOrder);
+                await dynamoOperations.updateQunatityofProductOffering(offering.offeringId, totalQuantityLeftBeforeOrder, totalQuantitySoldAfterOrder);
             }
-             return createResponse(200, { "message": "Success", paymentDetails: paymentDetails.paymentDetails });
-        }else {
+            return createResponse(200, { "message": "Success", paymentDetails: paymentDetails.paymentDetails });
+        } else {
             return createResponse(400, { "message": "payment received is not from an authentic source" });
         }
-    }catch (err){ 
-        console.log("error is"  , err);
+    } catch (err) {
+        console.log("error is", err);
         return createResponse(400, { "message": err });
     }
 }
@@ -263,8 +268,8 @@ module.exports.webhookNotification = async (event, context) => {
     let expected_signature = sha256.hmac(webHookSecretKey, body);
     console.log("expected signature is ", expected_signature);
     if (expected_signature !== received_signature) {
-        return createResponse(400, { message: "Not validate webhook"});
-    }else {
+        return createResponse(400, { message: "Not validate webhook" });
+    } else {
         let webhookBody = JSON.parse(event.body);
         console.log("body is ", webhookBody, webhookBody.event);
         let { id, amount, currency, method, email, contact, order_id, captured } = webhookBody.payload.payment.entity;
@@ -273,27 +278,27 @@ module.exports.webhookNotification = async (event, context) => {
             let orderStatus = "captured";
             //check the status of the payment in db 
             console.log("inside captured");
-           //get orderStatus and update order status in orders table
+            //get orderStatus and update order status in orders table
             let orderDetails = await dynamoOperations.findOrderByRazorPayOrderId(order_id);
-            console.log("orderDetails are " , orderDetails.Items[0]);
+            console.log("orderDetails are ", orderDetails.Items[0]);
             let orderId = orderDetails.Items[0].orderId;
-            console.log("orderId" , orderId);
-            await dynamoOperations.updateOrderStatusInOrdersTable(orderId , orderStatus);
+            console.log("orderId", orderId);
+            await dynamoOperations.updateOrderStatusInOrdersTable(orderId, orderStatus);
             let allProviderOrder = await dynamoOperations.getAllOrderByOrderId(orderId)
-            for(let providerOrder1 of allProviderOrder.Items){
-                if(providerOrder1.orderStatus!=='picked'){
-                    await dynamoOperations.updateOrder(orderId , providerOrder1.providerId , orderStatus);
+            for (let providerOrder1 of allProviderOrder.Items) {
+                if (providerOrder1.orderStatus !== 'picked') {
+                    await dynamoOperations.updateOrder(orderId, providerOrder1.providerId, orderStatus);
                 }
             }
-            await dynamoOperations.updateOrderStatusInOrdersTable(orderId , orderStatus);
+            await dynamoOperations.updateOrderStatusInOrdersTable(orderId, orderStatus);
             let allReferralOrder = await dynamoOperations.getReferralByOrderId(orderId)
-            for(let referralOrder of allReferralOrder.Items){
-                if(referralOrder.orderStatus && referralOrder.orderStatus!=='picked'){
-                    await dynamoOperations.updateReferralOrderStatus(orderId , referralOrder.referralEarningId , orderStatus);
+            for (let referralOrder of allReferralOrder.Items) {
+                if (referralOrder.orderStatus && referralOrder.orderStatus !== 'picked') {
+                    await dynamoOperations.updateReferralOrderStatus(orderId, referralOrder.referralEarningId, orderStatus);
                 }
             }
         }
-    } 
+    }
     return createResponse(200, { message: "webhook coming from valid source" });
 }
 
