@@ -58,7 +58,7 @@ module.exports.createOrder = async (event, context) => {
 
             //Push notification
             let messageBody= "Your order has been placed successfully."
-            let sendPushMessage = pushMessage.sendMessage(messageBody);
+            let sendPushMessage = pushMessage.sendMessage(messageBody,requestBody["userId"]);
 
             // POST succeeded...
             return createResponse(200, { "orderDetails": getOrderDetails });

@@ -2,6 +2,7 @@
 
 const AWS = require('aws-sdk');
 const region = 'us-east-1';
+let dynamoOperations = require('../common/dynamo')
 
 // var title = 'Test message sent from Amazon Pinpoint.';
 
@@ -133,26 +134,26 @@ const region = 'us-east-1';
 //     console.dir(data, { depth: null });
 // }
 
-function SendMessage() {
+function SendMessage(messageBody, userId) {
     var FCM = require('fcm-node');
     var serverKey = 'AAAAuo3JRb0:APA91bEJ3Fx2zjI4HCwVsd_WYMAuis9P0_NWtas0hOBr6aldOul1NhP8mQngp9Eg0G-FVCVWbbdhV6lAm2yxU9CJWENdS0Pl0q5d4oDx4bQQus3IZ1P_uhUD3RUwBo2LEQA-4Wwmbrzd'; //put your server key here
     var fcm = new FCM(serverKey);
- 
+    let deviceTokens = dynamoOperations.findUserById(userId)
     var message = { //this may vary according to the message type (single recipient, multicast, topic, et cetera)
-        to: 'cCUYoPbESqS4mnygD0B4oy:APA91bHjXIOSFG3w5ZeqbE3NSJXStQzdSzNp6LHcRMYjCUX1or-nk8QOhHcLruut7JE7YSgTAKFCb3DrNhNBQ3w6JPwRvfz6gmqpNEHml_uNCT9lfmpre_pA3h1CD7FqJRh15Zm0QfO3', 
-        
+        to: 'cCUYoPbESqS4mnygD0B4oy:APA91bHjXIOSFG3w5ZeqbE3NSJXStQzdSzNp6LHcRMYjCUX1or-nk8QOhHcLruut7JE7YSgTAKFCb3DrNhNBQ3w6JPwRvfz6gmqpNEHml_uNCT9lfmpre_pA3h1CD7FqJRh15Zm0QfO3',
+
         notification: {
-            title: 'Title of your push notification', 
-            body: 'Body of your push notification' 
+            title: 'Title of your push notification',
+            body: 'Body of your push notification'
         },
-        
+
         data: {  //you can send only notification or only data(or include both)
             my_key: 'my value',
             my_another_key: 'my another value'
         }
     };
-    
-    fcm.send(message, function(err, response){
+
+    fcm.send(message, function (err, response) {
         if (err) {
             console.log("Something has gone wrong!");
         } else {
