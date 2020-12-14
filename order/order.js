@@ -159,6 +159,8 @@ module.exports.updateOrder = async (event, context) => {
                 }
             } else {
                 await dynamoOperations.updateOrderStatusInOrdersTable(providerOrder.orderId, 'picked')
+                let sendPushMessage = pushMessage.sendMessage(messageBody,requestBody["userId"],"customer_orders");
+
                 let allReferralOrder = await dynamoOperations.getReferralByOrderId(providerOrder.orderId)
                 for (let referralOrder of allReferralOrder.Items) {
                     if (referralOrder.orderStatus && referralOrder.orderStatus !== 'picked') {

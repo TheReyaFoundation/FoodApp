@@ -57,8 +57,22 @@ module.exports.createOrder = async (event, context) => {
             console.log("Placed Order orderId:", orderResponse);
 
             //Push notification
-            let messageBody= "Your order has been placed successfully."
-            let sendPushMessage = pushMessage.sendMessage(messageBody,requestBody["userId"]);
+            let deviceTokens;
+            let chefIds = Object.keys(getOrderDetails.products)
+            chefIds.map(async (id) => {
+                let deviceTokensUser = await dynamoOperations.findUserById(id)
+                // let deviceTokens = await dynamoOperations.findUserById('05a83697-a94a-4080-bed9-8fe7055016d8')
+                deviceTokensUser.Items.map((userPerid) => {
+                    deviceTokens = userPerid.deviceTokens
+                    console.log("Device token of chefs", deviceTokens)
+                })
+                // console.log(deviceTokens.Items[0].deviceTokens)
+            })
+            let messageBody = "Your order has been placed successfully."
+            deviceTokens.map(async (token) => {
+                let sendPushMessage = await pushMessage.sendMessage(messageBody, token, "chef_orders");
+            })
+
 
             // POST succeeded...
             return createResponse(200, { "orderDetails": getOrderDetails });
@@ -333,3 +347,33 @@ module.exports.capturePayment = async (event, context) => {
     return response;
 }
 
+// let a =  {
+//     amount: 54.7,
+//     currency: 'INR',
+//     userId: '8c9ece01-ffde-41d8-8e7f-a85cc6d54a6e',
+//     customerName: 'Twara Pandey',
+//     customerPhone: '+919990754385',
+//     deliveryAddress: {
+//       geoCode: { lat: 28.68117621586798, long: 77.34998513013124 },
+//       isDefault: 'true',
+//       address: '26, Raj Bagh, Ghaziabad, Uttar Pradesh 201005, India',
+//       createdOn: '2020-12-05T13:52:10.444811'
+//     },
+//     deviceToken: 'fxH0-PhKTuyOWCHIgkJC9o:APA91bHhynkO8ax7gOsjT11RmQZP-Tgd_sj3cD8phimWDwxBTWbiZ6qQUPIo-udSsD9fnYNjj3tRLzMk90APkXOUYek1DbxBQch9d_oOpdty0TbVYqZwvzhU1mS6n-6BDAuBavHC2SZC',
+//     products: {
+//       '8c9ece01-ffde-41d8-8e7f-a85cc6d54a6e': {
+//         'aa5aadd3-cf66-4b3a-bbdf-65040b075a14': [Object],
+//         '60b4f4f9-1179-4ca6-90d6-64bff846ee4d': [Object]
+//       }
+//     },
+//     createdOn: '2020-12-05 21:50:33.669178',
+//     paymentMode: 'COD',
+//     razorpayOrderId: 'order_G9QEcMwbMpcG06',
+//     status: 'COD',
+//     orderStatus: 'COD',
+//     orderId: '92340288-b69d-4746-87d6-59af28d55f7a',
+//     userOrderId: '60GcpMbwMcEQ9G_redro',
+//     createdAt: '2020-12-05'
+//   }
+
+//   console.log(Object.keys(a.products))
