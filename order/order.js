@@ -1,12 +1,13 @@
 const { v4: uuidv4 } = require('uuid');
 const dynamoOperations = require('../common/dynamo');
 const { createResponse } = require('../common/helper');
+const moment = require('moment');
 
 module.exports.placeOrder = async (reqBody) => {
-    console.log("event us " , reqBody);
+    console.log("event us ", reqBody);
     //console.log(reqBody.orderId);
-    const {razorpayOrderId, status  } = reqBody
-    const {products, productOfferingIds, userId  } = reqBody
+    const { razorpayOrderId, status } = reqBody
+    const { products, productOfferingIds, userId } = reqBody
 
     if (!products || !userId) {
         return createResponse(400, { "message": "userId or products  Missing" });
@@ -26,7 +27,7 @@ module.exports.placeOrder = async (reqBody) => {
         let consumerUser = await dynamoOperations.findUserById(userId)
         let userCommissionDetails = {}
         let totalPrice = 0
-        if(consumerUser.Items[0].referredById) {
+        if (consumerUser.Items[0].referredById) {
             userCommissionDetails['commissionForUserId'] = userId
             userCommissionDetails['commissionForUserType'] = consumerUser.Items[0].userType
             userCommissionDetails['commissionForUserName'] = consumerUser.Items[0].fullName
@@ -46,7 +47,7 @@ module.exports.placeOrder = async (reqBody) => {
                 totalProviderPrice = totalProviderPrice + products[key][key1]['price']
                 totalPrice = totalPrice + products[key][key1]['price']
             })
-            if(providerUser.Items[0].referredById) {
+            if (providerUser.Items[0].referredById) {
                 providerCommissionDetails['userId'] = providerUser.Items[0].referredById;
                 console.log("providerUser.Items[0]", providerUser.Items[0])
                 providerCommissionDetails['commissionForUserId'] = key;
@@ -61,26 +62,26 @@ module.exports.placeOrder = async (reqBody) => {
             }
             providersProducts['productOfferingIds'] = products[key];
             providersProducts['orderId'] = order["orderId"];
-            providersProducts['userId'] =  userId;
+            providersProducts['userId'] = userId;
             providersProducts['userOrderId'] = order['userOrderId'];
             providersProducts['razorPayOrderID'] = razorpayOrderId;
             providersProducts['orderStatus'] = status;
-            providersProducts['createdAt'] =  new Date().toISOString().substr(0,10);
-            if(providerUser.Items[0].referredById) {
+            providersProducts['createdAt'] = new Date().toISOString().substr(0, 10);
+            if (providerUser.Items[0].referredById) {
                 providerCommissionDetailsList.push(providerCommissionDetails)
                 //dynamoOperations.saveReferralEarnings(providerCommissionDetails);
             }
             providersProductsList.push(providersProducts)
             //dynamoOperations.saveProviderOrders(providersProducts);
         }));
-        providerCommissionDetailsList.forEach((providerCommissionDetailsListItem) =>{
+        providerCommissionDetailsList.forEach((providerCommissionDetailsListItem) => {
             dynamoOperations.saveReferralEarnings(providerCommissionDetailsListItem);
         })
-        providersProductsList.forEach((providersProductsItem)=>{
+        providersProductsList.forEach((providersProductsItem) => {
             //console.log("providersProductsList", providersProductsItem)
             dynamoOperations.saveProviderOrders(providersProductsItem);
         });
-        if(consumerUser.Items[0].referredById) {
+        if (consumerUser.Items[0].referredById) {
             userCommissionDetails['totalPrice'] = totalPrice
             userCommissionDetails['commission'] = ((totalPrice / 100) * 2).toFixed(2)
             userCommissionDetails['commissionDate'] = new Date().toISOString().substr(0, 10)
@@ -89,109 +90,109 @@ module.exports.placeOrder = async (reqBody) => {
             userCommissionDetails['referralEarningId'] = uuidv4()
             dynamoOperations.saveReferralEarnings(userCommissionDetails);
         }
-        if(status &&  status === "COD"){
-        console.log("order is placed using COD");    
-        let offeringArray = []
-        console.log("products are " , products);
+        if (status && status === "COD") {
+            console.log("order is placed using COD");
+            let offeringArray = []
+            console.log("products are ", products);
             await Promise.all(Object.keys(products).map(async (key) => {
-                console.log("key is " , key);
+                console.log("key is ", key);
                 Object.keys(products[key]).map(async (productOfferingId) => {
-                let offeringStore = {}
-                console.log("key1" , productOfferingId);  
-                let productOfferingOrderCount =  products[key][productOfferingId]['count'];
-                console.log("productOfferingOrderCount" , productOfferingOrderCount);
-                offeringStore['offeringId'] = productOfferingId
-                offeringStore['count'] = productOfferingOrderCount
-                offeringArray.push(offeringStore)
+                    let offeringStore = {}
+                    console.log("key1", productOfferingId);
+                    let productOfferingOrderCount = products[key][productOfferingId]['count'];
+                    console.log("productOfferingOrderCount", productOfferingOrderCount);
+                    offeringStore['offeringId'] = productOfferingId
+                    offeringStore['count'] = productOfferingOrderCount
+                    offeringArray.push(offeringStore)
                 });
             }));
-            for(let offering of offeringArray){
+            for (let offering of offeringArray) {
                 let productOfferingItem = await dynamoOperations.findProductsOfferingById(offering.offeringId);
-                console.log("productOfferingItem" , productOfferingItem);
-                let totalQuantitySoldBeforeOrder =   productOfferingItem.Items[0].totalQuantitySold || 0;
-                let totalQuantitySoldAfterOrder =  totalQuantitySoldBeforeOrder + offering.count;
-                let totalQuantityLeftBeforeOrder =  productOfferingItem.Items[0].servingCount;
-                let totalQuantityLeftAfterOrder =   productOfferingItem.Items[0].servingCount - offering.count;
-                console.log("totalQuantity left before order and after order"  ,totalQuantityLeftBeforeOrder , totalQuantityLeftAfterOrder);
-                await dynamoOperations.updateQunatityofProductOffering(offering.offeringId,totalQuantityLeftBeforeOrder,totalQuantitySoldAfterOrder);
+                console.log("productOfferingItem", productOfferingItem);
+                let totalQuantitySoldBeforeOrder = productOfferingItem.Items[0].totalQuantitySold || 0;
+                let totalQuantitySoldAfterOrder = totalQuantitySoldBeforeOrder + offering.count;
+                let totalQuantityLeftBeforeOrder = productOfferingItem.Items[0].servingCount;
+                let totalQuantityLeftAfterOrder = productOfferingItem.Items[0].servingCount - offering.count;
+                console.log("totalQuantity left before order and after order", totalQuantityLeftBeforeOrder, totalQuantityLeftAfterOrder);
+                await dynamoOperations.updateQunatityofProductOffering(offering.offeringId, totalQuantityLeftBeforeOrder, totalQuantitySoldAfterOrder);
             }
-        }    
+        }
 
         //return true ;
-        return  order;
-    }catch(e){
-        console.log("error is " , e);
-        return createResponse(500, { "message": e, error:true });
+        return order;
+    } catch (e) {
+        console.log("error is ", e);
+        return createResponse(500, { "message": e, error: true });
     }
 }
 
 module.exports.updateOrder = async (event, context) => {
     let reqBody = JSON.parse(event.body);
-    const { providerId , userOrderId , orderStatus } = reqBody;
-    if (!userOrderId  && !providerId && !orderStatus) {
+    const { providerId, userOrderId, orderStatus } = reqBody;
+    if (!userOrderId && !providerId && !orderStatus) {
         return createResponse(400, { "message": "OrderId  or providerId   or orderStatus  is Missing" });
     }
     try {
-        console.log("orderId", userOrderId , providerId);
-        let orderItem = await dynamoOperations.getUserOrderByUserOrderId(userOrderId , providerId);
+        console.log("orderId", userOrderId, providerId);
+        let orderItem = await dynamoOperations.getUserOrderByUserOrderId(userOrderId, providerId);
         console.log("orderItem", orderItem)
         if (orderItem.Count > 0) {
             console.log("insideeee ");
-            let orderResponse = await dynamoOperations.updateOrder(orderItem.Items[0].orderId , providerId , orderStatus);
+            let orderResponse = await dynamoOperations.updateOrder(orderItem.Items[0].orderId, providerId, orderStatus);
             let providerOrder = orderItem.Items[0]
             let allProviderOrder = await dynamoOperations.getAllOrderByOrderId(providerOrder.orderId)
             //let orderItems = (await allProviderOrder).Items
             let notPicked = false
-            for(let providerOrder1 of allProviderOrder.Items){
-                if(providerOrder1.orderStatus!=='picked'){
+            for (let providerOrder1 of allProviderOrder.Items) {
+                if (providerOrder1.orderStatus !== 'picked') {
                     notPicked = true;
                     break;
                 }
             }
-            if(notPicked){
+            if (notPicked) {
                 await dynamoOperations.updateOrderStatusInOrdersTable(providerOrder.orderId, 'partialPicked')
                 let allReferralOrder = await dynamoOperations.getReferralByOrderId(providerOrder.orderId)
-                for(let referralOrder of allReferralOrder.Items){
-                    if(referralOrder.orderStatus && referralOrder.orderStatus!=='picked'){
-                        await dynamoOperations.updateReferralOrderStatus(providerOrder.orderId , referralOrder.referralEarningId , 'partialPicked');
+                for (let referralOrder of allReferralOrder.Items) {
+                    if (referralOrder.orderStatus && referralOrder.orderStatus !== 'picked') {
+                        await dynamoOperations.updateReferralOrderStatus(providerOrder.orderId, referralOrder.referralEarningId, 'partialPicked');
                     }
                 }
-            }else{
+            } else {
                 await dynamoOperations.updateOrderStatusInOrdersTable(providerOrder.orderId, 'picked')
                 let allReferralOrder = await dynamoOperations.getReferralByOrderId(providerOrder.orderId)
-                for(let referralOrder of allReferralOrder.Items){
-                    if(referralOrder.orderStatus && referralOrder.orderStatus!=='picked'){
-                        await dynamoOperations.updateReferralOrderStatus(providerOrder.orderId , referralOrder.referralEarningId , 'picked');
+                for (let referralOrder of allReferralOrder.Items) {
+                    if (referralOrder.orderStatus && referralOrder.orderStatus !== 'picked') {
+                        await dynamoOperations.updateReferralOrderStatus(providerOrder.orderId, referralOrder.referralEarningId, 'picked');
                     }
                 }
             }
-            console.log("providerOrder.productOfferingIds",providerOrder.productOfferingIds)
+            console.log("providerOrder.productOfferingIds", providerOrder.productOfferingIds)
             let pickedOfferingsArray = []
             await Promise.all(Object.keys(providerOrder.productOfferingIds).map(async (productOfferingIdsList, index, array) => {
                 let pickedOfferings = {}
-                console.log(" get productOfferingId " , productOfferingIdsList);
+                console.log(" get productOfferingId ", productOfferingIdsList);
                 //console.log(" get productOffering details from Id " , providerOrderList.productOfferingIds[productOfferingIdsList]);
                 pickedOfferings['offeringId'] = productOfferingIdsList
                 pickedOfferings['count'] = providerOrder.productOfferingIds[productOfferingIdsList].count
                 pickedOfferingsArray.push(pickedOfferings)
             }));
-            for(let offering of pickedOfferingsArray){
+            for (let offering of pickedOfferingsArray) {
                 let productOfferingItem = await dynamoOperations.findProductsOfferingById(offering.offeringId);
                 let alreadyPicked = productOfferingItem.Items[0].pickedQuantity || 0
-                let count  =  alreadyPicked + offering.count;
-                console.log("count alreadyPicked", count + "  "+alreadyPicked)
+                let count = alreadyPicked + offering.count;
+                console.log("count alreadyPicked", count + "  " + alreadyPicked)
                 //let price =   providerOrder.productOfferingIds[productOfferingIdsList].price;
 
                 await dynamoOperations.updatePickedQunatityofProductOffering(offering.offeringId, count)
             }
             console.log("Update Order orderId:", orderResponse);
 
-            return createResponse(200, {"message": "order updated successfully", order: orderResponse.Attributes});
-        }else{
+            return createResponse(200, { "message": "order updated successfully", order: orderResponse.Attributes });
+        } else {
             return createResponse(400, { "message": "Order does  not exists for the providerId" });
         }
-    }catch(error){
-        console.log("error is " ,error);
+    } catch (error) {
+        console.log("error is ", error);
         //return createResponse(500, { "message": JSON.stringify(e), error:true });
     }
 }
@@ -205,17 +206,21 @@ module.exports.getOrderByUsertype = async (event, context) => {
     }
     try {
         let orderResponse
-        if(userType==='consumer') {
+        console.log(userType)
+        if (userType === 'consumer') {
             orderResponse = await dynamoOperations.getUserOrders(reqBody.userId);
         }
-        if(userType==='provider'){
+        if (userType === 'provider') {
             orderResponse = await dynamoOperations.getProviderOrders(reqBody.providerId);
         }
-        console.log("get orders:", orderResponse);
-
-        return createResponse(200, {"message": "all orders of provider", orders: orderResponse.Items});
-    }catch(e){
-        return createResponse(500, { "message": e, error:true });
+   
+        let sortedArray = orderResponse.Items.sort(function (a, b) { return moment(b.createdOn,  "DD MMMM YYYY, hh:mm:ss.SSSSSS"
+        )- moment(a.createdOn,  "DD MMMM YYYY, hh:mm:ss.SSSSSS"
+        )})
+        console.log("get orders:", sortedArray);
+        return createResponse(200, { "message": "all orders of provider", orders: sortedArray });
+    } catch (e) {
+        return createResponse(500, { "message": e, error: true });
     }
 }
 
@@ -230,9 +235,9 @@ module.exports.getOrderById = async (event, context) => {
         let orderResponse = await dynamoOperations.findOrderById(orderId);
         console.log("get chef orders:", orderResponse);
 
-        return createResponse(200, {"message": "get order successful", orders: orderResponse.Items});
-    }catch(e){
-        return createResponse(500, { "message": e, error:true });
+        return createResponse(200, { "message": "get order successful", orders: orderResponse.Items });
+    } catch (e) {
+        return createResponse(500, { "message": e, error: true });
     }
 }
 
@@ -245,12 +250,12 @@ module.exports.getUserOrderByUserOrderId = async (event, context) => {
         return createResponse(400, { "message": "userId or providerId  Missing" });
     }
     try {
-        let orderResponse = await dynamoOperations.getUserOrderByUserOrderId(userOrderId , providerId);
+        let orderResponse = await dynamoOperations.getUserOrderByUserOrderId(userOrderId, providerId);
         console.log("get chef orders:", orderResponse);
 
-        return createResponse(200, {"message": "get order successful", orders: orderResponse.Items});
-    }catch(e){
-        return createResponse(500, { "message": e, error:true });
+        return createResponse(200, { "message": "get order successful", orders: orderResponse.Items });
+    } catch (e) {
+        return createResponse(500, { "message": e, error: true });
     }
 }
 
@@ -260,38 +265,38 @@ module.exports.getProviderOrderList = async (event, context) => {
     console.log("insdei get providerOrders");
 
     let { providerId } = event.pathParameters;
-    
-    let { startDate , endDate , date } = event.queryStringParameters || {};
+
+    let { startDate, endDate, date } = event.queryStringParameters || {};
     let providerOrderLists;
 
-    console.log("providerId" ,  providerId  , startDate , endDate , date);
+    console.log("providerId", providerId, startDate, endDate, date);
     if (!providerId) {
         return createResponse(400, { "message": "providerId Missing" });
     }
 
-    if(!date && !startDate && !endDate ){
-         providerOrderLists = await dynamoOperations.getProviderOrdersList(providerId);
-        console.log("providerOrderList1", providerOrderLists);     
+    if (!date && !startDate && !endDate) {
+        providerOrderLists = await dynamoOperations.getProviderOrdersList(providerId);
+        console.log("providerOrderList1", providerOrderLists);
     }
 
-    if(startDate && endDate) {  // if there is start date and end date filter based on that 
-         providerOrderLists = await dynamoOperations.getProviderOrdersListBasedonDateRange(providerId , startDate , endDate);
+    if (startDate && endDate) {  // if there is start date and end date filter based on that 
+        providerOrderLists = await dynamoOperations.getProviderOrdersListBasedonDateRange(providerId, startDate, endDate);
         console.log("providerOrderList2", providerOrderLists);
     }
 
 
-    if(date){
-         providerOrderLists = await dynamoOperations.getProviderOrdersListonlyByDate(providerId , date);
-        console.log("providerOrderList3", providerOrderLists); 
+    if (date) {
+        providerOrderLists = await dynamoOperations.getProviderOrdersListonlyByDate(providerId, date);
+        console.log("providerOrderList3", providerOrderLists);
     }
-    
+
 
     let totalEarningOfProviderArray = [];
     let totalCountOfOfferSoldForfProviderArray = [];
     let totalOrderCount = 0;
     for (const providerOrderList of providerOrderLists.Items) {
-        if(providerOrderList.orderStatus!='created' && providerOrderList.orderStatus!='failed' && providerOrderList.orderStatus!='captured' && providerOrderList.orderStatus!='COD') {
-            totalOrderCount = totalOrderCount+1
+        if (providerOrderList.orderStatus != 'created' && providerOrderList.orderStatus != 'failed' && providerOrderList.orderStatus != 'captured' && providerOrderList.orderStatus != 'COD') {
+            totalOrderCount = totalOrderCount + 1
             console.log("providerOrderListttt", providerOrderList);
             console.log("productOfferingDetail", providerOrderList.productOfferingIds);
             Object.keys(providerOrderList.productOfferingIds).map((productOfferingIdsList, index, array) => {
@@ -305,19 +310,20 @@ module.exports.getProviderOrderList = async (event, context) => {
 
             });
         }
-}
-    console.log("Total Orders Provider has got" , totalOrderCount);
-    let totalEarningOfProvider = totalEarningOfProviderArray.reduce(function(a, b){return a + b;}, 0);
-    let totalCountOfOfferSoldForfProvider = totalCountOfOfferSoldForfProviderArray.reduce(function(a, b){return a + b;}, 0);
-    console.log("Total earning  the provider has done for all orders" , totalEarningOfProvider)
-    console.log("Total product offerings the Provider has sold" , totalCountOfOfferSoldForfProvider );    
+    }
+    console.log("Total Orders Provider has got", totalOrderCount);
+    let totalEarningOfProvider = totalEarningOfProviderArray.reduce(function (a, b) { return a + b; }, 0);
+    let totalCountOfOfferSoldForfProvider = totalCountOfOfferSoldForfProviderArray.reduce(function (a, b) { return a + b; }, 0);
+    console.log("Total earning  the provider has done for all orders", totalEarningOfProvider)
+    console.log("Total product offerings the Provider has sold", totalCountOfOfferSoldForfProvider);
 
-    return createResponse(200, {"message": "Provider Orders List", 
-            "providerOrderLists": providerOrderLists ,
-            "totalEarningOfProvider" : totalEarningOfProvider,
-            "totalCountOfProductOfferingSoldByfProvider" : totalCountOfOfferSoldForfProvider,
-            "totalProviderOrdersCount"  :  totalOrderCount
-        });
+    return createResponse(200, {
+        "message": "Provider Orders List",
+        "providerOrderLists": providerOrderLists,
+        "totalEarningOfProvider": totalEarningOfProvider,
+        "totalCountOfProductOfferingSoldByfProvider": totalCountOfOfferSoldForfProvider,
+        "totalProviderOrdersCount": totalOrderCount
+    });
 
 }
 
@@ -327,43 +333,44 @@ module.exports.getProviderOrderList = async (event, context) => {
 module.exports.getAllOrdersAndEarning = async (event, context) => {
     console.log("insdei get getAll orders ");
 
-    let { startDate , endDate , date } = event.queryStringParameters || {};
+    let { startDate, endDate, date } = event.queryStringParameters || {};
     let allOrdersLists;
 
-    console.log("startDate" ,    startDate , endDate , date);
-    
-    if(!date && !startDate && !endDate ){
+    console.log("startDate", startDate, endDate, date);
+
+    if (!date && !startDate && !endDate) {
         allOrdersLists = await dynamoOperations.getAllOrders();
-        console.log("providerOrderList1", allOrdersLists);     
+        console.log("providerOrderList1", allOrdersLists);
     }
 
-    
 
-    if(startDate && endDate) {  // if there is start date and end date filter based on that 
-        allOrdersLists = await dynamoOperations.getAllOrdersListBasedonDateRange(startDate , endDate);
+
+    if (startDate && endDate) {  // if there is start date and end date filter based on that 
+        allOrdersLists = await dynamoOperations.getAllOrdersListBasedonDateRange(startDate, endDate);
         console.log("allOrdersLists2", allOrdersLists);
     }
 
 
-    if(date){
-        allOrdersLists = await dynamoOperations.getAllOrdersListonlyByDate(providerId , date);
-        console.log("allOrdersLists3", allOrdersLists); 
+    if (date) {
+        allOrdersLists = await dynamoOperations.getAllOrdersListonlyByDate(providerId, date);
+        console.log("allOrdersLists3", allOrdersLists);
     }
-    
+
 
     let totalEarningOfProviderArray = [];
     for (const allOrdersList of allOrdersLists.Items) {
         //console.log("allOrdersList" , allOrdersList);
-        let price  = allOrdersList.amount;
-         totalEarningOfProviderArray.push(price); 
+        let price = allOrdersList.amount;
+        totalEarningOfProviderArray.push(price);
     }
 
-    console.log("Total Orders Provider has got" , allOrdersLists.Count);
-    let totalEarningOfProvider = totalEarningOfProviderArray.reduce(function(a, b){return a + b;}, 0);
-    console.log("Total earning  the provider has done for all orders" , totalEarningOfProvider/100)
-    return createResponse(200, {"message": "Provider Orders List", 
-            "allOrdersLists": allOrdersLists ,
-            "totalEarningOfProvider" : totalEarningOfProvider/100,
-            "totalProviderOrdersCount"  :  allOrdersLists.Count
-        });
+    console.log("Total Orders Provider has got", allOrdersLists.Count);
+    let totalEarningOfProvider = totalEarningOfProviderArray.reduce(function (a, b) { return a + b; }, 0);
+    console.log("Total earning  the provider has done for all orders", totalEarningOfProvider / 100)
+    return createResponse(200, {
+        "message": "Provider Orders List",
+        "allOrdersLists": allOrdersLists,
+        "totalEarningOfProvider": totalEarningOfProvider / 100,
+        "totalProviderOrdersCount": allOrdersLists.Count
+    });
 }
